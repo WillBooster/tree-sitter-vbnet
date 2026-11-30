@@ -97,7 +97,8 @@ jobs:
           # Leave the runtime uninstrumented so libFuzzer coverage guides inputs through the grammar and scanner.
           clang -std=c11 -Og -g -c -D_POSIX_C_SOURCE=200112L -D_DEFAULT_SOURCE -I.tmp/tree-sitter/lib/include \
             -I.tmp/tree-sitter/lib/src .tmp/tree-sitter/lib/src/lib.c -o .tmp/tree-sitter.o
-          clang -std=c11 -Og -g -fsanitize=fuzzer,address,undefined \
+          # UBSan reports and continues by default, which would leave the job green; abort so libFuzzer saves the input.
+          clang -std=c11 -Og -g -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=undefined \
             -fsanitize-ignorelist=.tmp/ignorelist.ini -I.tmp/tree-sitter/lib/include -Isrc \
             -DTS_LANG="tree_sitter_$(jq -r .name src/grammar.json)" .tmp/fuzzer.c src/parser.c \
             $(ls src/scanner.c 2> /dev/null) .tmp/tree-sitter.o -o .tmp/fuzzer
