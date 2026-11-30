@@ -1,47 +1,38 @@
 {
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
   "grammars": [
     {
       "name": "vbnet",
       "camelcase": "VbNet",
+      "title": "Visual Basic .NET",
       "scope": "source.vbnet",
       "path": ".",
-      "file-types": [
-        "vb"
-      ],
-      "highlights": [
-        "queries/highlights.scm"
-      ],
-      "injections": [
-        "queries/injections.scm"
-      ],
-      "locals": [
-        "queries/locals.scm"
-      ],
-      "tags": [
-        "queries/tags.scm"
-      ],
-      "injection-regex": "^(vb|vbnet|visual_basic)$"
+      "file-types": ["vb"],
+      "injection-regex": "^(vb|vbnet|visual_basic)$",
+      "class-name": "TreeSitterVbNet"
     }
   ],
   "metadata": {
     "version": "1.0.0",
     "license": "MIT",
-    "description": "Tree-sitter grammar for Visual Basic .NET",
+    "description": "Visual Basic .NET grammar for tree-sitter",
     "authors": [
       {
-        "name": "M. Reifschneider"
+        "name": "WillBooster Inc."
       }
     ],
     "links": {
-      "repository": "git+https://github.com/alfpricot/tree-sitter-vbnet.git"
+      "repository": "https://github.com/WillBooster/tree-sitter-vbnet"
     }
   },
   "bindings": {
-    "c": true,
-    "go": true,
-    "node": true,
-    "python": true,
+    "c": false,
+    "go": false,
+    "java": false,
+    "node": false,
+    "python": false,
     "rust": true,
-    "swift": false
+    "swift": false,
+    "zig": false
   }
 }

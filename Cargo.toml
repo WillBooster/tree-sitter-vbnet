@@ -1,36 +1,37 @@
 [package]
-name = "tree-sitter-vbnet"
-description = "Tree-sitter grammar for Visual Basic .NET"
-version = "1.0.0"
-authors = ["M. Reifschneider"]
-license = "MIT"
-readme = "README.md"
-keywords = ["incremental", "parsing", "tree-sitter", "vbnet", "visual-basic"]
-categories = ["parsing", "parser-implementations", "text-editors"]
-repository = "https://github.com/alfpricot/tree-sitter-vbnet.git"
-edition = "2024"
-rust-version = "1.85"
+authors = ["WillBooster Inc."]
 autoexamples = false
+categories = ["parser-implementations", "parsing", "text-editors"]
+description = "Visual Basic .NET grammar for tree-sitter"
+edition = "2024"
+keywords = ["parsing", "tree-sitter", "vbnet", "visual-basic"]
+license = "MIT"
+name = "willbooster-tree-sitter-vbnet"
+readme = "README.md"
+repository = "https://github.com/WillBooster/tree-sitter-vbnet"
+version = "0.0.0"
 
 build = "bindings/rust/build.rs"
-include = ["/LICENSE", "/NOTICE", "/README.md", "/tree-sitter.json", "/bindings/rust/*", "/grammar.js", "/grammar/**", "/queries/*", "/src/**"]
+include = [
+  "/bindings/rust/*",
+  "/grammar.js",
+  "/grammar/*",
+  "/src/*",
+  "!/src/.gitattributes",
+  "/tree-sitter.json",
+  "/LICENSE",
+  "/NOTICE",
+]
 
 [lib]
+name = "tree_sitter_vbnet"
 path = "bindings/rust/lib.rs"
-
-[lints.rust]
-missing_docs = "warn"
-
-[lints.clippy]
-pedantic = { level = "warn", priority = -1 }
 
 [dependencies]
 tree-sitter-language = "0.1"
 
 [build-dependencies]
-cc = "1.10"
+cc = "1.2"
 
 [dev-dependencies]
-# Dev-only: the published crate's runtime dependency is
-# `tree-sitter-language`, so a consumer's own `tree-sitter` version governs.
-tree-sitter = "~0.27.0"
+tree-sitter = { package = "willbooster-tree-sitter", version = "23.0.2" }

@@ -1,80 +1,75 @@
 {
-  "name": "tree-sitter-vbnet",
-  "version": "1.0.0",
-  "description": "Tree-sitter grammar for Visual Basic .NET",
-  "main": "bindings/node",
-  "types": "bindings/node",
-  "scripts": {
-    "install": "node-gyp-build",
-    "prestart": "tree-sitter build --wasm",
-    "start": "tree-sitter playground",
-    "test": "node --test bindings/node/*_test.js",
-    "check": "tree-sitter generate && node tools/node-kinds.mjs --check && node tools/parser-budget.mjs && npm run lint && npm run format:check && node --test tools/*.test.mjs && node tools/release-policy.mjs versions && tree-sitter test && node tools/fixture-check.mjs && gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -O2 -c -Isrc src/scanner.c -o /dev/null && node tools/fuzz-check.mjs && cargo fmt --all --check && cargo clippy --all-targets -- -D warnings && cargo test && node tools/package-check.mjs && node-gyp rebuild && npm test",
-    "lint": "oxlint grammar.js grammar tools bindings/node && tsc -p tsconfig.json",
-    "format": "oxfmt grammar.js \"grammar/**/*.js\" \"tools/**/*.mjs\" \"bindings/node/*.js\" \"bindings/node/*.d.ts\"",
-    "format:check": "oxfmt --check grammar.js \"grammar/**/*.js\" \"tools/**/*.mjs\" \"bindings/node/*.js\" \"bindings/node/*.d.ts\""
-  },
-  "author": "M. Reifschneider",
+  "name": "@willbooster/tree-sitter-vbnet",
+  "version": "0.0.0-semantically-released",
+  "description": "Visual Basic .NET grammar for tree-sitter",
+  "keywords": [
+    "parsing",
+    "tree-sitter",
+    "vbnet",
+    "visual-basic"
+  ],
   "license": "MIT",
-  "engines": {
-    "node": ">=24"
-  },
-  "dependencies": {
-    "node-addon-api": "^8.9.2",
-    "node-gyp-build": "^4.8.4"
-  },
-  "devDependencies": {
-    "@types/node": "24.19.4",
-    "node-gyp": "13.1.0",
-    "oxfmt": "0.80.0",
-    "oxlint": "1.95.0",
-    "prebuildify": "6.0.1",
-    "tree-sitter": "0.25.1",
-    "tree-sitter-cli": "0.27.2",
-    "typescript": "7.0.2"
-  },
-  "peerDependencies": {
-    "tree-sitter": "^0.25.0"
-  },
-  "peerDependenciesMeta": {
-    "tree-sitter": {
-      "optional": true
-    }
-  },
-  "gypfile": true,
-  "directories": {
-    "test": "test"
-  },
-  "type": "module",
+  "author": "WillBooster Inc.",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/alfpricot/tree-sitter-vbnet.git"
+    "url": "git+https://github.com/WillBooster/tree-sitter-vbnet.git"
   },
-  "bugs": {
-    "url": "https://github.com/alfpricot/tree-sitter-vbnet/issues"
-  },
-  "homepage": "https://github.com/alfpricot/tree-sitter-vbnet#readme",
-  "keywords": [
-    "parser",
-    "vbnet",
-    "visual-basic",
-    "tree-sitter"
-  ],
   "files": [
     "grammar.js",
-    "grammar/**",
-    "binding.gyp",
-    "bindings/node/binding.cc",
-    "bindings/node/index.d.ts",
-    "bindings/node/index.js",
-    "queries/*",
-    "src/**",
-    "prebuilds/**",
+    "grammar/*.js",
     "tree-sitter.json",
-    "NOTICE"
+    "src/node-types.json",
+    "NOTICE",
+    "*.wasm"
   ],
-  "allowScripts": {
-    "tree-sitter-cli@0.27.2": true,
-    "tree-sitter@0.25.1": true
+  "type": "module",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "build-wasm": "script/generate --build-wasm",
+    "build/ci": "bun run build-wasm",
+    "cleanup": "bun wb lint --fix --format",
+    "format": "bun wb lint --format",
+    "generate": "script/generate",
+    "lint": "bun wb lint",
+    "lint-fix": "bun wb lint --fix",
+    "prepare": "(bun lefthook install || true) && (test ! -f .lefthook/normalize-bun-lockfile.sh || bash .lefthook/normalize-bun-lockfile.sh)",
+    "release": "wb release",
+    "prestart": "bun run build-wasm",
+    "start": "script/tree-sitter playground",
+    "test": "bun wb test",
+    "test/ci": "bun wb test-on-ci",
+    "test/ci-setup": "playwright install --with-deps chromium",
+    "typecheck": "bun wb typecheck",
+    "verify": "bun wb verify",
+    "verify-full": "bun wb verify --full"
+  },
+  "devDependencies": {
+    "@semantic-release/commit-analyzer": "13.0.1",
+    "@semantic-release/release-notes-generator": "14.1.1",
+    "@tsconfig/bun": "1.0.12",
+    "@types/bun": "1.4.5",
+    "@vitest/browser-playwright": "5.1.1",
+    "@willbooster/oxlint-config": "1.4.9",
+    "@willbooster/wb": "24.3.1",
+    "@willbooster/web-tree-sitter": "23.0.2",
+    "conventional-changelog-conventionalcommits": "10.4.1",
+    "lefthook": "2.2.2",
+    "oxlint": "1.94.0",
+    "oxlint-tsgolint": "7.0.2008",
+    "playwright": "1.65.1",
+    "semantic-release": "25.0.9",
+    "vitest": "5.1.1",
+    "wrangler": "4.156.0"
+  },
+  "peerDependencies": {
+    "@willbooster/web-tree-sitter": "^23.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@willbooster/web-tree-sitter": {
+      "optional": true
+    }
   }
 }
