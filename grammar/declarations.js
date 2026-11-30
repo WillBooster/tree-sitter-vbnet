@@ -35,15 +35,24 @@ export default {
   source_file: ($) => members($, $._file_item),
 
   _file_item: ($) =>
-    choice($.option_statement, $.imports_statement, $.attribute_statement, $.namespace_block, $._type_declaration),
+    choice(
+      $.option_statement,
+      $.imports_statement,
+      $.attribute_statement,
+      $.namespace_block,
+      $._type_declaration,
+    ),
 
   option_statement: (_) =>
     seq(
       kw('Option'),
       choice(
-        seq(field('name', kws('Strict', 'Explicit', 'Infer')), optional(field('value', kws('On', 'Off')))),
-        seq(field('name', kw('Compare')), field('value', kws('Binary', 'Text')))
-      )
+        seq(
+          field('name', kws('Strict', 'Explicit', 'Infer')),
+          optional(field('value', kws('On', 'Off'))),
+        ),
+        seq(field('name', kw('Compare')), field('value', kws('Binary', 'Text'))),
+      ),
     ),
 
   imports_statement: ($) => seq(kw('Imports'), comma_sep1($.imports_clause)),
@@ -53,7 +62,7 @@ export default {
       seq(field('alias', $.identifier), '=', field('name', $._type_name)),
       field('name', $._type_name),
       // `<xmlns="uri">` or `<xmlns:prefix="uri">`.
-      seq('<', field('name', $.xml_name), '=', field('value', $.xml_attribute_value), '>')
+      seq('<', field('name', $.xml_name), '=', field('value', $.xml_attribute_value), '>'),
     ),
 
   // An assembly- or module-level attribute block on its own line.
@@ -64,7 +73,7 @@ export default {
       field('target', kws('Assembly', 'Module')),
       ':',
       field('name', $._type_name),
-      optional(field('arguments', $.argument_list))
+      optional(field('arguments', $.argument_list)),
     ),
 
   namespace_block: ($) =>
@@ -73,13 +82,20 @@ export default {
       field('name', $._type_name),
       $._terminator,
       members($, $._namespace_member),
-      end_kw($, 'Namespace')
+      end_kw($, 'Namespace'),
     ),
 
   _namespace_member: ($) => choice($.namespace_block, $._type_declaration),
 
   _type_declaration: ($) =>
-    choice($.class_block, $.module_block, $.structure_block, $.interface_block, $.enum_block, $.delegate_declaration),
+    choice(
+      $.class_block,
+      $.module_block,
+      $.structure_block,
+      $.interface_block,
+      $.enum_block,
+      $.delegate_declaration,
+    ),
 
   class_block: ($) => type_block($, 'Class', $._class_member),
   module_block: ($) => type_block($, 'Module', $._class_member),
@@ -94,14 +110,14 @@ export default {
       optional(seq(kw('As'), field('type', $._type))),
       $._terminator,
       members($, $.enum_member),
-      end_kw($, 'Enum')
+      end_kw($, 'Enum'),
     ),
 
   enum_member: ($) =>
     seq(
       repeat(field('attributes', $.attribute_list)),
       field('name', $.identifier),
-      optional(seq('=', field('value', $._expression)))
+      optional(seq('=', field('value', $._expression))),
     ),
 
   _class_member: ($) =>
@@ -118,7 +134,7 @@ export default {
       $.property_signature,
       $.event_declaration,
       $.custom_event_declaration,
-      $.declare_declaration
+      $.declare_declaration,
     ),
 
   _interface_member: ($) =>
@@ -127,7 +143,7 @@ export default {
       $.inherits_statement,
       alias($.interface_method, $.method_signature),
       alias($.interface_property, $.property_signature),
-      $.event_declaration
+      $.event_declaration,
     ),
 
   inherits_statement: ($) => seq(kw('Inherits'), comma_sep1($._type)),
@@ -160,11 +176,12 @@ export default {
       'Iterator',
       'Static',
       'Dim',
-      'Const'
+      'Const',
     ),
 
   // The modifiers of a signature, one of which is `MustOverride`.
-  _signature_modifiers: ($) => seq(repeat($.modifier), alias($._must_override, $.modifier), repeat($.modifier)),
+  _signature_modifiers: ($) =>
+    seq(repeat($.modifier), alias($._must_override, $.modifier), repeat($.modifier)),
 
   _must_override: (_) => kw('MustOverride'),
 
@@ -172,7 +189,7 @@ export default {
     seq(
       repeat(field('attributes', $.attribute_list)),
       field('modifiers', $.modifiers),
-      comma_sep1(field('declarator', $.variable_declarator))
+      comma_sep1(field('declarator', $.variable_declarator)),
     ),
 
   method_declaration: ($) =>
@@ -183,14 +200,20 @@ export default {
       ...method_tail($),
       $._terminator,
       optional(field('body', $.block)),
-      end_kw($, 'Sub', 'Function')
+      end_kw($, 'Sub', 'Function'),
     ),
 
   // A `MustOverride` method, which has no body.
   method_signature: ($) =>
-    seq(...signature_prefix($), kws('Sub', 'Function'), field('name', $.identifier), ...method_tail($)),
+    seq(
+      ...signature_prefix($),
+      kws('Sub', 'Function'),
+      field('name', $.identifier),
+      ...method_tail($),
+    ),
 
-  interface_method: ($) => seq(...prefix($), kws('Sub', 'Function'), field('name', $.identifier), ...method_tail($)),
+  interface_method: ($) =>
+    seq(...prefix($), kws('Sub', 'Function'), field('name', $.identifier), ...method_tail($)),
 
   constructor_declaration: ($) =>
     seq(
@@ -200,7 +223,7 @@ export default {
       optional(field('parameters', $.parameter_list)),
       $._terminator,
       optional(field('body', $.block)),
-      end_kw($, 'Sub')
+      end_kw($, 'Sub'),
     ),
 
   operator_declaration: ($) =>
@@ -225,20 +248,20 @@ export default {
           '>',
           '<=',
           '>=',
-          kws('Like', 'Mod', 'And', 'Or', 'Xor', 'Not', 'CType', 'IsTrue', 'IsFalse')
-        )
+          kws('Like', 'Mod', 'And', 'Or', 'Xor', 'Not', 'CType', 'IsTrue', 'IsFalse'),
+        ),
       ),
       field('parameters', $.parameter_list),
       optional($._return_type),
       $._terminator,
       optional(field('body', $.block)),
-      end_kw($, 'Operator')
+      end_kw($, 'Operator'),
     ),
 
   property_declaration: ($) =>
     seq(
       ...property_header($),
-      optional(seq($._accessor_newline, members($, $.accessor_declaration), end_kw($, 'Property')))
+      optional(seq($._accessor_newline, members($, $.accessor_declaration), end_kw($, 'Property'))),
     ),
 
   // A `MustOverride` property, which has no accessors.
@@ -253,7 +276,7 @@ export default {
       optional(field('parameters', $.parameter_list)),
       $._terminator,
       optional(field('body', $.block)),
-      end_kw($, 'Get', 'Set')
+      end_kw($, 'Get', 'Set'),
     ),
 
   event_declaration: ($) =>
@@ -261,8 +284,10 @@ export default {
       ...prefix($),
       kw('Event'),
       field('name', $.identifier),
-      optional(choice(seq(kw('As'), field('type', $._type)), field('parameters', $.parameter_list))),
-      optional(field('implements', $.implements_clause))
+      optional(
+        choice(seq(kw('As'), field('type', $._type)), field('parameters', $.parameter_list)),
+      ),
+      optional(field('implements', $.implements_clause)),
     ),
 
   custom_event_declaration: ($) =>
@@ -276,7 +301,7 @@ export default {
       optional(field('implements', $.implements_clause)),
       $._terminator,
       members($, $.event_accessor_declaration),
-      end_kw($, 'Event')
+      end_kw($, 'Event'),
     ),
 
   event_accessor_declaration: ($) =>
@@ -286,7 +311,7 @@ export default {
       field('parameters', $.parameter_list),
       $._terminator,
       optional(field('body', $.block)),
-      end_kw($, 'AddHandler', 'RemoveHandler', 'RaiseEvent')
+      end_kw($, 'AddHandler', 'RemoveHandler', 'RaiseEvent'),
     ),
 
   delegate_declaration: ($) =>
@@ -297,7 +322,7 @@ export default {
       field('name', $.identifier),
       optional(field('type_parameters', $.type_parameter_list)),
       optional(field('parameters', $.parameter_list)),
-      optional($._return_type)
+      optional($._return_type),
     ),
 
   declare_declaration: ($) =>
@@ -311,17 +336,18 @@ export default {
       field('library', $.string_literal),
       optional(seq(kw('Alias'), field('alias', $.string_literal))),
       optional(field('parameters', $.parameter_list)),
-      optional($._return_type)
+      optional($._return_type),
     ),
 
-  _return_type: ($) => seq(kw('As'), repeat(field('attributes', $.attribute_list)), field('return_type', $._type)),
+  _return_type: ($) =>
+    seq(kw('As'), repeat(field('attributes', $.attribute_list)), field('return_type', $._type)),
 
   handles_clause: ($) => seq(kw('Handles'), comma_sep1($.event_reference)),
 
   event_reference: ($) =>
     seq(
       field('object', choice($.identifier, $.me, $.my_base, $.my_class)),
-      repeat1(seq('.', field('event', $.identifier)))
+      repeat1(seq('.', field('event', $.identifier))),
     ),
 
   implements_clause: ($) => seq(kw('Implements'), comma_sep1($._type_name)),
@@ -340,7 +366,7 @@ export default {
       repeat($.array_rank_specifier),
       optional('?'),
       optional(seq(kw('As'), field('type', $._type))),
-      optional(seq('=', field('default', $._expression)))
+      optional(seq('=', field('default', $._expression))),
     ),
 
   type_parameter_list: ($) => seq(...open_paren_of($), comma_sep1($.type_parameter), ')'),
@@ -354,10 +380,10 @@ export default {
           kw('As'),
           choice(
             field('constraint', $._type_constraint),
-            seq('{', comma_sep1(field('constraint', $._type_constraint)), '}')
-          )
-        )
-      )
+            seq('{', comma_sep1(field('constraint', $._type_constraint)), '}'),
+          ),
+        ),
+      ),
     ),
 
   _type_constraint: ($) => choice($.special_constraint, $._type),
@@ -368,7 +394,7 @@ export default {
     seq(
       optional(seq(field('target', kw('Return')), ':')),
       field('name', $._type_name),
-      optional(field('arguments', $.argument_list))
+      optional(field('arguments', $.argument_list)),
     ),
 
   variable_declarator: ($) =>
@@ -381,11 +407,14 @@ export default {
           repeat(field('bounds', $.argument_list)),
           optional('?'),
           optional(
-            choice(seq(kw('As'), field('type', $._type)), seq(kw('As'), field('value', $.object_creation_expression)))
+            choice(
+              seq(kw('As'), field('type', $._type)),
+              seq(kw('As'), field('value', $.object_creation_expression)),
+            ),
           ),
-          optional(seq('=', field('value', $._expression)))
-        )
-      )
+          optional(seq('=', field('value', $._expression))),
+        ),
+      ),
     ),
 };
 
@@ -397,7 +426,7 @@ function type_block($, keyword, member) {
     optional(field('type_parameters', $.type_parameter_list)),
     $._terminator,
     members($, member),
-    end_kw($, keyword)
+    end_kw($, keyword),
   );
 }
 
@@ -413,8 +442,8 @@ function property_header_rest($) {
     optional(
       choice(
         seq(kw('As'), repeat(field('attributes', $.attribute_list)), field('type', $._type)),
-        seq(kw('As'), field('value', $.object_creation_expression))
-      )
+        seq(kw('As'), field('value', $.object_creation_expression)),
+      ),
     ),
     optional(seq('=', field('value', $._expression))),
     optional(field('implements', $.implements_clause)),

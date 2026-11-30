@@ -23,7 +23,7 @@ export default {
       $.xml_declaration,
       repeat(choice($.xml_comment, $.xml_processing_instruction)),
       field('root', choice($.xml_element, $.xml_embedded_expression)),
-      repeat(choice($._xml_misc_follows, $.xml_comment, $.xml_processing_instruction))
+      repeat(choice($._xml_misc_follows, $.xml_comment, $.xml_processing_instruction)),
     ),
 
   // `<name attr="value">content</name>` or `<name attr="value"/>`. The name
@@ -33,7 +33,10 @@ export default {
       '<',
       field('name', choice($.xml_name, $.xml_embedded_expression)),
       repeat($._xml_attribute),
-      choice('/>', seq('>', repeat($._xml_content), '</', optional(field('end_name', $.xml_name)), '>'))
+      choice(
+        '/>',
+        seq('>', repeat($._xml_content), '</', optional(field('end_name', $.xml_name)), '>'),
+      ),
     ),
 
   _xml_attribute: ($) => choice($.xml_attribute, $.xml_embedded_expression),
@@ -42,7 +45,7 @@ export default {
     seq(
       field('name', choice($.xml_name, $.xml_embedded_expression)),
       '=',
-      field('value', choice($.xml_attribute_value, $.xml_embedded_expression))
+      field('value', choice($.xml_attribute_value, $.xml_embedded_expression)),
     ),
 
   _xml_content: ($) =>
@@ -52,7 +55,7 @@ export default {
       $.xml_embedded_expression,
       $.xml_comment,
       $.xml_cdata,
-      $.xml_processing_instruction
+      $.xml_processing_instruction,
     ),
 
   // `<%= expression %>`.
@@ -73,10 +76,10 @@ export default {
               field('name', alias($.identifier, $.xml_name)),
               // `.@prefix:name`, written without spaces.
               field('name', alias(token.immediate(PREFIXED_NAME), $.xml_name)),
-              seq('<', field('name', $.xml_name), '>')
-            )
-          )
-        )
-      )
+              seq('<', field('name', $.xml_name), '>'),
+            ),
+          ),
+        ),
+      ),
     ),
 };

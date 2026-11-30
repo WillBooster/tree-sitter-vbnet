@@ -5,7 +5,9 @@ import { comma_sep1, end_kw, kw, kws, sep1 } from './helpers.js';
 // also open an XML literal, so the operators that start with `<` are their
 // own tokens with precedence over that `<`: `Case <a/>` compares, as in VB.
 // They share one precedence so `<=` and `<>` still win over `<` by length.
-const LESS_THAN_CASE_OPERATORS = ['<', '<=', '<>'].map((operator) => alias(token(prec(1, operator)), operator));
+const LESS_THAN_CASE_OPERATORS = ['<', '<=', '<>'].map((operator) =>
+  alias(token(prec(1, operator)), operator),
+);
 
 // A statement body that may be empty.
 function body($) {
@@ -28,7 +30,14 @@ function for_header($) {
 
 // A `For Each` line, up to and including its terminator.
 function for_each_header($) {
-  return [kw('For'), kw('Each'), $._loop_variable, kw('In'), field('collection', $._expression), $._terminator];
+  return [
+    kw('For'),
+    kw('Each'),
+    $._loop_variable,
+    kw('In'),
+    field('collection', $._expression),
+    $._terminator,
+  ];
 }
 
 export default {
@@ -51,7 +60,7 @@ export default {
       $.try_statement,
       $.with_statement,
       $.using_statement,
-      $.sync_lock_statement
+      $.sync_lock_statement,
     ),
 
   // Statements that fit on one line, and so can follow `Then` in a
@@ -77,15 +86,15 @@ export default {
       $.remove_handler_statement,
       $.raise_event_statement,
       $.yield_statement,
-      $.single_line_if_statement
+      $.single_line_if_statement,
     ),
 
   local_declaration: ($) =>
     prec.right(
       seq(
         field('modifiers', alias($._local_modifiers, $.modifiers)),
-        comma_sep1(field('declarator', $.variable_declarator))
-      )
+        comma_sep1(field('declarator', $.variable_declarator)),
+      ),
     ),
 
   _local_modifiers: ($) => repeat1(alias($._local_modifier, $.modifier)),
@@ -100,8 +109,8 @@ export default {
       seq(
         field('left', $._primary_expression),
         field('operator', choice('=', '+=', '-=', '*=', '/=', '\\=', '^=', '&=', '<<=', '>>=')),
-        field('right', $._expression)
-      )
+        field('right', $._expression),
+      ),
     ),
 
   expression_statement: ($) => choice($._primary_expression, $.await_expression),
@@ -111,7 +120,10 @@ export default {
   exit_statement: (_) =>
     seq(
       kw('Exit'),
-      field('kind', kws('Sub', 'Function', 'Property', 'Operator', 'For', 'Do', 'While', 'Select', 'Try'))
+      field(
+        'kind',
+        kws('Sub', 'Function', 'Property', 'Operator', 'For', 'Do', 'While', 'Select', 'Try'),
+      ),
     ),
 
   continue_statement: (_) => seq(kw('Continue'), field('kind', kws('For', 'Do', 'While'))),
@@ -133,11 +145,12 @@ export default {
       kw('Error'),
       choice(
         seq(kw('Resume'), kw('Next')),
-        seq(kw('GoTo'), field('label', choice($._label_name, seq('-', $.integer_literal))))
-      )
+        seq(kw('GoTo'), field('label', choice($._label_name, seq('-', $.integer_literal)))),
+      ),
     ),
 
-  resume_statement: ($) => prec.right(seq(kw('Resume'), optional(choice(kw('Next'), field('label', $._label_name))))),
+  resume_statement: ($) =>
+    prec.right(seq(kw('Resume'), optional(choice(kw('Next'), field('label', $._label_name))))),
 
   end_statement: (_) => kw('End'),
 
@@ -145,7 +158,8 @@ export default {
 
   erase_statement: ($) => prec.right(seq(kw('Erase'), comma_sep1($._expression))),
 
-  redim_statement: ($) => prec.right(seq(kw('ReDim'), optional(kw('Preserve')), comma_sep1($._expression))),
+  redim_statement: ($) =>
+    prec.right(seq(kw('ReDim'), optional(kw('Preserve')), comma_sep1($._expression))),
 
   add_handler_statement: ($) =>
     seq(kw('AddHandler'), field('event', $._expression), ',', field('handler', $._expression)),
@@ -154,7 +168,11 @@ export default {
     seq(kw('RemoveHandler'), field('event', $._expression), ',', field('handler', $._expression)),
 
   raise_event_statement: ($) =>
-    seq(kw('RaiseEvent'), field('event', $.identifier), optional(field('arguments', $.argument_list))),
+    seq(
+      kw('RaiseEvent'),
+      field('event', $.identifier),
+      optional(field('arguments', $.argument_list)),
+    ),
 
   yield_statement: ($) => seq(kw('Yield'), $._expression),
 
@@ -165,13 +183,14 @@ export default {
         field('condition', $._expression),
         kw('Then'),
         field('body', alias($._single_line_block, $.block)),
-        optional(alias($._single_line_else_clause, $.else_clause))
-      )
+        optional(alias($._single_line_else_clause, $.else_clause)),
+      ),
     ),
 
   _single_line_block: ($) => prec.right(sep1($._simple_statement, ':')),
 
-  _single_line_else_clause: ($) => prec.right(seq(kw('Else'), field('body', alias($._single_line_block, $.block)))),
+  _single_line_else_clause: ($) =>
+    prec.right(seq(kw('Else'), field('body', alias($._single_line_block, $.block)))),
 
   if_statement: ($) =>
     seq(
@@ -182,7 +201,7 @@ export default {
       body($),
       repeat($.elseif_clause),
       optional($.else_clause),
-      end_kw($, 'If')
+      end_kw($, 'If'),
     ),
 
   elseif_clause: ($) =>
@@ -191,7 +210,7 @@ export default {
       field('condition', $._expression),
       optional(kw('Then')),
       $._terminator,
-      body($)
+      body($),
     ),
 
   else_clause: ($) => seq(kw('Else'), $._terminator, body($)),
@@ -204,7 +223,7 @@ export default {
       $._terminator,
       repeat($.case_branch_clause),
       optional($.case_else_clause),
-      end_kw($, 'Select')
+      end_kw($, 'Select'),
     ),
 
   case_branch_clause: ($) => seq(kw('Case'), comma_sep1($.case_clause), $._terminator, body($)),
@@ -218,8 +237,8 @@ export default {
       seq(
         optional(kw('Is')),
         field('operator', choice('=', '>', '>=', ...LESS_THAN_CASE_OPERATORS)),
-        field('value', $._expression)
-      )
+        field('value', $._expression),
+      ),
     ),
 
   for_statement: ($) => seq(...for_header($), $._loop_end),
@@ -232,7 +251,8 @@ export default {
 
   // Statements ending in a nested loop, then this loop's variable on that
   // loop's `Next` line.
-  _shared_next_end: ($) => seq(field('body', alias($._shared_next_block, $.block)), ',', $._expression),
+  _shared_next_end: ($) =>
+    seq(field('body', alias($._shared_next_block, $.block)), ',', $._expression),
 
   // The nested loop either owns the `Next` line, naming its variable there, or
   // is itself closed by a loop nested one level further in. Neither is followed
@@ -244,8 +264,8 @@ export default {
         alias($._named_next_for, $.for_statement),
         alias($._named_next_for_each, $.for_each_statement),
         alias($._shared_next_for, $.for_statement),
-        alias($._shared_next_for_each, $.for_each_statement)
-      )
+        alias($._shared_next_for_each, $.for_each_statement),
+      ),
     ),
 
   _named_next_for: ($) => seq(...for_header($), body($), $._named_next),
@@ -258,7 +278,8 @@ export default {
 
   _shared_next_for_each: ($) => seq(...for_each_header($), $._shared_next_end),
 
-  _loop_variable: ($) => seq(field('variable', $.identifier), optional(seq(kw('As'), field('type', $._type)))),
+  _loop_variable: ($) =>
+    seq(field('variable', $.identifier), optional(seq(kw('As'), field('type', $._type)))),
 
   _next: ($) => prec.right(seq(kw('Next'), optional($._expression))),
 
@@ -266,12 +287,27 @@ export default {
     seq(kw('While'), field('condition', $._expression), $._terminator, body($), end_kw($, 'While')),
 
   do_statement: ($) =>
-    seq(kw('Do'), optional($._loop_condition), $._terminator, body($), kw('Loop'), optional($._loop_condition)),
+    seq(
+      kw('Do'),
+      optional($._loop_condition),
+      $._terminator,
+      body($),
+      kw('Loop'),
+      optional($._loop_condition),
+    ),
 
-  _loop_condition: ($) => seq(field('kind', kws('While', 'Until')), field('condition', $._expression)),
+  _loop_condition: ($) =>
+    seq(field('kind', kws('While', 'Until')), field('condition', $._expression)),
 
   try_statement: ($) =>
-    seq(kw('Try'), $._terminator, body($), repeat($.catch_clause), optional($.finally_clause), end_kw($, 'Try')),
+    seq(
+      kw('Try'),
+      $._terminator,
+      body($),
+      repeat($.catch_clause),
+      optional($.finally_clause),
+      end_kw($, 'Try'),
+    ),
 
   catch_clause: ($) =>
     seq(
@@ -279,22 +315,32 @@ export default {
       optional(seq(field('name', $.identifier), optional(seq(kw('As'), field('type', $._type))))),
       optional(seq(kw('When'), field('filter', $._expression))),
       $._terminator,
-      body($)
+      body($),
     ),
 
   finally_clause: ($) => seq(kw('Finally'), $._terminator, body($)),
 
-  with_statement: ($) => seq(kw('With'), field('object', $._expression), $._terminator, body($), end_kw($, 'With')),
+  with_statement: ($) =>
+    seq(kw('With'), field('object', $._expression), $._terminator, body($), end_kw($, 'With')),
 
   using_statement: ($) =>
     seq(
       kw('Using'),
-      choice(comma_sep1(field('declarator', $.variable_declarator)), field('resource', $._expression)),
+      choice(
+        comma_sep1(field('declarator', $.variable_declarator)),
+        field('resource', $._expression),
+      ),
       $._terminator,
       body($),
-      end_kw($, 'Using')
+      end_kw($, 'Using'),
     ),
 
   sync_lock_statement: ($) =>
-    seq(kw('SyncLock'), field('lock', $._expression), $._terminator, body($), end_kw($, 'SyncLock')),
+    seq(
+      kw('SyncLock'),
+      field('lock', $._expression),
+      $._terminator,
+      body($),
+      end_kw($, 'SyncLock'),
+    ),
 };

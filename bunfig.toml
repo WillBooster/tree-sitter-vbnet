@@ -153,6 +153,7 @@ ignorePatterns = [
   # Keep generator output and the grammar's upstream layout to make semantic changes easy to compare.
   "bindings/**",
   "grammar.js",
+  "grammar/**",
   "src/**",
 ]
 
