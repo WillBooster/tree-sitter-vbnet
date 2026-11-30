@@ -1,0 +1,80 @@
+# GitHub Linguist
+#
+# Controls how GitHub classifies files in the repository language bar.
+# See: https://github.com/github-linguist/linguist
+
+# Handle line endings automatically for text files
+*                        text=auto
+
+# Rust
+*.rs                     text eol=lf linguist-detectable=true linguist-language=Rust
+
+# C / C++ (native tree-sitter parser and node-gyp bindings)
+*.c                      text eol=lf linguist-detectable=true linguist-language=C
+*.h                      text eol=lf
+*.cc                     text eol=lf linguist-detectable=true linguist-language=C++
+*.gyp                    text eol=lf
+*.scm                    text eol=lf
+
+# -diff: parser.c is a generated parse-state table whose state numbers shift
+# wholesale when the grammar changes, so its textual diff is one giant rewrite
+# with no reviewable content. git and GitHub show no content diff for it;
+# grammar.json and node-types.json stay textual and carry the reviewable half
+# of a regeneration. -diff hides the rendered diff only, so merges still run
+# textually: on a conflict, resolve grammar.js with both sides' changes and
+# regenerate src/parser.c rather than editing the C file by hand.
+src/parser.c             -diff linguist-generated=true
+src/grammar.json         linguist-generated=true
+src/node-types.json      linguist-generated=true
+
+# Go and Python bindings
+*.go                     text eol=lf linguist-detectable=true linguist-language=Go
+go.mod                   text eol=lf
+go.sum                   text eol=lf linguist-generated=true
+*.py                     text eol=lf linguist-detectable=true linguist-language=Python
+*.pyi                    text eol=lf
+pyproject.toml           text eol=lf
+
+# JavaScript / TypeScript (node bindings and tooling scripts)
+*.js                     text eol=lf linguist-detectable=true linguist-language=JavaScript
+*.mjs                    text eol=lf linguist-detectable=true linguist-language=JavaScript
+*.ts                     text eol=lf linguist-detectable=true linguist-language=TypeScript
+
+# Grammar test corpus and fixtures
+*.vb                     text eol=lf linguist-detectable=false
+*.txt                    text eol=lf
+
+# Data / config formats
+*.json                   text eol=lf linguist-detectable=true linguist-language=JSON
+*.toml                   text eol=lf linguist-detectable=true linguist-language=TOML
+*.yml                    text eol=lf linguist-detectable=true linguist-language=YAML
+*.md                     text eol=lf diff=markdown
+
+# Configuration / repo metadata
+.editorconfig            text eol=lf export-ignore linguist-detectable=false
+.gitattributes           text eol=lf export-ignore linguist-detectable=false
+.gitignore               text eol=lf export-ignore linguist-detectable=false
+.nvmrc                   text eol=lf export-ignore linguist-detectable=false
+
+# Documentation
+CHANGELOG.md             linguist-generated=true linguist-documentation=true
+CONTRIBUTING.md          text eol=lf linguist-documentation=true
+LICENSE                  text eol=lf linguist-documentation=true
+NOTICE                   text eol=lf linguist-documentation=true
+README.md                text eol=lf linguist-documentation=true
+SECURITY.md              text eol=lf linguist-documentation=true
+docs/*                   linguist-documentation=true
+
+# Generated / lock files (excluded from language stats and diffs)
+Cargo.lock               linguist-generated=true export-ignore -diff
+package-lock.json        linguist-generated=true export-ignore -diff
+
+# Native build artifacts (not tracked, but produced by this repo's own build)
+*.node                   binary
+*.wasm                   binary
+*.so                     binary
+*.dylib                  binary
+*.dll                    binary
+
+# GitHub Actions workflows
+.github/**/*.yml         linguist-detectable=true

@@ -1,0 +1,1105 @@
+========================================================================
+Comment above Option Strict
+========================================================================
+
+' File header
+Option Strict On
+
+------------------------------------------------------------------------
+
+(source_file
+  (comment)
+  (option_statement))
+
+========================================================================
+Option statements
+========================================================================
+
+Option Strict Off
+Option Explicit
+Option Compare Text
+Option Infer On
+
+------------------------------------------------------------------------
+
+(source_file
+  (option_statement)
+  (option_statement)
+  (option_statement)
+  (option_statement))
+
+========================================================================
+Blank and comment lines between Select Case and Case
+========================================================================
+
+Module M
+    Sub Run(x As Integer)
+        Select Case x
+
+            ' first
+            Case 1
+                Run(2)
+        End Select
+    End Sub
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (method_declaration
+      name: (identifier)
+      parameters: (parameter_list
+        (parameter
+          name: (identifier)
+          type: (primitive_type)))
+      body: (block
+        (select_statement
+          value: (identifier)
+          (comment)
+          (case_branch_clause
+            (case_clause
+              value: (integer_literal))
+            body: (block
+              (expression_statement
+                (invocation_expression
+                  function: (identifier)
+                  arguments: (argument_list
+                    (integer_literal)))))))))))
+
+========================================================================
+No line break at end of file
+========================================================================
+
+Class C
+End Class
+
+------------------------------------------------------------------------
+
+(source_file
+  (class_block
+    name: (identifier)))
+
+========================================================================
+Blank lines at start and between members
+========================================================================
+
+
+
+Class C
+
+    Private a As Integer
+
+
+    Private b As Integer
+
+End Class
+
+------------------------------------------------------------------------
+
+(source_file
+  (class_block
+    name: (identifier)
+    (field_declaration
+      modifiers: (modifiers
+        (modifier))
+      declarator: (variable_declarator
+        name: (identifier)
+        type: (primitive_type)))
+    (field_declaration
+      modifiers: (modifiers
+        (modifier))
+      declarator: (variable_declarator
+        name: (identifier)
+        type: (primitive_type)))))
+
+========================================================================
+REM comments
+========================================================================
+
+REM top
+Module M
+    Sub Run()
+        rem inside
+        If ready Then REM opens a block
+            Go()
+        End If REM after a statement
+    End Sub
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (comment)
+  (module_block
+    name: (identifier)
+    (method_declaration
+      name: (identifier)
+      parameters: (parameter_list)
+      (comment)
+      body: (block
+        (if_statement
+          condition: (identifier)
+          (comment)
+          body: (block
+            (expression_statement
+              (invocation_expression
+                function: (identifier)
+                arguments: (argument_list)))))
+        (comment)))))
+
+========================================================================
+A word starting with REM is not a comment
+========================================================================
+
+Module M
+    Sub Run()
+        removed = x.Remove(1)
+        RemoveHandler a.B, AddressOf C
+    End Sub
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (method_declaration
+      name: (identifier)
+      parameters: (parameter_list)
+      body: (block
+        (assignment_statement
+          left: (identifier)
+          right: (invocation_expression
+            function: (member_access_expression
+              object: (identifier)
+              member: (identifier))
+            arguments: (argument_list
+              (integer_literal))))
+        (remove_handler_statement
+          event: (member_access_expression
+            object: (identifier)
+            member: (identifier))
+          handler: (unary_expression
+            operand: (identifier)))))))
+
+========================================================================
+Explicit line continuation
+========================================================================
+
+Module M
+    Sub Run()
+        total = a _
+            + b _ ' a comment after the underscore
+            + c
+    End Sub
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (method_declaration
+      name: (identifier)
+      parameters: (parameter_list)
+      body: (block
+        (assignment_statement
+          left: (identifier)
+          right: (binary_expression
+            left: (binary_expression
+              left: (identifier)
+              right: (identifier))
+            right: (identifier)))))))
+
+========================================================================
+Implicit line continuation
+========================================================================
+
+Module M
+    Sub Run()
+        s = "a" &
+            "b"
+        Compute(a,
+                b
+        )
+        If a AndAlso
+           b Then
+        End If
+    End Sub
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (method_declaration
+      name: (identifier)
+      parameters: (parameter_list)
+      body: (block
+        (assignment_statement
+          left: (identifier)
+          right: (binary_expression
+            left: (string_literal)
+            right: (string_literal)))
+        (expression_statement
+          (invocation_expression
+            function: (identifier)
+            arguments: (argument_list
+              (identifier)
+              (identifier))))
+        (if_statement
+          condition: (binary_expression
+            left: (identifier)
+            right: (identifier)))))))
+
+========================================================================
+A line break before a member access ends the statement
+========================================================================
+
+Module M
+    Sub Run()
+        With form
+            x = a
+            .Show()
+        End With
+    End Sub
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (method_declaration
+      name: (identifier)
+      parameters: (parameter_list)
+      body: (block
+        (with_statement
+          object: (identifier)
+          body: (block
+            (assignment_statement
+              left: (identifier)
+              right: (identifier))
+            (expression_statement
+              (invocation_expression
+                function: (member_access_expression
+                  member: (identifier))
+                arguments: (argument_list)))))))))
+
+========================================================================
+Colon separators
+========================================================================
+
+Module M
+    Sub Run()
+        a = 1 : b = 2
+    End Sub
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (method_declaration
+      name: (identifier)
+      parameters: (parameter_list)
+      body: (block
+        (assignment_statement
+          left: (identifier)
+          right: (integer_literal))
+        (assignment_statement
+          left: (identifier)
+          right: (integer_literal))))))
+
+========================================================================
+Leading colon
+========================================================================
+
+Public Interface IChannel
+    : Inherits IBase
+End Interface
+
+------------------------------------------------------------------------
+
+(source_file
+  (interface_block
+    modifiers: (modifiers
+      (modifier))
+    name: (identifier)
+    (inherits_statement
+      (identifier))))
+
+========================================================================
+Preprocessor lines
+========================================================================
+
+#Const Verbose = True
+Module M
+#Region "Helpers"
+    Sub Run()
+#If DEBUG Then
+        Log()
+#Else
+        Skip()
+#End If
+    End Sub
+#End Region
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (preprocessor_directive)
+  (module_block
+    name: (identifier)
+    (preprocessor_directive)
+    (method_declaration
+      name: (identifier)
+      parameters: (parameter_list)
+      (preprocessor_directive)
+      body: (block
+        (expression_statement
+          (invocation_expression
+            function: (identifier)
+            arguments: (argument_list))))
+      (preprocessor_directive)
+      (inactive_preprocessor_branch)
+      (preprocessor_directive))
+    (preprocessor_directive)))
+
+========================================================================
+Later #If branches are not parsed
+========================================================================
+
+Class C
+#If NET Then
+    Public Sub Emit(x As Integer, y As Span(Of Byte))
+#ElseIf OLD Then
+    Public Sub Emit(x As Integer)
+#If NESTED Then
+        Partial(
+#End If
+#Else
+    Public Sub Emit()
+#End If
+        Run(x)
+    End Sub
+
+#If A Then
+    Private f As Integer
+#Else
+
+#End If
+End Class
+
+------------------------------------------------------------------------
+
+(source_file
+  (class_block
+    name: (identifier)
+    (preprocessor_directive)
+    (method_declaration
+      modifiers: (modifiers
+        (modifier))
+      name: (identifier)
+      parameters: (parameter_list
+        (parameter
+          name: (identifier)
+          type: (primitive_type))
+        (parameter
+          name: (identifier)
+          type: (generic_name
+            name: (identifier)
+            type_arguments: (type_argument_list
+              (primitive_type)))))
+      (preprocessor_directive)
+      (inactive_preprocessor_branch)
+      (preprocessor_directive)
+      body: (block
+        (expression_statement
+          (invocation_expression
+            function: (identifier)
+            arguments: (argument_list
+              (identifier))))))
+    (preprocessor_directive)
+    (field_declaration
+      modifiers: (modifiers
+        (modifier))
+      declarator: (variable_declarator
+        name: (identifier)
+        type: (primitive_type)))
+    (preprocessor_directive)
+    (preprocessor_directive)))
+
+========================================================================
+An #Else with no #End If is parsed
+========================================================================
+
+Module M
+    Sub S()
+#If A Then
+        x()
+#Else
+        y()
+    End Sub
+
+    Sub T()
+    End Sub
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (method_declaration
+      name: (identifier)
+      parameters: (parameter_list)
+      (preprocessor_directive)
+      body: (block
+        (expression_statement
+          (invocation_expression
+            function: (identifier)
+            arguments: (argument_list)))
+        (preprocessor_directive)
+        (expression_statement
+          (invocation_expression
+            function: (identifier)
+            arguments: (argument_list)))))
+    (method_declaration
+      name: (identifier)
+      parameters: (parameter_list))))
+
+========================================================================
+A typographic-quote comment after #End If ends the branch
+========================================================================
+
+Module M
+    Sub S()
+#If A Then
+        x()
+#Else
+        y()
+#End If’ done
+    End Sub
+
+    Sub T()
+    End Sub
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (method_declaration
+      name: (identifier)
+      parameters: (parameter_list)
+      (preprocessor_directive)
+      body: (block
+        (expression_statement
+          (invocation_expression
+            function: (identifier)
+            arguments: (argument_list))))
+      (preprocessor_directive)
+      (inactive_preprocessor_branch)
+      (preprocessor_directive))
+    (method_declaration
+      name: (identifier)
+      parameters: (parameter_list))))
+
+========================================================================
+Hash date literal is not a directive
+========================================================================
+
+Module M
+    Sub Run()
+        d = Pick(
+#1/1/2020#)
+    End Sub
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (method_declaration
+      name: (identifier)
+      parameters: (parameter_list)
+      body: (block
+        (assignment_statement
+          left: (identifier)
+          right: (invocation_expression
+            function: (identifier)
+            arguments: (argument_list
+              (date_literal))))))))
+
+========================================================================
+Unicode spaces end a word like ASCII spaces
+========================================================================
+
+Module M
+    Sub Run(Of　T)()
+        Rem note
+        x =　1 + 2
+    End Sub
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (method_declaration
+      name: (identifier)
+      type_parameters: (type_parameter_list
+        (type_parameter
+          name: (identifier)))
+      parameters: (parameter_list)
+      (comment)
+      body: (block
+        (assignment_statement
+          left: (identifier)
+          right: (binary_expression
+            left: (integer_literal)
+            right: (integer_literal)))))))
+
+========================================================================
+A Unicode space inside (Of
+========================================================================
+
+Module M
+    Dim x As List( Of Integer)
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (field_declaration
+      modifiers: (modifiers
+        (modifier))
+      declarator: (variable_declarator
+        name: (identifier)
+        type: (generic_name
+          name: (identifier)
+          type_arguments: (type_argument_list
+            (primitive_type)))))))
+
+========================================================================
+A byte-order mark inside a name does not end it
+========================================================================
+
+Module M
+    Sub Run()
+        Rem﻿ark = 1
+    End Sub
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (method_declaration
+      name: (identifier)
+      parameters: (parameter_list)
+      body: (block
+        (assignment_statement
+          left: (identifier)
+          right: (integer_literal))))))
+
+========================================================================
+Attributes before an accessor on the lines after a property header
+========================================================================
+
+Class C
+    Property Name As String
+        <Obsolete("use > instead")>
+        Private Get
+            Return n
+        End Get
+        <Obsolete>
+        Set(value As String)
+            n = value
+        End Set
+    End Property
+End Class
+
+------------------------------------------------------------------------
+
+(source_file
+  (class_block
+    name: (identifier)
+    (property_declaration
+      name: (identifier)
+      type: (primitive_type)
+      (accessor_declaration
+        attributes: (attribute_list
+          (attribute
+            name: (identifier)
+            arguments: (argument_list
+              (string_literal))))
+        modifiers: (modifiers
+          (modifier))
+        body: (block
+          (return_statement
+            (identifier))))
+      (accessor_declaration
+        attributes: (attribute_list
+          (attribute
+            name: (identifier)))
+        parameters: (parameter_list
+          (parameter
+            name: (identifier)
+            type: (primitive_type)))
+        body: (block
+          (assignment_statement
+            left: (identifier)
+            right: (identifier)))))))
+
+========================================================================
+Select Case on the line after a query starts a statement
+========================================================================
+
+Module M
+    Sub Run()
+        q = From c In customers
+        Select Case q.Count()
+            Case 0
+                Return
+        End Select
+    End Sub
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (method_declaration
+      name: (identifier)
+      parameters: (parameter_list)
+      body: (block
+        (assignment_statement
+          left: (identifier)
+          right: (query_expression
+            (from_clause
+              (range_variable
+                name: (identifier)
+                collection: (identifier)))))
+        (select_statement
+          value: (invocation_expression
+            function: (member_access_expression
+              object: (identifier)
+              member: (identifier))
+            arguments: (argument_list))
+          (case_branch_clause
+            (case_clause
+              value: (integer_literal))
+            body: (block
+              (return_statement))))))))
+
+========================================================================
+A line break between ( and Of
+========================================================================
+
+Module M
+    Dim x As List(
+        Of Integer)
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (field_declaration
+      modifiers: (modifiers
+        (modifier))
+      declarator: (variable_declarator
+        name: (identifier)
+        type: (generic_name
+          name: (identifier)
+          type_arguments: (type_argument_list
+            (primitive_type)))))))
+
+========================================================================
+A line continuation between ( and Of
+========================================================================
+
+Module M
+    Dim x As List( _
+        Of Integer)
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (field_declaration
+      modifiers: (modifiers
+        (modifier))
+      declarator: (variable_declarator
+        name: (identifier)
+        type: (generic_name
+          name: (identifier)
+          type_arguments: (type_argument_list
+            (primitive_type)))))))
+
+========================================================================
+REM lines before property accessors
+========================================================================
+
+Class C
+    Property P As Integer
+        REM before the getter
+        <A>
+        REM after the attribute
+        Get
+            Return 1
+        End Get
+        Set(value As Integer)
+        End Set
+    End Property
+End Class
+
+------------------------------------------------------------------------
+
+(source_file
+  (class_block
+    name: (identifier)
+    (property_declaration
+      name: (identifier)
+      type: (primitive_type)
+      (comment)
+      (accessor_declaration
+        attributes: (attribute_list
+          (attribute
+            name: (identifier)))
+        (comment)
+        body: (block
+          (return_statement
+            (integer_literal))))
+      (accessor_declaration
+        parameters: (parameter_list
+          (parameter
+            name: (identifier)
+            type: (primitive_type)))))))
+
+========================================================================
+Property accessors after an #Else with no #End If
+========================================================================
+
+Class C
+    Property P As Integer
+#Else
+        <A> Public Get
+            Return 1
+        End Get
+    End Property
+End Class
+
+------------------------------------------------------------------------
+
+(source_file
+  (class_block
+    name: (identifier)
+    (property_declaration
+      name: (identifier)
+      type: (primitive_type)
+      (preprocessor_directive)
+      (accessor_declaration
+        attributes: (attribute_list
+          (attribute
+            name: (identifier)))
+        modifiers: (modifiers
+          (modifier))
+        body: (block
+          (return_statement
+            (integer_literal)))))))
+
+========================================================================
+A branch under #If False is not parsed
+========================================================================
+
+Module M
+#If False Then
+  Sub A(
+#Else
+  Sub B()
+#End If
+  End Sub
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (preprocessor_directive)
+    (inactive_preprocessor_branch)
+    (preprocessor_directive)
+    (method_declaration
+      name: (identifier)
+      parameters: (parameter_list)
+      (preprocessor_directive))))
+
+========================================================================
+A chain of false conditions parses the first branch that is not false
+========================================================================
+
+#If 0 ' never
+bad (
+#ElseIf False
+worse (
+#ElseIf DEBUG Then
+Imports A
+#Else
+Imports B
+#End If
+
+------------------------------------------------------------------------
+
+(source_file
+  (preprocessor_directive)
+  (inactive_preprocessor_branch)
+  (preprocessor_directive)
+  (inactive_preprocessor_branch)
+  (preprocessor_directive)
+  (imports_statement
+    (imports_clause
+      name: (identifier)))
+  (preprocessor_directive)
+  (inactive_preprocessor_branch)
+  (preprocessor_directive))
+
+========================================================================
+An empty false branch parses the branch after it
+========================================================================
+
+#If False Then
+#Else
+Imports A
+#End If
+#If False Then
+
+#ElseIf X Then
+Imports B
+#End If
+
+------------------------------------------------------------------------
+
+(source_file
+  (preprocessor_directive)
+  (preprocessor_directive)
+  (imports_statement
+    (imports_clause
+      name: (identifier)))
+  (preprocessor_directive)
+  (preprocessor_directive)
+  (preprocessor_directive)
+  (imports_statement
+    (imports_clause
+      name: (identifier)))
+  (preprocessor_directive))
+
+========================================================================
+#Else If after a false branch is #ElseIf
+========================================================================
+
+#If False Then
+bad (
+#Else If False Then
+worse (
+#Else
+#If DEBUG Then
+Imports A
+#Else
+Imports B
+#End If
+#End If
+
+------------------------------------------------------------------------
+
+(source_file
+  (preprocessor_directive)
+  (inactive_preprocessor_branch)
+  (preprocessor_directive)
+  (inactive_preprocessor_branch)
+  (preprocessor_directive)
+  (preprocessor_directive)
+  (imports_statement
+    (imports_clause
+      name: (identifier)))
+  (preprocessor_directive)
+  (inactive_preprocessor_branch)
+  (preprocessor_directive)
+  (preprocessor_directive))
+
+========================================================================
+An #If False with no end is parsed
+========================================================================
+
+#If False Then
+Imports A
+
+------------------------------------------------------------------------
+
+(source_file
+  (preprocessor_directive)
+  (imports_statement
+    (imports_clause
+      name: (identifier))))
+
+========================================================================
+Only a literally false condition skips a branch
+========================================================================
+
+#If False AndAlso X Then
+Imports A
+#Else
+Imports B
+#End If
+#If Falsehood Then
+Imports C
+#End If
+#if FALSE then REM x
+ bad (
+#end if
+
+------------------------------------------------------------------------
+
+(source_file
+  (preprocessor_directive)
+  (imports_statement
+    (imports_clause
+      name: (identifier)))
+  (preprocessor_directive)
+  (inactive_preprocessor_branch)
+  (preprocessor_directive)
+  (preprocessor_directive)
+  (imports_statement
+    (imports_clause
+      name: (identifier)))
+  (preprocessor_directive)
+  (preprocessor_directive)
+  (inactive_preprocessor_branch)
+  (preprocessor_directive))
+
+========================================================================
+A nested #If inside a false branch is skipped with it
+========================================================================
+
+#If False Then
+#If X Then
+ bad (
+#Else
+ worse (
+#End If
+#Else
+Imports A
+#End If
+
+------------------------------------------------------------------------
+
+(source_file
+  (preprocessor_directive)
+  (inactive_preprocessor_branch)
+  (preprocessor_directive)
+  (imports_statement
+    (imports_clause
+      name: (identifier)))
+  (preprocessor_directive))
+
+========================================================================
+A false #ElseIf after a parsed branch is a later branch
+========================================================================
+
+#If X Then
+Imports A
+#ElseIf False Then
+ bad (
+#Else
+ bad2 (
+#End If
+
+------------------------------------------------------------------------
+
+(source_file
+  (preprocessor_directive)
+  (imports_statement
+    (imports_clause
+      name: (identifier)))
+  (preprocessor_directive)
+  (inactive_preprocessor_branch)
+  (preprocessor_directive))
+
+========================================================================
+Property accessors after a false branch
+========================================================================
+
+Class C
+  Property P As Integer
+#If False Then
+    Dim bad (
+#Else
+    Get
+      Return 1
+    End Get
+#End If
+  End Property
+End Class
+
+------------------------------------------------------------------------
+
+(source_file
+  (class_block
+    name: (identifier)
+    (property_declaration
+      name: (identifier)
+      type: (primitive_type)
+      (preprocessor_directive)
+      (inactive_preprocessor_branch)
+      (preprocessor_directive)
+      (accessor_declaration
+        body: (block
+          (return_statement
+            (integer_literal))))
+      (preprocessor_directive))))
+
+========================================================================
+A typographic-quote comment after a false condition
+========================================================================
+
+#If False‘ off
+bad (
+#ElseIf 0’off
+worse (
+#ElseIf False Then ‘ off
+worst (
+#Else
+Imports A
+#End If
+
+------------------------------------------------------------------------
+
+(source_file
+  (preprocessor_directive)
+  (inactive_preprocessor_branch)
+  (preprocessor_directive)
+  (inactive_preprocessor_branch)
+  (preprocessor_directive)
+  (inactive_preprocessor_branch)
+  (preprocessor_directive)
+  (imports_statement
+    (imports_clause
+      name: (identifier)))
+  (preprocessor_directive))
