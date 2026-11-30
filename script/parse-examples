@@ -17,7 +17,9 @@ fi
 # Only the VB.NET files are checked out (the patterns after the commit), and their blobs are fetched on checkout.
 clone() {
   local dir=examples/$1
-  if [[ ! -d $dir/.git ]]; then
+  # A checkout whose initialization was interrupted can hold a .git directory that Git does not recognize, in which case
+  # Git would act on the enclosing repository instead; such a checkout is recreated.
+  if [[ $(git -C "$dir" rev-parse --show-toplevel 2> /dev/null) != "$(pwd -P)/$dir" ]]; then
     rm -rf "$dir"
     git init -q "$dir"
   fi
