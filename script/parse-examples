@@ -20,10 +20,14 @@ clone() {
   if [[ ! -d $dir/.git ]]; then
     rm -rf "$dir"
     git init -q "$dir"
+  fi
+  # The origin and the patterns are applied on every run, so that editing them without moving the pin takes effect and
+  # a checkout whose first run was interrupted before its origin was added recovers.
+  if git -C "$dir" remote get-url origin > /dev/null 2>&1; then
+    git -C "$dir" remote set-url origin "$2"
+  else
     git -C "$dir" remote add origin "$2"
   fi
-  # The URL and the patterns are applied on every run, so that editing them without moving the pin takes effect.
-  git -C "$dir" remote set-url origin "$2"
   git -C "$dir" sparse-checkout set --no-cone "${@:4}"
   if [[ $(git -C "$dir" rev-parse HEAD 2> /dev/null) != "$3" ]]; then
     local attempt
