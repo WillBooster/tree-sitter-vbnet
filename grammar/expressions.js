@@ -4,7 +4,7 @@ import { comma_sep1, end_kw, kw, kws, PREC } from './helpers.js';
 function binary($, precedence, operators, associativity = prec.left) {
   return associativity(
     precedence,
-    seq(field('left', $._expression), field('operator', operators), field('right', $._expression)),
+    seq(field('left', $._expression), field('operator', operators), field('right', $._expression))
   );
 }
 
@@ -36,7 +36,7 @@ export default {
       $.type_of_expression,
       $.await_expression,
       $.lambda_expression,
-      $.query_expression,
+      $.query_expression
     ),
 
   _primary_expression: ($) =>
@@ -70,7 +70,7 @@ export default {
       $.xml_comment,
       $.xml_cdata,
       $.xml_processing_instruction,
-      $.xml_axis_expression,
+      $.xml_axis_expression
     ),
 
   me: (_) => kw('Me'),
@@ -91,29 +91,21 @@ export default {
       seq(
         optional(field('object', $._primary_expression)),
         choice('.', '?.'),
-        field('member', choice($.identifier, $.generic_name)),
-      ),
+        field('member', choice($.identifier, $.generic_name))
+      )
     ),
 
   // `a!b`, a default-property lookup by name.
   dictionary_access_expression: ($) =>
-    prec(
-      PREC.postfix,
-      seq(optional(field('object', $._primary_expression)), '!', field('key', $.identifier)),
-    ),
+    prec(PREC.postfix, seq(optional(field('object', $._primary_expression)), '!', field('key', $.identifier))),
 
   invocation_expression: ($) =>
     prec(
       PREC.postfix,
-      seq(
-        field('function', $._primary_expression),
-        optional('?'),
-        field('arguments', $.argument_list),
-      ),
+      seq(field('function', $._primary_expression), optional('?'), field('arguments', $.argument_list))
     ),
 
-  argument_list: ($) =>
-    seq('(', optional($._argument), repeat(seq(',', optional($._argument))), ')'),
+  argument_list: ($) => seq('(', optional($._argument), repeat(seq(',', optional($._argument))), ')'),
 
   _argument: ($) => choice($._expression, $.named_argument, $.range_argument),
 
@@ -131,24 +123,17 @@ export default {
       binary($, PREC.additive, choice('+', '-')),
       binary($, PREC.concat, '&'),
       binary($, PREC.shift, choice('<<', '>>')),
-      binary(
-        $,
-        PREC.comparison,
-        choice('=', '<>', '<', '>', '<=', '>=', kws('Is', 'IsNot', 'Like')),
-      ),
+      binary($, PREC.comparison, choice('=', '<>', '<', '>', '<=', '>=', kws('Is', 'IsNot', 'Like'))),
       binary($, PREC.and, kws('And', 'AndAlso')),
       binary($, PREC.or, kws('Or', 'OrElse')),
-      binary($, PREC.xor, kw('Xor')),
+      binary($, PREC.xor, kw('Xor'))
     ),
 
   unary_expression: ($) =>
     choice(
       prec(PREC.unary, seq(field('operator', choice('-', '+')), field('operand', $._expression))),
       prec(PREC.not, seq(field('operator', kw('Not')), field('operand', $._expression))),
-      prec(
-        PREC.postfix,
-        seq(field('operator', kw('AddressOf')), field('operand', $._primary_expression)),
-      ),
+      prec(PREC.postfix, seq(field('operator', kw('AddressOf')), field('operand', $._primary_expression)))
     ),
 
   await_expression: ($) => prec(PREC.await, seq(kw('Await'), $._expression)),
@@ -160,8 +145,8 @@ export default {
         kw('TypeOf'),
         field('value', $._primary_expression),
         field('operator', kws('Is', 'IsNot')),
-        field('type', $._type),
-      ),
+        field('type', $._type)
+      )
     ),
 
   object_creation_expression: ($) =>
@@ -174,35 +159,23 @@ export default {
         optional(
           field(
             'initializer',
-            choice(
-              $.object_initializer,
-              seq(kw('From'), $.collection_initializer),
-              $.collection_initializer,
-            ),
-          ),
-        ),
-      ),
+            choice($.object_initializer, seq(kw('From'), $.collection_initializer), $.collection_initializer)
+          )
+        )
+      )
     ),
 
-  anonymous_object_creation_expression: ($) =>
-    seq(kw('New'), field('initializer', $.object_initializer)),
+  anonymous_object_creation_expression: ($) => seq(kw('New'), field('initializer', $.object_initializer)),
 
   object_initializer: ($) => seq(kw('With'), '{', comma_sep1($.field_initializer), '}'),
 
   field_initializer: ($) =>
     choice(
-      seq(
-        optional(kw('Key')),
-        '.',
-        field('name', $.identifier),
-        '=',
-        field('value', $._expression),
-      ),
-      seq(optional(kw('Key')), field('value', $._expression)),
+      seq(optional(kw('Key')), '.', field('name', $.identifier), '=', field('value', $._expression)),
+      seq(optional(kw('Key')), field('value', $._expression))
     ),
 
-  collection_initializer: ($) =>
-    seq('{', optional(seq(comma_sep1($._expression), optional(','))), '}'),
+  collection_initializer: ($) => seq('{', optional(seq(comma_sep1($._expression), optional(','))), '}'),
 
   cast_expression: ($) =>
     seq(
@@ -211,11 +184,10 @@ export default {
       field('value', $._expression),
       ',',
       field('type', $._type),
-      ')',
+      ')'
     ),
 
-  conversion_expression: ($) =>
-    seq(field('operator', kws(...CONVERSIONS)), '(', field('value', $._expression), ')'),
+  conversion_expression: ($) => seq(field('operator', kws(...CONVERSIONS)), '(', field('value', $._expression), ')'),
 
   get_type_expression: ($) => seq(kw('GetType'), '(', field('type', $._type), ')'),
 
@@ -234,36 +206,23 @@ export default {
         field('consequence', $._expression),
         ',',
         field('alternative', $._expression),
-        ')',
-      ),
+        ')'
+      )
     ),
 
   // `If(value, fallback)`.
   coalesce_expression: ($) =>
-    prec(
-      1,
-      seq(kw('If'), '(', field('value', $._expression), ',', field('fallback', $._expression), ')'),
-    ),
+    prec(1, seq(kw('If'), '(', field('value', $._expression), ',', field('fallback', $._expression), ')')),
 
   lambda_expression: ($) =>
     choice(
       prec.right(
         PREC.lambda,
-        seq(
-          lambda_modifiers($),
-          kw('Function'),
-          field('parameters', $.parameter_list),
-          field('body', $._expression),
-        ),
+        seq(lambda_modifiers($), kw('Function'), field('parameters', $.parameter_list), field('body', $._expression))
       ),
       prec.right(
         PREC.lambda,
-        seq(
-          lambda_modifiers($),
-          kw('Sub'),
-          field('parameters', $.parameter_list),
-          field('body', $._lambda_statement),
-        ),
+        seq(lambda_modifiers($), kw('Sub'), field('parameters', $.parameter_list), field('body', $._lambda_statement))
       ),
       seq(
         lambda_modifiers($),
@@ -272,8 +231,8 @@ export default {
         optional(seq(kw('As'), field('return_type', $._type))),
         $._newline,
         optional(field('body', $.block)),
-        end_kw($, 'Function', 'Sub'),
-      ),
+        end_kw($, 'Function', 'Sub')
+      )
     ),
 
   _lambda_modifiers: ($) => repeat1(alias($._lambda_modifier, $.modifier)),
@@ -291,11 +250,10 @@ export default {
       $.throw_statement,
       $.raise_event_statement,
       $.add_handler_statement,
-      $.remove_handler_statement,
+      $.remove_handler_statement
     ),
 
-  query_expression: ($) =>
-    prec.right(PREC.query, seq(choice($.from_clause, $.aggregate_clause), following_clauses($))),
+  query_expression: ($) => prec.right(PREC.query, seq(choice($.from_clause, $.aggregate_clause), following_clauses($))),
 
   _query_clause: ($) =>
     choice(
@@ -309,22 +267,20 @@ export default {
       $.join_clause,
       $.group_join_clause,
       $.let_clause,
-      $.partition_clause,
+      $.partition_clause
     ),
 
   from_clause: ($) => prec.right(seq(kw('From'), comma_sep1($.range_variable))),
 
   aggregate_clause: ($) =>
-    prec.right(
-      seq(kw('Aggregate'), comma_sep1($.range_variable), following_clauses($), $.into_clause),
-    ),
+    prec.right(seq(kw('Aggregate'), comma_sep1($.range_variable), following_clauses($), $.into_clause)),
 
   range_variable: ($) =>
     seq(
       field('name', $.identifier),
       optional(seq(kw('As'), field('type', $._type))),
       kw('In'),
-      field('collection', $._expression),
+      field('collection', $._expression)
     ),
 
   where_clause: ($) => seq(kw('Where'), $._expression),
@@ -335,8 +291,7 @@ export default {
 
   order_by_clause: ($) => prec.right(seq(kw('Order'), kw('By'), comma_sep1($.ordering))),
 
-  ordering: ($) =>
-    prec.right(seq($._expression, optional(field('direction', kws('Ascending', 'Descending'))))),
+  ordering: ($) => prec.right(seq($._expression, optional(field('direction', kws('Ascending', 'Descending'))))),
 
   group_by_clause: ($) =>
     seq(
@@ -344,43 +299,31 @@ export default {
       optional(field('items', comma_sep1($._expression))),
       kw('By'),
       field('keys', comma_sep1($._expression)),
-      $.into_clause,
+      $.into_clause
     ),
 
-  join_clause: ($) =>
-    prec.right(seq(kw('Join'), $.range_variable, repeat($.join_clause), ...join_on($))),
+  join_clause: ($) => prec.right(seq(kw('Join'), $.range_variable, repeat($.join_clause), ...join_on($))),
 
   // Primary operands, so the `And` between two conditions is not read as
   // a Boolean `And` inside the right operand.
-  join_condition: ($) =>
-    seq(field('left', $._primary_expression), kw('Equals'), field('right', $._primary_expression)),
+  join_condition: ($) => seq(field('left', $._primary_expression), kw('Equals'), field('right', $._primary_expression)),
 
-  group_join_clause: ($) =>
-    seq(kw('Group'), kw('Join'), $.range_variable, ...join_on($), $.into_clause),
+  group_join_clause: ($) => seq(kw('Group'), kw('Join'), $.range_variable, ...join_on($), $.into_clause),
 
   into_clause: ($) => prec.right(seq(kw('Into'), comma_sep1($.aggregation))),
 
   // `Into Total = Sum(x)` names the aggregate rather than comparing.
   aggregation: ($) =>
     choice(
-      prec(
-        PREC.postfix + 1,
-        seq(field('name', $.identifier), '=', field('value', choice(kw('Group'), $._expression))),
-      ),
+      prec(PREC.postfix + 1, seq(field('name', $.identifier), '=', field('value', choice(kw('Group'), $._expression)))),
       kw('Group'),
-      $._expression,
+      $._expression
     ),
 
   let_clause: ($) =>
-    prec.right(
-      seq(
-        kw('Let'),
-        comma_sep1(seq(field('name', $.identifier), '=', field('value', $._expression))),
-      ),
-    ),
+    prec.right(seq(kw('Let'), comma_sep1(seq(field('name', $.identifier), '=', field('value', $._expression))))),
 
-  partition_clause: ($) =>
-    seq(field('kind', kws('Skip', 'Take')), optional(kw('While')), $._expression),
+  partition_clause: ($) => seq(field('kind', kws('Skip', 'Take')), optional(kw('While')), $._expression),
 };
 
 function lambda_modifiers($) {

@@ -1,0 +1,4 @@
+examples/docs/samples/snippets/visualbasic/VS_Snippets_CFX/c_schemaimportexport/vb/source.vb
+examples/docs/samples/snippets/visualbasic/VS_Snippets_VBCSharp/VbRadconService/VB/MyNewService.Designer-add-parameter.vb
+examples/docs/samples/snippets/visualbasic/programming-guide/language-features/strings/interpolated-strings2.vb
+examples/roslyn/src/Compilers/VisualBasic/Portable/Parser/ParseExpression.vb

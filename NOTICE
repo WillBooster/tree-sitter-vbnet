@@ -1,8 +1,10 @@
-tree-sitter-vbnet is written from scratch. Its grammar, scanner, queries, and
-corpus tests do not derive from another grammar.
+This project is a fork of tree-sitter-vbnet
+(https://github.com/alfpricot/tree-sitter-vbnet), which is written from
+scratch: its grammar, scanner, queries, and corpus tests do not derive from
+another grammar.
 
-The whole-file test fixtures in test/fixtures/ are unmodified copies of code
-from MIT-licensed repositories:
+The example files examples/*.vb are unmodified copies of code from
+MIT-licensed repositories:
 
 - dotnet/samples (https://github.com/dotnet/samples), copyright (c) Microsoft
   Corporation, code licensed under the MIT License in that repository's
@@ -14,5 +16,6 @@ from MIT-licensed repositories:
   Foundation and Contributors, licensed under the MIT License in that
   repository's License.txt file.
 
-test/fixtures/README.md lists the source path of each fixture. The fixtures are
-test data only; they are not part of the published crate or npm package.
+docs/development.md lists the source path of each example file. The example
+files are test data only; they are not part of the published crate or npm
+package.

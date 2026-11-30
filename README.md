@@ -1,78 +1,33 @@
-# tree-sitter-vbnet
+# @willbooster/tree-sitter-vbnet
 
-[![Verify](https://github.com/alfpricot/tree-sitter-vbnet/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/alfpricot/tree-sitter-vbnet/actions/workflows/verify.yml)
+[![Test](https://github.com/WillBooster/tree-sitter-vbnet/actions/workflows/test.yml/badge.svg)](https://github.com/WillBooster/tree-sitter-vbnet/actions/workflows/test.yml)
+[![Test rust](https://github.com/WillBooster/tree-sitter-vbnet/actions/workflows/test-rust.yml/badge.svg)](https://github.com/WillBooster/tree-sitter-vbnet/actions/workflows/test-rust.yml)
+[![semantic-release](https://img.shields.io/badge/%20%20%F0%9F%93%A6%F0%9F%9A%80-semantic--release-e10079.svg)](https://github.com/semantic-release/semantic-release)
+[![wbfy](https://img.shields.io/badge/wbfy-22.1.1-1e90ff.svg)](https://github.com/WillBooster/shared/tree/main/packages/wbfy)
+[![crates.io](https://img.shields.io/crates/v/willbooster-tree-sitter-vbnet.svg)](https://crates.io/crates/willbooster-tree-sitter-vbnet)
 
-A [tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for Visual Basic .NET (`.vb` files). It follows VB's line rules the way the compiler does: a line break ends a statement only where a statement can end, so implicit line continuation, blank lines, and comment lines anywhere in a block parse without special cases. Keywords match in any letter case and are reserved only where the language uses them, so `x.Select`, `Dim text As String`, and `formX = 1` are ordinary identifiers. A file the grammar cannot parse produces `ERROR` nodes, never a permissive best-effort tree.
+Visual Basic .NET grammar for [tree-sitter](https://github.com/tree-sitter/tree-sitter), forked from
+[alfpricot/tree-sitter-vbnet](https://github.com/alfpricot/tree-sitter-vbnet). We are grateful
+to its authors and contributors. This is not an official release of that project.
 
-## Installation
+This fork builds on the grammar of upstream's version 1.0.0 and generates the parser with the
+[WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter) generator. The parser carries ABI `0x5742000d`,
+which upstream's tree-sitter runtimes reject, and is tested and supported with the WillBooster/tree-sitter runtime,
+version 23.0.0 or later in the 23.x series.
 
-Install from npm or crates.io:
+The grammar follows VB's line rules the way the compiler does: a line break ends a statement only where a statement
+can end, so implicit line continuation, blank lines, and comment lines anywhere in a block parse without special cases.
+Keywords match in any letter case and are reserved only where the language uses them, so `x.Select`,
+`Dim text As String`, and `formX = 1` are ordinary identifiers.
 
-```sh
-npm install tree-sitter-vbnet tree-sitter
-cargo add tree-sitter-vbnet
-```
+## Support Scope
 
-The Python and Go bindings are in this repository but not yet published to PyPI. Install the Python one from Git, and get the Go module with `go get`:
+This fork maintains only full parsing: valid input yields a correct tree, and invalid input yields `ERROR` or `MISSING`
+nodes without crashing, hanging, or taking more than linear time. Incremental parsing is not supported, and no queries
+(highlights, locals, injections, tags) are shipped. Node types, field names, and the trees that error recovery produces
+may change; such changes are released as new major versions.
 
-```sh
-pip install "tree-sitter-vbnet[core] @ git+https://github.com/alfpricot/tree-sitter-vbnet"
-go get github.com/alfpricot/tree-sitter-vbnet@dev
-```
-
-The generated parser (`src/parser.c`, `src/grammar.json`, `src/node-types.json`) is committed, so consumers build the C parser without the tree-sitter CLI. `src/scanner.c` must be compiled with it: it decides which line breaks end a statement and scans comments, line continuations, preprocessor lines, and interpolated-string text. The C symbol is `tree_sitter_vbnet`.
-
-### Requirements
-
-- Node.js 24 or newer for the Node binding (see `.nvmrc`). The npm package carries prebuilt addons for Linux x64 (glibc) and Windows x64; other platforms, musl-based Linux included, compile it on install and need a C/C++ toolchain.
-- Rust 1.85 or newer, edition 2024, and a C compiler for the Rust crate.
-- Python 3.10 or newer, `tree-sitter` 0.25 or newer, and a C compiler for the Python binding.
-- Go 1.23 or newer with cgo for the Go binding.
-
-## Usage
-
-Parse a file from Node:
-
-```js
-import Parser from 'tree-sitter';
-import vbnet from 'tree-sitter-vbnet';
-
-const parser = new Parser();
-parser.setLanguage(vbnet);
-const tree = parser.parse('Module M\n    Sub Main()\n        Console.WriteLine("Hi")\n    End Sub\nEnd Module\n');
-```
-
-Or from Rust:
-
-```rust
-let mut parser = tree_sitter::Parser::new();
-parser
-    .set_language(&tree_sitter_vbnet::LANGUAGE.into())
-    .expect("Error loading VB.NET parser");
-let tree = parser.parse("Class C\nEnd Class\n", None).unwrap();
-```
-
-Or from Python:
-
-```python
-import tree_sitter_vbnet
-from tree_sitter import Language, Parser
-
-parser = Parser(Language(tree_sitter_vbnet.language()))
-tree = parser.parse(b"Class C\nEnd Class\n")
-```
-
-Or from Go, with `tree_sitter` as `github.com/tree-sitter/go-tree-sitter` and `tree_sitter_vbnet` as `github.com/alfpricot/tree-sitter-vbnet/bindings/go`:
-
-```go
-parser := tree_sitter.NewParser()
-defer parser.Close()
-parser.SetLanguage(tree_sitter.NewLanguage(tree_sitter_vbnet.Language()))
-tree := parser.Parse([]byte("Class C\nEnd Class\n"), nil)
-defer tree.Close()
-```
-
-### What it parses
+## What it parses
 
 - **Files**: `Option`, `Imports` (including aliases), assembly and module attributes, namespaces, a BOM, CRLF or LF line endings, and no line break at the end of the file.
 - **Types**: classes, modules, structures, interfaces, and enums, nested in each other; `Inherits` and `Implements` on their own lines or after `:`; generic type parameters with variance and constraints; delegates.
@@ -85,9 +40,10 @@ defer tree.Close()
 
 An embedded expression whose last name or number touches `%>` (`<%= x%>`) is an error, as it is to the VB compiler: the `%` is that name's type character, so write `<%= x %>`. A document literal takes the comments and processing instructions after its root element, on the root's line or on the lines that follow, up to a line holding anything else, a `'` comment and a `#` line included. No condition is evaluated apart from a literal `False` or `0`, so otherwise the first branch of an `#If` is parsed, even one such as `#If UNDONE` that your build never defines. Code that repeats a declaration's opening line in each branch parses, while code in a branch that is not parsed has no tree of its own. A branch is parsed when the directive line that would end it is missing. An XML comment or processing instruction that spans a line reading as the end of a member or a type is an error, so that one left open stops there; a CDATA section may hold such a line. A line of a multi-line interpolated string that reads as the end of a member or a type (`End Sub`, with nothing but a comment or a `:` after it) is taken as that closing line, so a string left open does not take the members after it.
 
-### Choosing a branch
+## Choosing a branch
 
-The parser does not know which symbols your build defines. To parse a particular branch, give tree-sitter the ranges to read, leaving out the other branches and the `#If`, `#ElseIf`, `#Else`, and `#End If` lines around them:
+The parser does not know which symbols your build defines. To parse a particular branch, give tree-sitter the ranges to
+read, leaving out the other branches and the `#If`, `#ElseIf`, `#Else`, and `#End If` lines around them:
 
 ```js
 // Keep every line except the ones listed, counted from zero.
@@ -107,10 +63,10 @@ function without(source, skipped) {
 }
 
 const source = '#If A Then\nImports X\n#Else\nImports Y\n#End If\n';
-const tree = parser.parse(source, null, { includedRanges: without(source, new Set([0, 1, 2, 4])) });
+const tree = parser.parse(source, { includedRanges: without(source, new Set([0, 1, 2, 4])) });
 ```
 
-### Example
+## Example
 
 ```vb
 Public Class Account
@@ -143,16 +99,94 @@ End Class
         (return_statement (boolean_literal))))))
 ```
 
-### Queries
+## Usage
 
-`queries/highlights.scm` covers keywords, types, declarations, calls, literals, comments, and preprocessor lines. `queries/tags.scm` lists namespaces, types, members, calls, and object creation for symbol navigation. `queries/locals.scm` marks scopes, definitions, and references for local names; it matches text exactly, so a name written in a different letter case than its declaration does not resolve. `queries/folds.scm` marks foldable constructs with `@fold`. The Node and Python bindings and the Rust crate expose these four as `HIGHLIGHTS_QUERY`, `TAGS_QUERY`, `LOCALS_QUERY`, and `FOLDS_QUERY`; the Go binding exposes the language only.
+The npm package ships `tree-sitter-vbnet.wasm` for
+[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter/v/23.0.0), which runs in Node.js, Bun,
+browsers, and Cloudflare Workers.
+The parser uses WillBooster ABI `0x5742000d`, which upstream Tree-sitter runtimes and pre-`22.0.0` WillBooster runtimes reject.
+Require `@willbooster/web-tree-sitter` 23.0.0 or later in the `23.x` series, the full-parse runtime this package is tested with.
+Install the runtime alongside the grammar when using the Wasm parser; it remains an optional peer for consumers that only use the grammar source.
 
-`queries/indents.scm` marks what indents and outdents for editors that use tree-sitter indentation, with `@indent.begin` and `@indent.branch` captures; a `Next j, i` line that closes several loops is indented at the level of the innermost `For`, deeper than the outer one, because those captures take back only one level per line. This limit is permanent. `queries/injections.scm` marks the pattern of `New Regex(...)` and `Regex.IsMatch(input, ...)` as `regex`; the range includes the surrounding quotes. Both ship in the npm package and the crate as files.
+In Node.js and Bun, load it from the package:
 
-## How to contribute
+```js
+import { fileURLToPath } from 'node:url';
 
-Branch from `dev`, change the grammar under `grammar/` or in `grammar.js`, regenerate the parser, and run the checks. CI regenerates the parser and rejects drift in the generated files and the node-kind snapshot, and requires a Conventional Commit pull request title. Build steps, the full validation list, and pull request rules are in [CONTRIBUTING.md](CONTRIBUTING.md); the design is in [ARCHITECTURE.md](ARCHITECTURE.md).
+import { Language, Parser } from '@willbooster/web-tree-sitter';
+
+await Parser.init();
+const parser = new Parser();
+const wasmPath = fileURLToPath(import.meta.resolve('@willbooster/tree-sitter-vbnet/tree-sitter-vbnet.wasm'));
+parser.setLanguage(await Language.load(wasmPath));
+const tree = parser.parse('Module M\nEnd Module\n');
+```
+
+In browsers, serve both `.wasm` files and load them by URL. With Vite:
+
+```js
+import vbnetUrl from '@willbooster/tree-sitter-vbnet/tree-sitter-vbnet.wasm?url';
+import { Language, Parser } from '@willbooster/web-tree-sitter';
+import runtimeUrl from '@willbooster/web-tree-sitter/web-tree-sitter.wasm?url';
+
+await Parser.init({ locateFile: () => runtimeUrl });
+const parser = new Parser();
+parser.setLanguage(await Language.load(vbnetUrl));
+```
+
+In Cloudflare Workers, which do not allow compiling Wasm at run time, import both `.wasm` files as modules (Wrangler
+compiles them at build time) and pass them to `Parser.init` and `Language.load`. This works with and without the
+`nodejs_compat` flag:
+
+```js
+import vbnet from '@willbooster/tree-sitter-vbnet/tree-sitter-vbnet.wasm';
+import { Language, Parser } from '@willbooster/web-tree-sitter';
+import runtime from '@willbooster/web-tree-sitter/web-tree-sitter.wasm';
+
+await Parser.init({ wasmModule: runtime });
+const parser = new Parser();
+parser.setLanguage(await Language.load(vbnet));
+```
+
+The package also ships the node types in `src/node-types.json`.
+When extending the source grammar, use `grammar.js`, the modules under `grammar/`, and the files under `src/` from the same repository release tag.
+Their external tokens and serialized scanner state must match.
+
+In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-vbnet) and on
+[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter/23.0.0), the full-parse runtime this package is tested and
+fuzzed with.
+ABI `0x5742000d` rejects upstream's `tree-sitter` crate and pre-`22.0.0` WillBooster runtimes.
+Require `willbooster-tree-sitter` 23.0.0 or later in the `23.x` series:
+
+```sh
+cargo add willbooster-tree-sitter@23.0.0 --rename tree-sitter
+cargo add willbooster-tree-sitter-vbnet --rename tree-sitter-vbnet
+```
+
+```rust
+let mut parser = tree_sitter::Parser::new();
+parser.set_language(&tree_sitter_vbnet::LANGUAGE.into())?;
+```
+
+## Development
+
+```sh
+mise install
+bun install --frozen-lockfile
+bun playwright install chromium
+bun run build/ci
+bun run verify
+bun run test
+cargo test
+```
+
+- [Parser generation and validation](docs/development.md): read before changing grammar inputs, runtime versions, or examples.
+
+## References
+
+- [Visual Basic language specification](https://learn.microsoft.com/en-us/dotnet/visual-basic/reference/language-specification/)
+- [Roslyn Visual Basic syntax definition](https://github.com/dotnet/roslyn/blob/main/src/Compilers/VisualBasic/Portable/Syntax/Syntax.xml)
 
 ## License
 
-MIT. See [LICENSE](LICENSE); [NOTICE](NOTICE) credits the source of the test fixtures.
+MIT. See [LICENSE](LICENSE); [NOTICE](NOTICE) credits the sources of the tracked example files.

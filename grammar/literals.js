@@ -16,36 +16,25 @@ export default {
       $.date_literal,
       $.boolean_literal,
       $.nothing,
-      $.interpolated_string_expression,
+      $.interpolated_string_expression
     ),
 
   integer_literal: (_) =>
     token(
       seq(
         choice(/&[hH][0-9a-fA-F_]+/, /&[oO][0-7_]+/, /&[bB][01_]+/, /[0-9][0-9_]*/),
-        optional(choice(/[uU]?[sSiIlL]/, '%', '&')),
-      ),
+        optional(choice(/[uU]?[sSiIlL]/, '%', '&'))
+      )
     ),
 
   floating_literal: (_) =>
     token(
       choice(
-        seq(
-          /[0-9][0-9_]*/,
-          optional(seq('.', /[0-9][0-9_]*/)),
-          optional(/[eE][+-]?[0-9]+/),
-          /[fFrRdD@!#]/,
-        ),
-        seq(
-          /[0-9][0-9_]*/,
-          '.',
-          /[0-9][0-9_]*/,
-          optional(/[eE][+-]?[0-9]+/),
-          optional(/[fFrRdD@!#]/),
-        ),
+        seq(/[0-9][0-9_]*/, optional(seq('.', /[0-9][0-9_]*/)), optional(/[eE][+-]?[0-9]+/), /[fFrRdD@!#]/),
+        seq(/[0-9][0-9_]*/, '.', /[0-9][0-9_]*/, optional(/[eE][+-]?[0-9]+/), optional(/[fFrRdD@!#]/)),
         seq('.', /[0-9][0-9_]*/, optional(/[eE][+-]?[0-9]+/), optional(/[fFrRdD@!#]/)),
-        seq(/[0-9][0-9_]*/, /[eE][+-]?[0-9]+/, optional(/[fFrRdD@!#]/)),
-      ),
+        seq(/[0-9][0-9_]*/, /[eE][+-]?[0-9]+/, optional(/[fFrRdD@!#]/))
+      )
     ),
 
   string_literal: (_) => token(new RegExp(STRING_BODY)),
@@ -62,7 +51,7 @@ export default {
     seq(
       alias(token(new RegExp(`\\$${QUOTE}`)), '$"'),
       repeat(choice($.interpolated_text, $.interpolation)),
-      alias(token.immediate(new RegExp(QUOTE)), '"'),
+      alias(token.immediate(new RegExp(QUOTE)), '"')
     ),
 
   interpolation: ($) =>
@@ -71,7 +60,7 @@ export default {
       field('value', $._expression),
       optional(seq(',', field('alignment', $._expression))),
       optional(seq(':', field('format', $.interpolation_format))),
-      '}',
+      '}'
     ),
 
   // Defined last on purpose: where a keyword and an identifier match the same
@@ -80,6 +69,5 @@ export default {
   //
   // A plain name with an optional `$` or `%` type character (`Left$`), or a
   // bracketed name that may spell a keyword (`[Date]`).
-  identifier: (_) =>
-    /[\p{L}\p{Nl}_][\p{L}\p{Nl}\p{Nd}\p{Mn}\p{Mc}\p{Pc}\p{Cf}]*[$%]?|\[[^\]\r\n]+\]/,
+  identifier: (_) => /[\p{L}\p{Nl}_][\p{L}\p{Nl}\p{Nd}\p{Mn}\p{Mc}\p{Pc}\p{Cf}]*[$%]?|\[[^\]\r\n]+\]/,
 };

@@ -1,0 +1,11 @@
+[tools]
+node = "26.13.1"
+bun = "1.4.5"
+# script/tree-sitter builds the CLI with the `wasm` feature when no released binary runs here; wasmtime's build runs cmake.
+cmake = "4.5.1"
+rust = { version = "1.100.1", profile = "minimal", components = ["clippy", "rustfmt"] }
+
+[env]
+# The tree-sitter CLI caches compiled parsers by language name in a directory shared by every checkout and reuses one
+# that is newer than the sources, so commands run in this checkout would otherwise test another checkout's parser.
+TREE_SITTER_LIBDIR = "{{config_root}}/.tmp/tree-sitter-lib"

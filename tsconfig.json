@@ -1,17 +1,17 @@
 {
   "compilerOptions": {
-    "allowJs": true,
-    "checkJs": true,
+    "allowSyntheticDefaultImports": true,
+    "alwaysStrict": true,
+    "esModuleInterop": true,
+    "importHelpers": false,
     "noEmit": true,
-    "strict": true,
-    "noImplicitAny": false,
-    "module": "nodenext",
-    "moduleResolution": "nodenext",
-    "target": "es2024",
-    "lib": ["es2024"],
-    "types": ["node"],
+    "noUncheckedIndexedAccess": true,
+    "paths": {},
     "resolveJsonModule": true,
-    "skipLibCheck": false
+    "rootDir": ".",
+    "types": ["bun", "vitest/globals"]
   },
-  "include": ["tools/**/*.mjs", "bindings/node/*.js", "bindings/node/index.d.ts"]
+  "exclude": ["test/fixtures"],
+  "extends": "@tsconfig/bun/tsconfig.json",
+  "include": ["*.config.mts", "*.config.ts", "script/**/*", "scripts/**/*", "src/**/*", "test/**/*"]
 }
