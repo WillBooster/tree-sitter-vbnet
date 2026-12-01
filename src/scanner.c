@@ -48,8 +48,8 @@ enum TokenType {
   XML_MISC_FOLLOWS,
   INACTIVE_PREPROCESSOR_BRANCH,
   ERROR_SENTINEL,
-  INTERPOLATION_OPEN_COMMENT,
-  INTERPOLATION_CLOSE_COMMENT,
+  INTERPOLATION_START_BREAK,
+  INTERPOLATION_EDGE_BREAK,
 };
 
 #define WORD_MAX 16
@@ -121,18 +121,20 @@ static inline bool is_ascii_letter(int32_t c) {
 
 static inline bool is_interpolated_delimiter(int32_t c);
 
+static inline bool is_comment_start(int32_t c) {
+  return c == '\'' || c == 0x2018 || c == 0x2019 || c == 0xFF07;
+}
+
 // Every other code point above ASCII is taken as a letter, apart from the
-// Unicode spaces, line breaks, and interpolation delimiters.
+// Unicode spaces, line breaks, and literal or comment delimiters.
 // U+FEFF is the exception: it is a format character, which the grammar's
 // `identifier` lets continue a name, so it must not end a word here either.
 static inline bool is_identifier_char(int32_t c) {
   return is_ascii_letter(c) || (c >= '0' && c <= '9') || c == '_' || c == 0xFEFF ||
-         (c > 0x7F && !is_horizontal_space(c) && !is_line_break(c) && !is_interpolated_delimiter(c));
+         (c > 0x7F && !is_horizontal_space(c) && !is_line_break(c) &&
+          !is_interpolated_delimiter(c) && !is_comment_start(c));
 }
 
-static inline bool is_comment_start(int32_t c) {
-  return c == '\'' || c == 0x2018 || c == 0x2019 || c == 0xFF07;
-}
 
 // Consumes one line break, treating `\r\n` as one.
 static void advance_line_break(TSLexer *lexer, bool skipping) {
@@ -814,7 +816,7 @@ static bool consume_interpolated_delimiter(TSLexer *lexer, int32_t first) {
 // Whether the line ahead, its leading spaces already read, is one that closes a
 // member or a type: `End Sub` and the like, with nothing but a comment or a `:`
 // after it.
-static bool line_closes_member(TSLexer *lexer) {
+static bool line_closes_member(TSLexer *lexer, bool fullwidth_comments) {
   char word[WORD_MAX + 1];
   if (!read_word(lexer, word) || !word_is(word, "end")) {
     return false;
@@ -825,7 +827,8 @@ static bool line_closes_member(TSLexer *lexer) {
   }
   skip_horizontal_space(lexer);
   int32_t c = lexer->lookahead;
-  if (!(lexer->eof(lexer) || is_line_break(c) || is_comment_start(c) || c == ':')) {
+  bool comment = is_comment_start(c) && (fullwidth_comments || c != 0xFF07);
+  if (!(lexer->eof(lexer) || is_line_break(c) || comment || c == ':')) {
     if (!read_word(lexer, word) || !word_is(word, "rem")) {
       return false;
     }
@@ -865,7 +868,7 @@ static bool scan_interpolated_text(TSLexer *lexer) {
         lexer->mark_end(lexer);
       }
       skip_horizontal_space(lexer);
-      if (line_closes_member(lexer)) {
+      if (line_closes_member(lexer, false)) {
         lexer->result_symbol = has_content ? INTERPOLATED_TEXT : NEWLINE;
         return true;
       }
@@ -989,7 +992,7 @@ static bool consume_through(TSLexer *lexer, const char *terminator, unsigned len
     if (is_line_break(c)) {
       advance_line_break(lexer, false);
       skip_horizontal_space(lexer);
-      if (stop_at_closer && line_closes_member(lexer)) {
+      if (stop_at_closer && line_closes_member(lexer, true)) {
         return false;
       }
       // No terminator spans lines, and what was read of this one holds none.
@@ -1155,6 +1158,13 @@ static bool scan_line_continuation(TSLexer *lexer, Scanner *scanner) {
   return true;
 }
 
+static bool scan_comment_to_line_end(TSLexer *lexer) {
+  advance_to_line_end(lexer, false);
+  lexer->mark_end(lexer);
+  lexer->result_symbol = COMMENT;
+  return true;
+}
+
 // `REM` as a whole word starts a comment; `Remove` is an identifier.
 static bool scan_rem_comment(TSLexer *lexer) {
   char word[WORD_MAX + 1];
@@ -1164,10 +1174,7 @@ static bool scan_rem_comment(TSLexer *lexer) {
   if (is_identifier_char(lexer->lookahead)) {
     return false;
   }
-  advance_to_line_end(lexer, false);
-  lexer->mark_end(lexer);
-  lexer->result_symbol = COMMENT;
-  return true;
+  return scan_comment_to_line_end(lexer);
 }
 
 // The `End` of a closing line, when a block keyword follows it. Which token it
@@ -1243,26 +1250,24 @@ static bool is_after_root(const bool *valid_symbols) {
   return valid_symbols[XML_MISC_FOLLOWS] && !valid_symbols[ERROR_SENTINEL];
 }
 
-static bool scan_apostrophe_comment(TSLexer *lexer, const bool *valid_symbols) {
-  advance_to_line_end(lexer, false);
+static bool scan_interpolation_break(TSLexer *lexer, const bool *valid_symbols) {
+  advance_line_break(lexer, false);
   lexer->mark_end(lexer);
-  lexer->result_symbol = COMMENT;
-  if (valid_symbols[ERROR_SENTINEL] || !is_line_break(lexer->lookahead)) {
+  if (valid_symbols[INTERPOLATION_START_BREAK]) {
+    lexer->result_symbol = INTERPOLATION_START_BREAK;
     return true;
   }
-  if (valid_symbols[INTERPOLATION_OPEN_COMMENT]) {
-    lexer->result_symbol = INTERPOLATION_OPEN_COMMENT;
-    advance_line_break(lexer, false);
-    lexer->mark_end(lexer);
-  } else if (valid_symbols[INTERPOLATION_CLOSE_COMMENT]) {
-    skip_whitespace(lexer);
-    if (is_close_interpolation_brace(lexer->lookahead)) {
-      lexer->result_symbol = INTERPOLATION_CLOSE_COMMENT;
-      consume(lexer);
-      lexer->mark_end(lexer);
-    }
+
+  while (is_horizontal_space(lexer->lookahead) || is_line_break(lexer->lookahead)) {
+    consume(lexer);
   }
-  return true;
+  int32_t next = lexer->lookahead;
+  if (is_close_interpolation_brace(next) || next == ',' || next == 0xFF0C ||
+      next == ':' || next == 0xFF1A || next == '.' || next == 0xFF0E || next == '_') {
+    lexer->result_symbol = INTERPOLATION_EDGE_BREAK;
+    return true;
+  }
+  return false;
 }
 
 static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols) {
@@ -1282,7 +1287,8 @@ static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols)
   if (valid_symbols[INTERPOLATED_TEXT] && !error_recovery) {
     return scan_interpolated_text(lexer);
   }
-  if (valid_symbols[INTERPOLATION_FORMAT] && !error_recovery) {
+  if (valid_symbols[INTERPOLATION_FORMAT] && !error_recovery &&
+      !(valid_symbols[INTERPOLATION_START_BREAK] && is_line_break(lexer->lookahead))) {
     return scan_interpolation_format(lexer);
   }
   // Inside an XML literal the generated lexer would read `'` as a comment, so
@@ -1314,6 +1320,9 @@ static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols)
       skip(lexer);
       skipped_spaces++;
     } else if (is_line_break(c)) {
+      if (!error_recovery && (valid_symbols[INTERPOLATION_START_BREAK] || valid_symbols[INTERPOLATION_EDGE_BREAK])) {
+        return scan_interpolation_break(lexer, valid_symbols);
+      }
       if (newline_valid || error_recovery) {
         return scan_line_break(lexer, scanner, valid_symbols, error_recovery);
       }
@@ -1348,7 +1357,7 @@ static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols)
 
   if (is_comment_start(c) && valid_symbols[COMMENT]) {
     scanner->literal_ended = scanner->literal_ended || ends_literal;
-    return scan_apostrophe_comment(lexer, valid_symbols);
+    return scan_comment_to_line_end(lexer);
   }
 
   if (c == '_' && valid_symbols[LINE_CONTINUATION]) {

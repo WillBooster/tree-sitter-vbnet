@@ -649,7 +649,7 @@ Mixed quotation marks in literals
 
 Module M
     Dim c = $＂a{1}b＂
-    Dim d = $＂｛""""c｝＂
+    Dim d = ＄＂｛""""c｝＂
     Dim e = $"{1:0＂＂｝} kg}"
 End Module
 
@@ -688,7 +688,7 @@ Multiline interpolation with fullwidth punctuation
 Module M
     Dim value = $"prefix
         ｛ _
-        """"c，4：G｝"
+        """"c，＋4：G｝"
 End Module
 
 ------------------------------------------------------------------------
@@ -704,7 +704,7 @@ End Module
           (interpolated_text)
           (interpolation
             value: (character_literal)
-            alignment: (integer_literal)
+            alignment: (unary_expression operand: (integer_literal))
             format: (interpolation_format)))))))
 
 ========================================================================

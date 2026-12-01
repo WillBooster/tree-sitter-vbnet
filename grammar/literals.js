@@ -5,13 +5,6 @@ const QUOTE = '["\\u201C\\u201D]';
 const STRING_BODY = `${QUOTE}([^"\\u201C\\u201D]|${QUOTE}${QUOTE})*${QUOTE}`;
 const INTERPOLATED_QUOTE = '["\\u201C\\u201D\\uFF02]';
 
-const HORIZONTAL_SPACE = /[ \t\v\f\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000\uFEFF]/;
-const INTERPOLATION_BREAK = seq(
-  repeat(HORIZONTAL_SPACE),
-  optional(/['‘’＇][^\r\n\u0085\u2028\u2029]*/),
-  /\r\n?|[\n\u0085\u2028\u2029]/
-);
-
 export default {
   _literal: ($) =>
     choice(
@@ -66,7 +59,7 @@ export default {
 
   interpolated_string_expression: ($) =>
     seq(
-      alias(token(new RegExp(`\\$${INTERPOLATED_QUOTE}`)), '$"'),
+      alias(token(new RegExp(`[$＄]${INTERPOLATED_QUOTE}`)), '$"'),
       repeat(choice($.interpolated_text, $.interpolation)),
       alias(token.immediate(new RegExp(INTERPOLATED_QUOTE)), '"'),
     ),
@@ -74,20 +67,30 @@ export default {
   interpolation: ($) =>
     seq(
       alias(token.immediate(choice('{', '｛')), '{'),
-      optional(seq(choice($._uncontinued_interpolation_break, $._interpolation_open_comment), $.interpolation_line_continuation)),
+      optional($._uncontinued_interpolation_start),
       field('value', $._expression),
-      optional(seq(alias(choice(',', '，'), ','), field('alignment', $._expression))),
-      optional(seq(alias(choice(':', '：'), ':'), field('format', $.interpolation_format))),
-      choice(
-        alias(choice('}', '｝'), '}'),
-        seq(alias(choice($._uncontinued_interpolation_close, $._interpolation_close_comment), '}'), $.interpolation_line_continuation)
-      ),
+      optional($._uncontinued_interpolation_edge),
+      optional(seq(
+        alias(choice(',', '，'), ','),
+        optional($._uncontinued_interpolation_start),
+        field('alignment', choice($.integer_literal, alias($._signed_interpolation_alignment, $.unary_expression))),
+        optional($._uncontinued_interpolation_edge)
+      )),
+      optional(seq(
+        alias(choice(':', '：'), ':'),
+        optional($._uncontinued_interpolation_start),
+        field('format', $.interpolation_format),
+        optional($._uncontinued_interpolation_edge)
+      )),
+      alias(choice('}', '｝'), '}')
     ),
 
-  _uncontinued_interpolation_break: (_) => token.immediate(prec(1, INTERPOLATION_BREAK)),
+  _signed_interpolation_alignment: ($) =>
+    seq(field('operator', choice('+', '-', alias('＋', '+'), alias('－', '-'))), field('operand', $.integer_literal)),
 
-  _uncontinued_interpolation_close: (_) =>
-    token.immediate(prec(1, seq(repeat1(INTERPOLATION_BREAK), repeat(HORIZONTAL_SPACE), choice('}', '｝')))),
+  _uncontinued_interpolation_start: ($) => seq($._interpolation_start_break, $.interpolation_line_continuation),
+
+  _uncontinued_interpolation_edge: ($) => seq($._interpolation_edge_break, $.interpolation_line_continuation),
 
   // The lexer has already crossed an uncontinued line break. Keep it visible as a missing marker.
   interpolation_line_continuation: (_) => token(/[^\s\S]/),
