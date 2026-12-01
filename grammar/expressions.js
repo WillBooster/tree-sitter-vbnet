@@ -1,5 +1,5 @@
 // Expressions, lambdas, and query expressions.
-import { comma_sep1, end_kw, kw, kws, PREC } from './helpers.js';
+import { comma_sep1, end_kw, keyword_token, kw, kws, modifier_keyword, PREC } from './helpers.js';
 
 function binary($, precedence, operators, associativity = prec.left) {
   return associativity(
@@ -73,10 +73,13 @@ export default {
       $.xml_axis_expression,
     ),
 
+  // Nodes around a keyword rather than `keyword_token` leaves: when the
+  // object of `Handles .Click` is missing, error recovery inserts a MISSING
+  // `Me` inside `me` and keeps the method body.
   me: (_) => kw('Me'),
   my_base: (_) => kw('MyBase'),
   my_class: (_) => kw('MyClass'),
-  global: (_) => kw('Global'),
+  global: (_) => keyword_token('Global'),
 
   parenthesized_expression: ($) => seq('(', $._expression, ')'),
 
@@ -215,7 +218,9 @@ export default {
     ),
 
   conversion_expression: ($) =>
-    seq(field('operator', kws(...CONVERSIONS)), '(', field('value', $._expression), ')'),
+    seq(field('operator', $.conversion_operator), '(', field('value', $._expression), ')'),
+
+  conversion_operator: (_) => keyword_token(...CONVERSIONS),
 
   get_type_expression: ($) => seq(kw('GetType'), '(', field('type', $._type), ')'),
 
@@ -276,9 +281,8 @@ export default {
       ),
     ),
 
-  _lambda_modifiers: ($) => repeat1(alias($._lambda_modifier, $.modifier)),
-
-  _lambda_modifier: (_) => kws('Async', 'Iterator'),
+  _lambda_modifiers: ($) =>
+    repeat1(choice(modifier_keyword($, 'Async'), modifier_keyword($, 'Iterator'))),
 
   // The statements a single-line `Sub` lambda body takes. A narrower set
   // than a full line: every statement allowed here is repeated in each
@@ -331,7 +335,7 @@ export default {
 
   select_clause: ($) => prec.right(seq(kw('Select'), comma_sep1($._expression))),
 
-  distinct_clause: (_) => kw('Distinct'),
+  distinct_clause: (_) => keyword_token('Distinct'),
 
   order_by_clause: ($) => prec.right(seq(kw('Order'), kw('By'), comma_sep1($.ordering))),
 

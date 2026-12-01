@@ -1,5 +1,5 @@
 // Statements inside method, accessor, and lambda bodies.
-import { comma_sep1, end_kw, kw, kws, sep1 } from './helpers.js';
+import { comma_sep1, end_kw, keyword_token, kw, kws, modifier_keyword, sep1 } from './helpers.js';
 
 // `Case < x` leaves out `Is`. Where a `Case` value may follow, `<` could
 // also open an XML literal, so the operators that start with `<` are their
@@ -97,9 +97,14 @@ export default {
       ),
     ),
 
-  _local_modifiers: ($) => repeat1(alias($._local_modifier, $.modifier)),
-
-  _local_modifier: (_) => kws('Dim', 'Const', 'Static'),
+  _local_modifiers: ($) =>
+    repeat1(
+      choice(
+        modifier_keyword($, 'Dim'),
+        modifier_keyword($, 'Const'),
+        modifier_keyword($, 'Static'),
+      ),
+    ),
 
   // Higher than comparison, so a single-line `Sub` lambda body `x = 1` is an
   // assignment.
@@ -152,9 +157,9 @@ export default {
   resume_statement: ($) =>
     prec.right(seq(kw('Resume'), optional(choice(kw('Next'), field('label', $._label_name))))),
 
-  end_statement: (_) => kw('End'),
+  end_statement: (_) => keyword_token('End'),
 
-  stop_statement: (_) => kw('Stop'),
+  stop_statement: (_) => keyword_token('Stop'),
 
   erase_statement: ($) => prec.right(seq(kw('Erase'), comma_sep1($._expression))),
 

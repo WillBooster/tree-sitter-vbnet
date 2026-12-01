@@ -2411,11 +2411,6 @@
     }
   },
   {
-    "type": "boolean_literal",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "call_statement",
     "named": true,
     "fields": {},
@@ -4490,68 +4485,8 @@
         "required": true,
         "types": [
           {
-            "type": "CBool",
-            "named": false
-          },
-          {
-            "type": "CByte",
-            "named": false
-          },
-          {
-            "type": "CChar",
-            "named": false
-          },
-          {
-            "type": "CDate",
-            "named": false
-          },
-          {
-            "type": "CDbl",
-            "named": false
-          },
-          {
-            "type": "CDec",
-            "named": false
-          },
-          {
-            "type": "CInt",
-            "named": false
-          },
-          {
-            "type": "CLng",
-            "named": false
-          },
-          {
-            "type": "CObj",
-            "named": false
-          },
-          {
-            "type": "CSByte",
-            "named": false
-          },
-          {
-            "type": "CShort",
-            "named": false
-          },
-          {
-            "type": "CSng",
-            "named": false
-          },
-          {
-            "type": "CStr",
-            "named": false
-          },
-          {
-            "type": "CUInt",
-            "named": false
-          },
-          {
-            "type": "CULng",
-            "named": false
-          },
-          {
-            "type": "CUShort",
-            "named": false
+            "type": "conversion_operator",
+            "named": true
           }
         ]
       },
@@ -5232,11 +5167,6 @@
     }
   },
   {
-    "type": "distinct_clause",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "do_statement",
     "named": true,
     "fields": {
@@ -5669,11 +5599,6 @@
         ]
       }
     }
-  },
-  {
-    "type": "end_statement",
-    "named": true,
-    "fields": {}
   },
   {
     "type": "enum_block",
@@ -8085,11 +8010,6 @@
         ]
       }
     }
-  },
-  {
-    "type": "global",
-    "named": true,
-    "fields": {}
   },
   {
     "type": "goto_statement",
@@ -10938,11 +10858,6 @@
     }
   },
   {
-    "type": "modifier",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "modifiers",
     "named": true,
     "fields": {},
@@ -11546,11 +11461,6 @@
         }
       ]
     }
-  },
-  {
-    "type": "nothing",
-    "named": true,
-    "fields": {}
   },
   {
     "type": "nullable_type",
@@ -12773,11 +12683,6 @@
         }
       ]
     }
-  },
-  {
-    "type": "primitive_type",
-    "named": true,
-    "fields": {}
   },
   {
     "type": "property_declaration",
@@ -15485,11 +15390,6 @@
   },
   {
     "type": "special_constraint",
-    "named": true,
-    "fields": {}
-  },
-  {
-    "type": "stop_statement",
     "named": true,
     "fields": {}
   },
@@ -19345,91 +19245,11 @@
     "named": false
   },
   {
-    "type": "Boolean",
-    "named": false
-  },
-  {
     "type": "By",
     "named": false
   },
   {
-    "type": "ByRef",
-    "named": false
-  },
-  {
-    "type": "ByVal",
-    "named": false
-  },
-  {
-    "type": "Byte",
-    "named": false
-  },
-  {
-    "type": "CBool",
-    "named": false
-  },
-  {
-    "type": "CByte",
-    "named": false
-  },
-  {
-    "type": "CChar",
-    "named": false
-  },
-  {
-    "type": "CDate",
-    "named": false
-  },
-  {
-    "type": "CDbl",
-    "named": false
-  },
-  {
-    "type": "CDec",
-    "named": false
-  },
-  {
-    "type": "CInt",
-    "named": false
-  },
-  {
-    "type": "CLng",
-    "named": false
-  },
-  {
-    "type": "CObj",
-    "named": false
-  },
-  {
-    "type": "CSByte",
-    "named": false
-  },
-  {
-    "type": "CShort",
-    "named": false
-  },
-  {
-    "type": "CSng",
-    "named": false
-  },
-  {
-    "type": "CStr",
-    "named": false
-  },
-  {
     "type": "CType",
-    "named": false
-  },
-  {
-    "type": "CUInt",
-    "named": false
-  },
-  {
-    "type": "CULng",
-    "named": false
-  },
-  {
-    "type": "CUShort",
     "named": false
   },
   {
@@ -19445,19 +19265,11 @@
     "named": false
   },
   {
-    "type": "Char",
-    "named": false
-  },
-  {
     "type": "Class",
     "named": false
   },
   {
     "type": "Compare",
-    "named": false
-  },
-  {
-    "type": "Const",
     "named": false
   },
   {
@@ -19469,19 +19281,7 @@
     "named": false
   },
   {
-    "type": "Date",
-    "named": false
-  },
-  {
-    "type": "Decimal",
-    "named": false
-  },
-  {
     "type": "Declare",
-    "named": false
-  },
-  {
-    "type": "Default",
     "named": false
   },
   {
@@ -19493,23 +19293,11 @@
     "named": false
   },
   {
-    "type": "Dim",
-    "named": false
-  },
-  {
     "type": "DirectCast",
     "named": false
   },
   {
-    "type": "Distinct",
-    "named": false
-  },
-  {
     "type": "Do",
-    "named": false
-  },
-  {
-    "type": "Double",
     "named": false
   },
   {
@@ -19557,19 +19345,11 @@
     "named": false
   },
   {
-    "type": "False",
-    "named": false
-  },
-  {
     "type": "Finally",
     "named": false
   },
   {
     "type": "For",
-    "named": false
-  },
-  {
-    "type": "Friend",
     "named": false
   },
   {
@@ -19586,10 +19366,6 @@
   },
   {
     "type": "GetType",
-    "named": false
-  },
-  {
-    "type": "Global",
     "named": false
   },
   {
@@ -19626,10 +19402,6 @@
   },
   {
     "type": "Inherits",
-    "named": false
-  },
-  {
-    "type": "Integer",
     "named": false
   },
   {
@@ -19681,10 +19453,6 @@
     "named": false
   },
   {
-    "type": "Long",
-    "named": false
-  },
-  {
     "type": "Loop",
     "named": false
   },
@@ -19698,14 +19466,6 @@
   },
   {
     "type": "Module",
-    "named": false
-  },
-  {
-    "type": "MustInherit",
-    "named": false
-  },
-  {
-    "type": "MustOverride",
     "named": false
   },
   {
@@ -19725,10 +19485,6 @@
     "named": false
   },
   {
-    "type": "Narrowing",
-    "named": false
-  },
-  {
     "type": "New",
     "named": false
   },
@@ -19738,22 +19494,6 @@
   },
   {
     "type": "Not",
-    "named": false
-  },
-  {
-    "type": "NotInheritable",
-    "named": false
-  },
-  {
-    "type": "NotOverridable",
-    "named": false
-  },
-  {
-    "type": "Nothing",
-    "named": false
-  },
-  {
-    "type": "Object",
     "named": false
   },
   {
@@ -19777,10 +19517,6 @@
     "named": false
   },
   {
-    "type": "Optional",
-    "named": false
-  },
-  {
     "type": "Or",
     "named": false
   },
@@ -19797,43 +19533,11 @@
     "named": false
   },
   {
-    "type": "Overloads",
-    "named": false
-  },
-  {
-    "type": "Overridable",
-    "named": false
-  },
-  {
-    "type": "Overrides",
-    "named": false
-  },
-  {
-    "type": "ParamArray",
-    "named": false
-  },
-  {
-    "type": "Partial",
-    "named": false
-  },
-  {
     "type": "Preserve",
     "named": false
   },
   {
-    "type": "Private",
-    "named": false
-  },
-  {
     "type": "Property",
-    "named": false
-  },
-  {
-    "type": "Protected",
-    "named": false
-  },
-  {
-    "type": "Public",
     "named": false
   },
   {
@@ -19842,10 +19546,6 @@
   },
   {
     "type": "ReDim",
-    "named": false
-  },
-  {
-    "type": "ReadOnly",
     "named": false
   },
   {
@@ -19861,10 +19561,6 @@
     "named": false
   },
   {
-    "type": "SByte",
-    "named": false
-  },
-  {
     "type": "Select",
     "named": false
   },
@@ -19873,27 +19569,7 @@
     "named": false
   },
   {
-    "type": "Shadows",
-    "named": false
-  },
-  {
-    "type": "Shared",
-    "named": false
-  },
-  {
-    "type": "Short",
-    "named": false
-  },
-  {
-    "type": "Single",
-    "named": false
-  },
-  {
     "type": "Skip",
-    "named": false
-  },
-  {
-    "type": "Static",
     "named": false
   },
   {
@@ -19901,15 +19577,7 @@
     "named": false
   },
   {
-    "type": "Stop",
-    "named": false
-  },
-  {
     "type": "Strict",
-    "named": false
-  },
-  {
-    "type": "String",
     "named": false
   },
   {
@@ -19945,10 +19613,6 @@
     "named": false
   },
   {
-    "type": "True",
-    "named": false
-  },
-  {
     "type": "Try",
     "named": false
   },
@@ -19958,18 +19622,6 @@
   },
   {
     "type": "TypeOf",
-    "named": false
-  },
-  {
-    "type": "UInteger",
-    "named": false
-  },
-  {
-    "type": "ULong",
-    "named": false
-  },
-  {
-    "type": "UShort",
     "named": false
   },
   {
@@ -19997,19 +19649,7 @@
     "named": false
   },
   {
-    "type": "Widening",
-    "named": false
-  },
-  {
     "type": "With",
-    "named": false
-  },
-  {
-    "type": "WithEvents",
-    "named": false
-  },
-  {
-    "type": "WriteOnly",
     "named": false
   },
   {
@@ -20037,6 +19677,10 @@
     "named": false
   },
   {
+    "type": "boolean_literal",
+    "named": true
+  },
+  {
     "type": "character_literal",
     "named": true
   },
@@ -20046,11 +19690,27 @@
     "extra": true
   },
   {
+    "type": "conversion_operator",
+    "named": true
+  },
+  {
     "type": "date_literal",
     "named": true
   },
   {
+    "type": "distinct_clause",
+    "named": true
+  },
+  {
+    "type": "end_statement",
+    "named": true
+  },
+  {
     "type": "floating_literal",
+    "named": true
+  },
+  {
+    "type": "global",
     "named": true
   },
   {
@@ -20075,9 +19735,25 @@
     "named": true
   },
   {
+    "type": "modifier",
+    "named": true
+  },
+  {
+    "type": "nothing",
+    "named": true
+  },
+  {
     "type": "preprocessor_directive",
     "named": true,
     "extra": true
+  },
+  {
+    "type": "primitive_type",
+    "named": true
+  },
+  {
+    "type": "stop_statement",
+    "named": true
   },
   {
     "type": "string_literal",

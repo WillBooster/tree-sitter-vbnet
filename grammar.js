@@ -101,6 +101,8 @@ export default grammar({
     $._label_name,
     $._xml_content,
     $._xml_attribute,
+    $._declaration_modifier,
+    $._parameter_modifier,
   ],
 
   conflicts: ($) => [

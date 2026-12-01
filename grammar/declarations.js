@@ -1,5 +1,5 @@
 // Files, namespaces, types, and type members.
-import { comma_sep1, end_kw, kw, kws, open_paren_of } from './helpers.js';
+import { comma_sep1, end_kw, keyword_token, kw, kws, modifier_keyword, open_paren_of } from './helpers.js';
 
 // Member items separated by statement terminators.
 function members($, item) {
@@ -149,10 +149,16 @@ export default {
   inherits_statement: ($) => seq(kw('Inherits'), comma_sep1($._type)),
   implements_statement: ($) => seq(kw('Implements'), comma_sep1($._type)),
 
-  modifiers: ($) => repeat1($.modifier),
+  modifiers: ($) => repeat1($._declaration_modifier),
+
+  _declaration_modifier: ($) =>
+    choice(
+      $.modifier,
+      ...['Async', 'Iterator', 'Static', 'Dim', 'Const'].map((word) => modifier_keyword($, word)),
+    ),
 
   modifier: (_) =>
-    kws(
+    keyword_token(
       'Public',
       'Private',
       'Protected',
@@ -172,18 +178,15 @@ export default {
       'WithEvents',
       'Widening',
       'Narrowing',
-      'Async',
-      'Iterator',
-      'Static',
-      'Dim',
-      'Const',
     ),
 
   // The modifiers of a signature, one of which is `MustOverride`.
   _signature_modifiers: ($) =>
-    seq(repeat($.modifier), alias($._must_override, $.modifier), repeat($.modifier)),
-
-  _must_override: (_) => kw('MustOverride'),
+    seq(
+      repeat($._declaration_modifier),
+      modifier_keyword($, 'MustOverride'),
+      repeat($._declaration_modifier),
+    ),
 
   field_declaration: ($) =>
     seq(
@@ -354,9 +357,9 @@ export default {
 
   parameter_list: ($) => seq('(', optional(comma_sep1($.parameter)), ')'),
 
-  _parameter_modifiers: ($) => repeat1(alias($._parameter_modifier, $.modifier)),
+  _parameter_modifiers: ($) => repeat1($._parameter_modifier),
 
-  _parameter_modifier: (_) => kws('Optional', 'ByVal', 'ByRef', 'ParamArray'),
+  _parameter_modifier: ($) => alias(keyword_token('Optional', 'ByVal', 'ByRef', 'ParamArray'), $.modifier),
 
   parameter: ($) =>
     seq(

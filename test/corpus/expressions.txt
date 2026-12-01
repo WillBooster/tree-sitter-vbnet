@@ -139,9 +139,11 @@ End Module
           left: (identifier)
           right: (binary_expression
             left: (conversion_expression
+              operator: (conversion_operator)
               value: (identifier))
             right: (member_access_expression
               object: (conversion_expression
+                operator: (conversion_operator)
                 value: (identifier))
               member: (identifier))))
         (assignment_statement

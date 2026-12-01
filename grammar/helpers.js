@@ -27,6 +27,20 @@ export function kws(...words) {
   return choice(...words.map(kw));
 }
 
+// A leaf node matching any of `words`, case-insensitively. One token keeps the
+// node, its parse-table columns, and a reduction out of every use, where a
+// choice of `kw`s would add an inner node per keyword. The words must not be
+// keywords of any other rule: the keyword lexer would then match one token for
+// both, and the other rule's keyword would never be produced.
+export function keyword_token(...words) {
+  return new RegExp(words.join('|'), 'i');
+}
+
+// A `modifier` leaf for a word that other rules also use as a keyword.
+export function modifier_keyword($, word) {
+  return alias(new RegExp(word, 'i'), $.modifier);
+}
+
 // `End <keyword>`, closing a block. The scanner emits the `End` only when a
 // closing keyword follows it, so it never competes with a bare `End`
 // statement inside the block.
