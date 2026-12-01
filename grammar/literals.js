@@ -1,10 +1,16 @@
 // Identifiers, comments, and literals.
 import { keyword_token } from './helpers.js';
 
-// VB accepts typographic quotes as string delimiters, in plain and
-// interpolated strings.
 const QUOTE = '["\\u201C\\u201D]';
 const STRING_BODY = `${QUOTE}([^"\\u201C\\u201D]|${QUOTE}${QUOTE})*${QUOTE}`;
+const INTERPOLATED_QUOTE = '["\\u201C\\u201D\\uFF02]';
+
+const HORIZONTAL_SPACE = /[ \t\v\f\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000\uFEFF]/;
+const INTERPOLATION_BREAK = seq(
+  repeat(HORIZONTAL_SPACE),
+  optional(/['‘’＇][^\r\n\u0085\u2028\u2029]*/),
+  /\r\n?|[\n\u0085\u2028\u2029]/
+);
 
 export default {
   _literal: ($) =>
@@ -60,19 +66,31 @@ export default {
 
   interpolated_string_expression: ($) =>
     seq(
-      alias(token(new RegExp(`\\$${QUOTE}`)), '$"'),
+      alias(token(new RegExp(`\\$${INTERPOLATED_QUOTE}`)), '$"'),
       repeat(choice($.interpolated_text, $.interpolation)),
-      alias(token.immediate(new RegExp(QUOTE)), '"'),
+      alias(token.immediate(new RegExp(INTERPOLATED_QUOTE)), '"'),
     ),
 
   interpolation: ($) =>
     seq(
-      alias(token.immediate('{'), '{'),
+      alias(token.immediate(choice('{', '｛')), '{'),
+      optional(seq(choice($._uncontinued_interpolation_break, $._interpolation_open_comment), $.interpolation_line_continuation)),
       field('value', $._expression),
-      optional(seq(',', field('alignment', $._expression))),
-      optional(seq(':', field('format', $.interpolation_format))),
-      '}',
+      optional(seq(alias(choice(',', '，'), ','), field('alignment', $._expression))),
+      optional(seq(alias(choice(':', '：'), ':'), field('format', $.interpolation_format))),
+      choice(
+        alias(choice('}', '｝'), '}'),
+        seq(alias(choice($._uncontinued_interpolation_close, $._interpolation_close_comment), '}'), $.interpolation_line_continuation)
+      ),
     ),
+
+  _uncontinued_interpolation_break: (_) => token.immediate(prec(1, INTERPOLATION_BREAK)),
+
+  _uncontinued_interpolation_close: (_) =>
+    token.immediate(prec(1, seq(repeat1(INTERPOLATION_BREAK), repeat(HORIZONTAL_SPACE), choice('}', '｝')))),
+
+  // The lexer has already crossed an uncontinued line break. Keep it visible as a missing marker.
+  interpolation_line_continuation: (_) => token(/[^\s\S]/),
 
   // Defined last on purpose: where a keyword and an identifier match the same
   // text and both are valid, the lexer takes the rule defined first, so every

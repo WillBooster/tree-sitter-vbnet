@@ -48,6 +48,8 @@ enum TokenType {
   XML_MISC_FOLLOWS,
   INACTIVE_PREPROCESSOR_BRANCH,
   ERROR_SENTINEL,
+  INTERPOLATION_OPEN_COMMENT,
+  INTERPOLATION_CLOSE_COMMENT,
 };
 
 #define WORD_MAX 16
@@ -117,17 +119,19 @@ static inline bool is_ascii_letter(int32_t c) {
   return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
 }
 
+static inline bool is_interpolated_delimiter(int32_t c);
+
 // Every other code point above ASCII is taken as a letter, apart from the
-// Unicode spaces and line breaks, which end a word as their ASCII forms do.
+// Unicode spaces, line breaks, and interpolation delimiters.
 // U+FEFF is the exception: it is a format character, which the grammar's
 // `identifier` lets continue a name, so it must not end a word here either.
 static inline bool is_identifier_char(int32_t c) {
   return is_ascii_letter(c) || (c >= '0' && c <= '9') || c == '_' || c == 0xFEFF ||
-         (c > 0x7F && !is_horizontal_space(c) && !is_line_break(c));
+         (c > 0x7F && !is_horizontal_space(c) && !is_line_break(c) && !is_interpolated_delimiter(c));
 }
 
 static inline bool is_comment_start(int32_t c) {
-  return c == '\'' || c == 0x2018 || c == 0x2019;
+  return c == '\'' || c == 0x2018 || c == 0x2019 || c == 0xFF07;
 }
 
 // Consumes one line break, treating `\r\n` as one.
@@ -780,7 +784,31 @@ static bool scan_open_paren_of(TSLexer *lexer) {
 }
 
 static inline bool is_double_quote(int32_t c) {
-  return c == '"' || c == 0x201C || c == 0x201D;
+  return c == '"' || c == 0x201C || c == 0x201D || c == 0xFF02;
+}
+
+static inline bool is_open_interpolation_brace(int32_t c) {
+  return c == '{' || c == 0xFF5B;
+}
+
+static inline bool is_close_interpolation_brace(int32_t c) {
+  return c == '}' || c == 0xFF5D;
+}
+
+static inline bool is_interpolated_delimiter(int32_t c) {
+  return is_double_quote(c) || is_open_interpolation_brace(c) || is_close_interpolation_brace(c);
+}
+
+static bool consume_interpolated_delimiter(TSLexer *lexer, int32_t first) {
+  consume(lexer);
+  int32_t second = lexer->lookahead;
+  if (is_double_quote(first)) {
+    return is_double_quote(second);
+  }
+  if (is_open_interpolation_brace(first)) {
+    return is_open_interpolation_brace(second);
+  }
+  return is_close_interpolation_brace(second);
 }
 
 // Whether the line ahead, its leading spaces already read, is one that closes a
@@ -813,6 +841,7 @@ static bool line_closes_member(TSLexer *lexer) {
 // Text between the quotes and interpolations of `$"..."`: anything up to a
 // lone quote or brace, with `{{`, `}}`, and any two quotes in a row as
 // escapes.
+// code-gauge-allow functionCognitiveComplexity -- Handles delimiter pairs and tracks line boundaries for string recovery in one pass.
 static bool scan_interpolated_text(TSLexer *lexer) {
   bool has_content = false;
   for (;;) {
@@ -843,11 +872,9 @@ static bool scan_interpolated_text(TSLexer *lexer) {
       has_content = true;
       continue;
     }
-    if (is_double_quote(c) || c == '{' || c == '}') {
+    if (is_interpolated_delimiter(c)) {
       lexer->mark_end(lexer);
-      consume(lexer);
-      bool escaped = is_double_quote(c) ? is_double_quote(lexer->lookahead) : lexer->lookahead == c;
-      if (!escaped) {
+      if (!consume_interpolated_delimiter(lexer, c)) {
         // The parser counts only the first byte of the character peeked at as
         // looked ahead. Reading past a multi-byte one makes an edit to its
         // later bytes invalidate this token.
@@ -867,20 +894,26 @@ static bool scan_interpolated_text(TSLexer *lexer) {
   return true;
 }
 
-// The format specifier of an interpolation: everything up to the `}`.
 static bool scan_interpolation_format(TSLexer *lexer) {
   bool has_content = false;
-  while (!lexer->eof(lexer) && lexer->lookahead != '}' && !is_double_quote(lexer->lookahead) &&
-         !is_line_break(lexer->lookahead)) {
+  bool trailing_space = false;
+  lexer->result_symbol = INTERPOLATION_FORMAT;
+  while (!lexer->eof(lexer) && !is_line_break(lexer->lookahead)) {
+    int32_t character = lexer->lookahead;
+    if (is_interpolated_delimiter(character)) {
+      lexer->mark_end(lexer);
+      if (!consume_interpolated_delimiter(lexer, character)) {
+        return has_content && !trailing_space;
+      }
+    }
+    // Roslyn's interpolation format whitespace is tab, Unicode Zs, and U+200B.
+    trailing_space = character == 0x200B ||
+        (is_horizontal_space(character) && character != '\v' && character != '\f' && character != 0xFEFF);
     consume(lexer);
     has_content = true;
   }
-  if (!has_content) {
-    return false;
-  }
   lexer->mark_end(lexer);
-  lexer->result_symbol = INTERPOLATION_FORMAT;
-  return true;
+  return has_content && !trailing_space;
 }
 
 static void skip_whitespace(TSLexer *lexer) {
@@ -1210,6 +1243,28 @@ static bool is_after_root(const bool *valid_symbols) {
   return valid_symbols[XML_MISC_FOLLOWS] && !valid_symbols[ERROR_SENTINEL];
 }
 
+static bool scan_apostrophe_comment(TSLexer *lexer, const bool *valid_symbols) {
+  advance_to_line_end(lexer, false);
+  lexer->mark_end(lexer);
+  lexer->result_symbol = COMMENT;
+  if (valid_symbols[ERROR_SENTINEL] || !is_line_break(lexer->lookahead)) {
+    return true;
+  }
+  if (valid_symbols[INTERPOLATION_OPEN_COMMENT]) {
+    lexer->result_symbol = INTERPOLATION_OPEN_COMMENT;
+    advance_line_break(lexer, false);
+    lexer->mark_end(lexer);
+  } else if (valid_symbols[INTERPOLATION_CLOSE_COMMENT]) {
+    skip_whitespace(lexer);
+    if (is_close_interpolation_brace(lexer->lookahead)) {
+      lexer->result_symbol = INTERPOLATION_CLOSE_COMMENT;
+      consume(lexer);
+      lexer->mark_end(lexer);
+    }
+  }
+  return true;
+}
+
 static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols) {
   Scanner *scanner = payload;
   bool error_recovery = valid_symbols[ERROR_SENTINEL];
@@ -1293,10 +1348,7 @@ static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols)
 
   if (is_comment_start(c) && valid_symbols[COMMENT]) {
     scanner->literal_ended = scanner->literal_ended || ends_literal;
-    advance_to_line_end(lexer, false);
-    lexer->mark_end(lexer);
-    lexer->result_symbol = COMMENT;
-    return true;
+    return scan_apostrophe_comment(lexer, valid_symbols);
   }
 
   if (c == '_' && valid_symbols[LINE_CONTINUATION]) {
