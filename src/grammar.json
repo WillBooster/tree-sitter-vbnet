@@ -11655,19 +11655,19 @@
             "members": [
               {
                 "type": "PATTERN",
-                "value": "[&＆][hHｈＨ][0-9０-９a-fA-Fａ-ｆＡ-Ｆ_＿]+"
+                "value": "[&＆][hHｈＨ][0-9０-９a-fA-Fａ-ｆＡ-Ｆ_]*[0-9０-９a-fA-Fａ-ｆＡ-Ｆ]"
               },
               {
                 "type": "PATTERN",
-                "value": "[&＆][oOｏＯ][0-7０-７_＿]+"
+                "value": "[&＆][oOｏＯ][0-7０-７_]*[0-7０-７]"
               },
               {
                 "type": "PATTERN",
-                "value": "[&＆][bBｂＢ][01０１_＿]+"
+                "value": "[&＆][bBｂＢ][01０１_]*[01０１]"
               },
               {
                 "type": "PATTERN",
-                "value": "[0-9０-９][0-9０-９_＿]*"
+                "value": "[0-9０-９](?:[0-9０-９_]*[0-9０-９])?"
               }
             ]
           },
@@ -11679,7 +11679,7 @@
                 "members": [
                   {
                     "type": "PATTERN",
-                    "value": "[uU]?[sSiIlL]"
+                    "value": "[uUｕＵ]?[sSｓＳiIｉＩlLｌＬ]"
                   },
                   {
                     "type": "STRING",
@@ -11687,7 +11687,15 @@
                   },
                   {
                     "type": "STRING",
+                    "value": "％"
+                  },
+                  {
+                    "type": "STRING",
                     "value": "&"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "＆"
                   }
                 ]
               },
