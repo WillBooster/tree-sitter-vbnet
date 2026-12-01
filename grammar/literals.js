@@ -1,5 +1,5 @@
 // Identifiers, comments, and literals.
-import { kw, kws } from './helpers.js';
+import { keyword_token } from './helpers.js';
 
 // VB accepts typographic quotes as string delimiters, in plain and
 // interpolated strings.
@@ -54,9 +54,9 @@ export default {
 
   date_literal: (_) => token(/#[^#\r\n]*#/),
 
-  boolean_literal: (_) => kws('True', 'False'),
+  boolean_literal: (_) => keyword_token('True', 'False'),
 
-  nothing: (_) => kw('Nothing'),
+  nothing: (_) => keyword_token('Nothing'),
 
   interpolated_string_expression: ($) =>
     seq(

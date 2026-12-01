@@ -1406,201 +1406,15 @@
       "type": "REPEAT1",
       "content": {
         "type": "SYMBOL",
-        "name": "modifier"
+        "name": "_declaration_modifier"
       }
     },
-    "modifier": {
+    "_declaration_modifier": {
       "type": "CHOICE",
       "members": [
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "Public",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "Public"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "Private",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "Private"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "Protected",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "Protected"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "Friend",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "Friend"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "Shared",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "Shared"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "Shadows",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "Shadows"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "Overridable",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "Overridable"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "NotOverridable",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "NotOverridable"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "Overrides",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "Overrides"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "Overloads",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "Overloads"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "ReadOnly",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "ReadOnly"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "WriteOnly",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "WriteOnly"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "Default",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "Default"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "Partial",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "Partial"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "MustInherit",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "MustInherit"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "NotInheritable",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "NotInheritable"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "WithEvents",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "WithEvents"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "Widening",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "Widening"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "Narrowing",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "Narrowing"
+          "type": "SYMBOL",
+          "name": "modifier"
         },
         {
           "type": "ALIAS",
@@ -1609,8 +1423,8 @@
             "value": "Async",
             "flags": "i"
           },
-          "named": false,
-          "value": "Async"
+          "named": true,
+          "value": "modifier"
         },
         {
           "type": "ALIAS",
@@ -1619,8 +1433,8 @@
             "value": "Iterator",
             "flags": "i"
           },
-          "named": false,
-          "value": "Iterator"
+          "named": true,
+          "value": "modifier"
         },
         {
           "type": "ALIAS",
@@ -1629,8 +1443,8 @@
             "value": "Static",
             "flags": "i"
           },
-          "named": false,
-          "value": "Static"
+          "named": true,
+          "value": "modifier"
         },
         {
           "type": "ALIAS",
@@ -1639,8 +1453,8 @@
             "value": "Dim",
             "flags": "i"
           },
-          "named": false,
-          "value": "Dim"
+          "named": true,
+          "value": "modifier"
         },
         {
           "type": "ALIAS",
@@ -1649,10 +1463,15 @@
             "value": "Const",
             "flags": "i"
           },
-          "named": false,
-          "value": "Const"
+          "named": true,
+          "value": "modifier"
         }
       ]
+    },
+    "modifier": {
+      "type": "PATTERN",
+      "value": "Public|Private|Protected|Friend|Shared|Shadows|Overridable|NotOverridable|Overrides|Overloads|ReadOnly|WriteOnly|Default|Partial|MustInherit|NotInheritable|WithEvents|Widening|Narrowing",
+      "flags": "i"
     },
     "_signature_modifiers": {
       "type": "SEQ",
@@ -1661,14 +1480,15 @@
           "type": "REPEAT",
           "content": {
             "type": "SYMBOL",
-            "name": "modifier"
+            "name": "_declaration_modifier"
           }
         },
         {
           "type": "ALIAS",
           "content": {
-            "type": "SYMBOL",
-            "name": "_must_override"
+            "type": "PATTERN",
+            "value": "MustOverride",
+            "flags": "i"
           },
           "named": true,
           "value": "modifier"
@@ -1677,20 +1497,10 @@
           "type": "REPEAT",
           "content": {
             "type": "SYMBOL",
-            "name": "modifier"
+            "name": "_declaration_modifier"
           }
         }
       ]
-    },
-    "_must_override": {
-      "type": "ALIAS",
-      "content": {
-        "type": "PATTERN",
-        "value": "MustOverride",
-        "flags": "i"
-      },
-      "named": false,
-      "value": "MustOverride"
     },
     "field_declaration": {
       "type": "SEQ",
@@ -4284,59 +4094,19 @@
     "_parameter_modifiers": {
       "type": "REPEAT1",
       "content": {
-        "type": "ALIAS",
-        "content": {
-          "type": "SYMBOL",
-          "name": "_parameter_modifier"
-        },
-        "named": true,
-        "value": "modifier"
+        "type": "SYMBOL",
+        "name": "_parameter_modifier"
       }
     },
     "_parameter_modifier": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "Optional",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "Optional"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "ByVal",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "ByVal"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "ByRef",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "ByRef"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "ParamArray",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "ParamArray"
-        }
-      ]
+      "type": "ALIAS",
+      "content": {
+        "type": "PATTERN",
+        "value": "Optional|ByVal|ByRef|ParamArray",
+        "flags": "i"
+      },
+      "named": true,
+      "value": "modifier"
     },
     "parameter": {
       "type": "SEQ",
@@ -5120,49 +4890,40 @@
     "_local_modifiers": {
       "type": "REPEAT1",
       "content": {
-        "type": "ALIAS",
-        "content": {
-          "type": "SYMBOL",
-          "name": "_local_modifier"
-        },
-        "named": true,
-        "value": "modifier"
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "PATTERN",
+              "value": "Dim",
+              "flags": "i"
+            },
+            "named": true,
+            "value": "modifier"
+          },
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "PATTERN",
+              "value": "Const",
+              "flags": "i"
+            },
+            "named": true,
+            "value": "modifier"
+          },
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "PATTERN",
+              "value": "Static",
+              "flags": "i"
+            },
+            "named": true,
+            "value": "modifier"
+          }
+        ]
       }
-    },
-    "_local_modifier": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "Dim",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "Dim"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "Const",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "Const"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "Static",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "Static"
-        }
-      ]
     },
     "assignment_statement": {
       "type": "PREC",
@@ -5704,24 +5465,14 @@
       }
     },
     "end_statement": {
-      "type": "ALIAS",
-      "content": {
-        "type": "PATTERN",
-        "value": "End",
-        "flags": "i"
-      },
-      "named": false,
-      "value": "End"
+      "type": "PATTERN",
+      "value": "End",
+      "flags": "i"
     },
     "stop_statement": {
-      "type": "ALIAS",
-      "content": {
-        "type": "PATTERN",
-        "value": "Stop",
-        "flags": "i"
-      },
-      "named": false,
-      "value": "Stop"
+      "type": "PATTERN",
+      "value": "Stop",
+      "flags": "i"
     },
     "erase_statement": {
       "type": "PREC_RIGHT",
@@ -8204,44 +7955,24 @@
       ]
     },
     "me": {
-      "type": "ALIAS",
-      "content": {
-        "type": "PATTERN",
-        "value": "Me",
-        "flags": "i"
-      },
-      "named": false,
-      "value": "Me"
+      "type": "PATTERN",
+      "value": "Me",
+      "flags": "i"
     },
     "my_base": {
-      "type": "ALIAS",
-      "content": {
-        "type": "PATTERN",
-        "value": "MyBase",
-        "flags": "i"
-      },
-      "named": false,
-      "value": "MyBase"
+      "type": "PATTERN",
+      "value": "MyBase",
+      "flags": "i"
     },
     "my_class": {
-      "type": "ALIAS",
-      "content": {
-        "type": "PATTERN",
-        "value": "MyClass",
-        "flags": "i"
-      },
-      "named": false,
-      "value": "MyClass"
+      "type": "PATTERN",
+      "value": "MyClass",
+      "flags": "i"
     },
     "global": {
-      "type": "ALIAS",
-      "content": {
-        "type": "PATTERN",
-        "value": "Global",
-        "flags": "i"
-      },
-      "named": false,
-      "value": "Global"
+      "type": "PATTERN",
+      "value": "Global",
+      "flags": "i"
     },
     "parenthesized_expression": {
       "type": "SEQ",
@@ -9641,169 +9372,8 @@
           "type": "FIELD",
           "name": "operator",
           "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "PATTERN",
-                  "value": "CBool",
-                  "flags": "i"
-                },
-                "named": false,
-                "value": "CBool"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "PATTERN",
-                  "value": "CByte",
-                  "flags": "i"
-                },
-                "named": false,
-                "value": "CByte"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "PATTERN",
-                  "value": "CChar",
-                  "flags": "i"
-                },
-                "named": false,
-                "value": "CChar"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "PATTERN",
-                  "value": "CDate",
-                  "flags": "i"
-                },
-                "named": false,
-                "value": "CDate"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "PATTERN",
-                  "value": "CDbl",
-                  "flags": "i"
-                },
-                "named": false,
-                "value": "CDbl"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "PATTERN",
-                  "value": "CDec",
-                  "flags": "i"
-                },
-                "named": false,
-                "value": "CDec"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "PATTERN",
-                  "value": "CInt",
-                  "flags": "i"
-                },
-                "named": false,
-                "value": "CInt"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "PATTERN",
-                  "value": "CLng",
-                  "flags": "i"
-                },
-                "named": false,
-                "value": "CLng"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "PATTERN",
-                  "value": "CObj",
-                  "flags": "i"
-                },
-                "named": false,
-                "value": "CObj"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "PATTERN",
-                  "value": "CSByte",
-                  "flags": "i"
-                },
-                "named": false,
-                "value": "CSByte"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "PATTERN",
-                  "value": "CShort",
-                  "flags": "i"
-                },
-                "named": false,
-                "value": "CShort"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "PATTERN",
-                  "value": "CSng",
-                  "flags": "i"
-                },
-                "named": false,
-                "value": "CSng"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "PATTERN",
-                  "value": "CStr",
-                  "flags": "i"
-                },
-                "named": false,
-                "value": "CStr"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "PATTERN",
-                  "value": "CUInt",
-                  "flags": "i"
-                },
-                "named": false,
-                "value": "CUInt"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "PATTERN",
-                  "value": "CULng",
-                  "flags": "i"
-                },
-                "named": false,
-                "value": "CULng"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "PATTERN",
-                  "value": "CUShort",
-                  "flags": "i"
-                },
-                "named": false,
-                "value": "CUShort"
-              }
-            ]
+            "type": "SYMBOL",
+            "name": "conversion_operator"
           }
         },
         {
@@ -9823,6 +9393,11 @@
           "value": ")"
         }
       ]
+    },
+    "conversion_operator": {
+      "type": "PATTERN",
+      "value": "CBool|CByte|CChar|CDate|CDbl|CDec|CInt|CLng|CObj|CSByte|CShort|CSng|CStr|CUInt|CULng|CUShort",
+      "flags": "i"
     },
     "get_type_expression": {
       "type": "SEQ",
@@ -10261,39 +9836,30 @@
     "_lambda_modifiers": {
       "type": "REPEAT1",
       "content": {
-        "type": "ALIAS",
-        "content": {
-          "type": "SYMBOL",
-          "name": "_lambda_modifier"
-        },
-        "named": true,
-        "value": "modifier"
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "PATTERN",
+              "value": "Async",
+              "flags": "i"
+            },
+            "named": true,
+            "value": "modifier"
+          },
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "PATTERN",
+              "value": "Iterator",
+              "flags": "i"
+            },
+            "named": true,
+            "value": "modifier"
+          }
+        ]
       }
-    },
-    "_lambda_modifier": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "Async",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "Async"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "Iterator",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "Iterator"
-        }
-      ]
     },
     "_lambda_statement": {
       "type": "CHOICE",
@@ -10665,14 +10231,9 @@
       }
     },
     "distinct_clause": {
-      "type": "ALIAS",
-      "content": {
-        "type": "PATTERN",
-        "value": "Distinct",
-        "flags": "i"
-      },
-      "named": false,
-      "value": "Distinct"
+      "type": "PATTERN",
+      "value": "Distinct",
+      "flags": "i"
     },
     "order_by_clause": {
       "type": "PREC_RIGHT",
@@ -11607,169 +11168,9 @@
       ]
     },
     "primitive_type": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "Boolean",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "Boolean"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "Byte",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "Byte"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "Char",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "Char"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "Date",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "Date"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "Decimal",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "Decimal"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "Double",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "Double"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "Integer",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "Integer"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "Long",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "Long"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "Object",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "Object"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "SByte",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "SByte"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "Short",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "Short"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "Single",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "Single"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "String",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "String"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "UInteger",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "UInteger"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "ULong",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "ULong"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "UShort",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "UShort"
-        }
-      ]
+      "type": "PATTERN",
+      "value": "Boolean|Byte|Char|Date|Decimal|Double|Integer|Long|Object|SByte|Short|Single|String|UInteger|ULong|UShort",
+      "flags": "i"
     },
     "special_constraint": {
       "type": "CHOICE",
@@ -12462,39 +11863,14 @@
       }
     },
     "boolean_literal": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "True",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "True"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "False",
-            "flags": "i"
-          },
-          "named": false,
-          "value": "False"
-        }
-      ]
+      "type": "PATTERN",
+      "value": "True|False",
+      "flags": "i"
     },
     "nothing": {
-      "type": "ALIAS",
-      "content": {
-        "type": "PATTERN",
-        "value": "Nothing",
-        "flags": "i"
-      },
-      "named": false,
-      "value": "Nothing"
+      "type": "PATTERN",
+      "value": "Nothing",
+      "flags": "i"
     },
     "interpolated_string_expression": {
       "type": "SEQ",
@@ -12755,7 +12131,9 @@
     "_type_constraint",
     "_label_name",
     "_xml_content",
-    "_xml_attribute"
+    "_xml_attribute",
+    "_declaration_modifier",
+    "_parameter_modifier"
   ],
   "supertypes": [],
   "reserved": {}

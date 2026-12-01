@@ -1,5 +1,5 @@
 // Type names.
-import { kw, kws, open_paren_of } from './helpers.js';
+import { keyword_token, kw, kws, open_paren_of } from './helpers.js';
 
 export default {
   _type: ($) => choice($._non_array_type, $.array_type),
@@ -43,7 +43,7 @@ export default {
   nullable_type: ($) => seq(field('type', choice($.primitive_type, $._type_name)), '?'),
 
   primitive_type: (_) =>
-    kws(
+    keyword_token(
       'Boolean',
       'Byte',
       'Char',
