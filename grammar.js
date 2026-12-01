@@ -105,7 +105,6 @@ export default grammar({
 
   conflicts: ($) => [
     [$.variable_declarator, $._primary_expression],
-    [$.variable_declarator, $._expression],
     [$.label_statement, $._primary_expression],
   ],
 
