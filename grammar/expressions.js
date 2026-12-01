@@ -73,9 +73,12 @@ export default {
       $.xml_axis_expression,
     ),
 
-  me: (_) => keyword_token('Me'),
-  my_base: (_) => keyword_token('MyBase'),
-  my_class: (_) => keyword_token('MyClass'),
+  // Nodes around a keyword rather than `keyword_token` leaves: when the
+  // object of `Handles .Click` is missing, error recovery inserts a MISSING
+  // `Me` inside `me` and keeps the method body.
+  me: (_) => kw('Me'),
+  my_base: (_) => kw('MyBase'),
+  my_class: (_) => kw('MyClass'),
   global: (_) => keyword_token('Global'),
 
   parenthesized_expression: ($) => seq('(', $._expression, ')'),

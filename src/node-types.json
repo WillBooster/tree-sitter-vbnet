@@ -10433,6 +10433,11 @@
     }
   },
   {
+    "type": "me",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "member_access_expression",
     "named": true,
     "fields": {
@@ -10990,6 +10995,16 @@
         }
       ]
     }
+  },
+  {
+    "type": "my_base",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "my_class",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "name_of_expression",
@@ -19442,11 +19457,23 @@
     "named": false
   },
   {
+    "type": "Me",
+    "named": false
+  },
+  {
     "type": "Mod",
     "named": false
   },
   {
     "type": "Module",
+    "named": false
+  },
+  {
+    "type": "MyBase",
+    "named": false
+  },
+  {
+    "type": "MyClass",
     "named": false
   },
   {
@@ -19708,19 +19735,7 @@
     "named": true
   },
   {
-    "type": "me",
-    "named": true
-  },
-  {
     "type": "modifier",
-    "named": true
-  },
-  {
-    "type": "my_base",
-    "named": true
-  },
-  {
-    "type": "my_class",
     "named": true
   },
   {

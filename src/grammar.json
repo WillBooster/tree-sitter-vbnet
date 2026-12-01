@@ -7955,19 +7955,34 @@
       ]
     },
     "me": {
-      "type": "PATTERN",
-      "value": "Me",
-      "flags": "i"
+      "type": "ALIAS",
+      "content": {
+        "type": "PATTERN",
+        "value": "Me",
+        "flags": "i"
+      },
+      "named": false,
+      "value": "Me"
     },
     "my_base": {
-      "type": "PATTERN",
-      "value": "MyBase",
-      "flags": "i"
+      "type": "ALIAS",
+      "content": {
+        "type": "PATTERN",
+        "value": "MyBase",
+        "flags": "i"
+      },
+      "named": false,
+      "value": "MyBase"
     },
     "my_class": {
-      "type": "PATTERN",
-      "value": "MyClass",
-      "flags": "i"
+      "type": "ALIAS",
+      "content": {
+        "type": "PATTERN",
+        "value": "MyClass",
+        "flags": "i"
+      },
+      "named": false,
+      "value": "MyClass"
     },
     "global": {
       "type": "PATTERN",
