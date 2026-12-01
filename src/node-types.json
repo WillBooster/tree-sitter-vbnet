@@ -17136,6 +17136,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "interpolation_line_continuation",
+          "named": true
+        }
+      ]
     }
   },
   {

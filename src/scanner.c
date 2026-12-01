@@ -809,7 +809,7 @@ static bool consume_interpolated_delimiter(TSLexer *lexer, int32_t first) {
 // Whether the line ahead, its leading spaces already read, is one that closes a
 // member or a type: `End Sub` and the like, with nothing but a comment or a `:`
 // after it.
-static bool line_closes_member(TSLexer *lexer, bool fullwidth_comments) {
+static bool line_closes_member(TSLexer *lexer) {
   char word[WORD_MAX + 1];
   if (!read_word(lexer, word) || !word_is(word, "end")) {
     return false;
@@ -820,13 +820,13 @@ static bool line_closes_member(TSLexer *lexer, bool fullwidth_comments) {
   }
   skip_horizontal_space(lexer);
   int32_t c = lexer->lookahead;
-  bool comment = is_comment_start(c) && (fullwidth_comments || c != 0xFF07);
+  bool comment = is_comment_start(c) && c != 0xFF07;
   if (!(lexer->eof(lexer) || is_line_break(c) || comment || c == ':')) {
     if (!read_word(lexer, word) || !word_is(word, "rem")) {
       return false;
     }
     c = lexer->lookahead;
-    if (!fullwidth_comments && !lexer->eof(lexer) && !is_line_break(c) &&
+    if (!lexer->eof(lexer) && !is_line_break(c) &&
         !is_horizontal_space(c) && !(is_comment_start(c) && c != 0xFF07)) {
       return false;
     }
@@ -865,7 +865,7 @@ static bool scan_interpolated_text(TSLexer *lexer) {
         lexer->mark_end(lexer);
       }
       skip_horizontal_space(lexer);
-      if (line_closes_member(lexer, false)) {
+      if (line_closes_member(lexer)) {
         lexer->result_symbol = has_content ? INTERPOLATED_TEXT : NEWLINE;
         return true;
       }
@@ -989,7 +989,7 @@ static bool consume_through(TSLexer *lexer, const char *terminator, unsigned len
     if (is_line_break(c)) {
       advance_line_break(lexer, false);
       skip_horizontal_space(lexer);
-      if (stop_at_closer && line_closes_member(lexer, true)) {
+      if (stop_at_closer && line_closes_member(lexer)) {
         return false;
       }
       // No terminator spans lines, and what was read of this one holds none.
