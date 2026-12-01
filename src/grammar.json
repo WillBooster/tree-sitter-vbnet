@@ -11897,7 +11897,7 @@
             "type": "TOKEN",
             "content": {
               "type": "PATTERN",
-              "value": "\\$[\"\\u201C\\u201D\\uFF02]"
+              "value": "\\$[\"\\u201C\\u201D]"
             }
           },
           "named": false,
@@ -11925,7 +11925,7 @@
             "type": "IMMEDIATE_TOKEN",
             "content": {
               "type": "PATTERN",
-              "value": "[\"\\u201C\\u201D\\uFF02]"
+              "value": "[\"\\u201C\\u201D]"
             }
           },
           "named": false,
@@ -11941,51 +11941,12 @@
           "content": {
             "type": "IMMEDIATE_TOKEN",
             "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "STRING",
-                  "value": "{"
-                },
-                {
-                  "type": "STRING",
-                  "value": "｛"
-                }
-              ]
+              "type": "STRING",
+              "value": "{"
             }
           },
           "named": false,
           "value": "{"
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_uncontinued_interpolation_break"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "_interpolation_open_comment"
-                    }
-                  ]
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "interpolation_line_continuation"
-                }
-              ]
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
         },
         {
           "type": "FIELD",
@@ -12002,21 +11963,7 @@
               "type": "SEQ",
               "members": [
                 {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "STRING",
-                        "value": ","
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "，"
-                      }
-                    ]
-                  },
-                  "named": false,
+                  "type": "STRING",
                   "value": ","
                 },
                 {
@@ -12041,21 +11988,7 @@
               "type": "SEQ",
               "members": [
                 {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "STRING",
-                        "value": ":"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "："
-                      }
-                    ]
-                  },
-                  "named": false,
+                  "type": "STRING",
                   "value": ":"
                 },
                 {
@@ -12074,161 +12007,10 @@
           ]
         },
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "STRING",
-                    "value": "}"
-                  },
-                  {
-                    "type": "STRING",
-                    "value": "｝"
-                  }
-                ]
-              },
-              "named": false,
-              "value": "}"
-            },
-            {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "SYMBOL",
-                        "name": "_uncontinued_interpolation_close"
-                      },
-                      {
-                        "type": "SYMBOL",
-                        "name": "_interpolation_close_comment"
-                      }
-                    ]
-                  },
-                  "named": false,
-                  "value": "}"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "interpolation_line_continuation"
-                }
-              ]
-            }
-          ]
+          "type": "STRING",
+          "value": "}"
         }
       ]
-    },
-    "_uncontinued_interpolation_break": {
-      "type": "IMMEDIATE_TOKEN",
-      "content": {
-        "type": "PREC",
-        "value": 1,
-        "content": {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "REPEAT",
-              "content": {
-                "type": "PATTERN",
-                "value": "[ \\t\\v\\f\\u00A0\\u1680\\u2000-\\u200A\\u202F\\u205F\\u3000\\uFEFF]"
-              }
-            },
-            {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "PATTERN",
-                  "value": "['‘’＇][^\\r\\n\\u0085\\u2028\\u2029]*"
-                },
-                {
-                  "type": "BLANK"
-                }
-              ]
-            },
-            {
-              "type": "PATTERN",
-              "value": "\\r\\n?|[\\n\\u0085\\u2028\\u2029]"
-            }
-          ]
-        }
-      }
-    },
-    "_uncontinued_interpolation_close": {
-      "type": "IMMEDIATE_TOKEN",
-      "content": {
-        "type": "PREC",
-        "value": 1,
-        "content": {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "REPEAT1",
-              "content": {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "REPEAT",
-                    "content": {
-                      "type": "PATTERN",
-                      "value": "[ \\t\\v\\f\\u00A0\\u1680\\u2000-\\u200A\\u202F\\u205F\\u3000\\uFEFF]"
-                    }
-                  },
-                  {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "PATTERN",
-                        "value": "['‘’＇][^\\r\\n\\u0085\\u2028\\u2029]*"
-                      },
-                      {
-                        "type": "BLANK"
-                      }
-                    ]
-                  },
-                  {
-                    "type": "PATTERN",
-                    "value": "\\r\\n?|[\\n\\u0085\\u2028\\u2029]"
-                  }
-                ]
-              }
-            },
-            {
-              "type": "REPEAT",
-              "content": {
-                "type": "PATTERN",
-                "value": "[ \\t\\v\\f\\u00A0\\u1680\\u2000-\\u200A\\u202F\\u205F\\u3000\\uFEFF]"
-              }
-            },
-            {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "STRING",
-                  "value": "}"
-                },
-                {
-                  "type": "STRING",
-                  "value": "｝"
-                }
-              ]
-            }
-          ]
-        }
-      }
-    },
-    "interpolation_line_continuation": {
-      "type": "TOKEN",
-      "content": {
-        "type": "PATTERN",
-        "value": "[^\\s\\S]"
-      }
     },
     "identifier": {
       "type": "PATTERN",
@@ -12352,14 +12134,6 @@
     {
       "type": "SYMBOL",
       "name": "_error_sentinel"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_interpolation_open_comment"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_interpolation_close_comment"
     }
   ],
   "inline": [

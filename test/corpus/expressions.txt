@@ -589,9 +589,6 @@ Module M
         a = &HFF + &O17 + &B1010 + 1_000L + 5UI
         b = 1.5 + .5 + 1E3 + 2.0F + 3D + 4R
         c = "x"c
-        quote = """"c
-        wide = “鈴”C
-        fullWidth = ＂a＂Ｃ
         d = #12/31/2020 10:00 PM#
         e = "He said ""hi"""
         f = True Or False
@@ -636,15 +633,6 @@ End Module
           right: (character_literal))
         (assignment_statement
           left: (identifier)
-          right: (character_literal))
-        (assignment_statement
-          left: (identifier)
-          right: (character_literal))
-        (assignment_statement
-          left: (identifier)
-          right: (character_literal))
-        (assignment_statement
-          left: (identifier)
           right: (date_literal))
         (assignment_statement
           left: (identifier)
@@ -654,98 +642,6 @@ End Module
           right: (binary_expression
             left: (boolean_literal)
             right: (boolean_literal)))))))
-
-========================================================================
-Mixed quotation marks in literals
-========================================================================
-
-Module M
-    Dim a = "a＂c & "hello"
-    Dim b = ＂hello＂
-    Dim c = $＂a{1}b＂
-    Dim d = $＂｛""""c｝＂
-    Dim e = $"{1:0＂＂｝} kg}"
-End Module
-
-------------------------------------------------------------------------
-
-(source_file
-  (module_block
-    name: (identifier)
-    (field_declaration
-      modifiers: (modifiers (modifier))
-      declarator: (variable_declarator
-        name: (identifier)
-        value: (binary_expression
-          left: (character_literal)
-          right: (string_literal))))
-    (field_declaration
-      modifiers: (modifiers (modifier))
-      declarator: (variable_declarator
-        name: (identifier)
-        value: (string_literal)))
-    (field_declaration
-      modifiers: (modifiers (modifier))
-      declarator: (variable_declarator
-        name: (identifier)
-        value: (interpolated_string_expression
-          (interpolated_text)
-          (interpolation value: (integer_literal))
-          (interpolated_text))))
-    (field_declaration
-      modifiers: (modifiers (modifier))
-      declarator: (variable_declarator
-        name: (identifier)
-        value: (interpolated_string_expression
-          (interpolation value: (character_literal)))))
-    (field_declaration
-      modifiers: (modifiers (modifier))
-      declarator: (variable_declarator
-        name: (identifier)
-        value: (interpolated_string_expression
-          (interpolation
-            value: (integer_literal)
-            format: (interpolation_format)))))))
-
-========================================================================
-Multiline interpolation with fullwidth punctuation
-========================================================================
-
-Module M
-    Dim value = $"prefix
-        ｛ _
-        """"c，4：G｝"
-End Module
-
-------------------------------------------------------------------------
-
-(source_file
-  (module_block
-    name: (identifier)
-    (field_declaration
-      modifiers: (modifiers (modifier))
-      declarator: (variable_declarator
-        name: (identifier)
-        value: (interpolated_string_expression
-          (interpolated_text)
-          (interpolation
-            value: (character_literal)
-            alignment: (integer_literal)
-            format: (interpolation_format)))))))
-
-========================================================================
-Interpolation comment requires a continuation before the closing brace
-:error
-========================================================================
-
-Module M
-    Dim value = $"｛"x"c 'comment
-        ｝"
-End Module
-
-------------------------------------------------------------------------
-
-(source_file)
 
 ========================================================================
 Tuples
@@ -954,6 +850,41 @@ End Module
             (interpolation
               value: (identifier))
             (interpolated_text)))))))
+
+========================================================================
+Fullwidth quotation marks in character and string literals
+========================================================================
+
+Module M
+    Dim a = "a＂c & "hello"
+    Dim b = ＂hello＂
+    Dim c = $"prefix {＂x＂ｃ}"
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (field_declaration
+      modifiers: (modifiers (modifier))
+      declarator: (variable_declarator
+        name: (identifier)
+        value: (binary_expression
+          left: (character_literal)
+          right: (string_literal))))
+    (field_declaration
+      modifiers: (modifiers (modifier))
+      declarator: (variable_declarator
+        name: (identifier)
+        value: (string_literal)))
+    (field_declaration
+      modifiers: (modifiers (modifier))
+      declarator: (variable_declarator
+        name: (identifier)
+        value: (interpolated_string_expression
+          (interpolated_text)
+          (interpolation value: (character_literal)))))))
 
 ========================================================================
 Empty character literal

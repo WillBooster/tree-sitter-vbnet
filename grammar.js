@@ -84,8 +84,6 @@ export default grammar({
     // Never used by a rule: it is only valid while the parser is recovering
     // from an error, which is how the scanner detects that.
     $._error_sentinel,
-    $._interpolation_open_comment,
-    $._interpolation_close_comment,
   ],
 
   // Hidden rules that only group alternatives. Inlining them keeps a hidden
