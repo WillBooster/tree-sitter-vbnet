@@ -27,10 +27,49 @@ const CONVERSIONS = [
   'CUShort',
 ];
 
+// The operands that member access, invocation, and other postfix forms take.
+function primary_expressions($) {
+  return [
+    $.identifier,
+    // Query keywords are not reserved: `From` alone names a variable.
+    alias(kws('From', 'Aggregate', 'Async', 'Iterator'), $.identifier),
+    $.me,
+    $.my_base,
+    $.my_class,
+    $.global,
+    $.primitive_type,
+    $._literal,
+    $.parenthesized_expression,
+    $.tuple_expression,
+    $.member_access_expression,
+    $.dictionary_access_expression,
+    $.invocation_expression,
+    $.generic_name,
+    $.object_creation_expression,
+    $.anonymous_object_creation_expression,
+    $.collection_initializer,
+    $.cast_expression,
+    $.conversion_expression,
+    $.get_type_expression,
+    $.name_of_expression,
+    $.ternary_expression,
+    $.coalesce_expression,
+    $.xml_element,
+    $.xml_document,
+    $.xml_comment,
+    $.xml_cdata,
+    $.xml_processing_instruction,
+    $.xml_axis_expression,
+  ];
+}
+
 export default {
+  // The primary forms are listed here as well as in `_primary_expression`
+  // rather than reached through it, so an operand costs one hidden node
+  // and one reduction instead of two.
   _expression: ($) =>
     choice(
-      $._primary_expression,
+      ...primary_expressions($),
       $.binary_expression,
       $.unary_expression,
       $.type_of_expression,
@@ -39,39 +78,7 @@ export default {
       $.query_expression,
     ),
 
-  _primary_expression: ($) =>
-    choice(
-      $.identifier,
-      // Query keywords are not reserved: `From` alone names a variable.
-      alias(kws('From', 'Aggregate', 'Async', 'Iterator'), $.identifier),
-      $.me,
-      $.my_base,
-      $.my_class,
-      $.global,
-      $.primitive_type,
-      $._literal,
-      $.parenthesized_expression,
-      $.tuple_expression,
-      $.member_access_expression,
-      $.dictionary_access_expression,
-      $.invocation_expression,
-      $.generic_name,
-      $.object_creation_expression,
-      $.anonymous_object_creation_expression,
-      $.collection_initializer,
-      $.cast_expression,
-      $.conversion_expression,
-      $.get_type_expression,
-      $.name_of_expression,
-      $.ternary_expression,
-      $.coalesce_expression,
-      $.xml_element,
-      $.xml_document,
-      $.xml_comment,
-      $.xml_cdata,
-      $.xml_processing_instruction,
-      $.xml_axis_expression,
-    ),
+  _primary_expression: ($) => choice(...primary_expressions($)),
 
   me: (_) => kw('Me'),
   my_base: (_) => kw('MyBase'),

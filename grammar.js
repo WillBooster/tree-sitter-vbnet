@@ -86,8 +86,26 @@ export default grammar({
     $._error_sentinel,
   ],
 
+  // Hidden rules that only group alternatives. Inlining them keeps a hidden
+  // node and a reduction per use out of every tree, and leaves the parse
+  // table almost the same size.
+  inline: ($) => [
+    $._statement,
+    $._simple_statement,
+    $._block_item,
+    $._literal,
+    $._argument,
+    $._tuple_element,
+    $._non_array_type,
+    $._type_constraint,
+    $._label_name,
+    $._xml_content,
+    $._xml_attribute,
+  ],
+
   conflicts: ($) => [
     [$.variable_declarator, $._primary_expression],
+    [$.variable_declarator, $._expression],
     [$.label_statement, $._primary_expression],
   ],
 

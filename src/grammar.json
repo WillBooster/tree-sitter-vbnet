@@ -8008,7 +8008,165 @@
       "members": [
         {
           "type": "SYMBOL",
-          "name": "_primary_expression"
+          "name": "identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "From",
+                  "flags": "i"
+                },
+                "named": false,
+                "value": "From"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "Aggregate",
+                  "flags": "i"
+                },
+                "named": false,
+                "value": "Aggregate"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "Async",
+                  "flags": "i"
+                },
+                "named": false,
+                "value": "Async"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "Iterator",
+                  "flags": "i"
+                },
+                "named": false,
+                "value": "Iterator"
+              }
+            ]
+          },
+          "named": true,
+          "value": "identifier"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "me"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "my_base"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "my_class"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "global"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "primitive_type"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_literal"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "parenthesized_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "tuple_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "member_access_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "dictionary_access_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "invocation_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "generic_name"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "object_creation_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "anonymous_object_creation_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "collection_initializer"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "cast_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "conversion_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "get_type_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "name_of_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "ternary_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "coalesce_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "xml_element"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "xml_document"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "xml_comment"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "xml_cdata"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "xml_processing_instruction"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "xml_axis_expression"
         },
         {
           "type": "SYMBOL",
@@ -12653,6 +12811,10 @@
       "_primary_expression"
     ],
     [
+      "variable_declarator",
+      "_expression"
+    ],
+    [
       "label_statement",
       "_primary_expression"
     ]
@@ -12744,7 +12906,19 @@
       "name": "_error_sentinel"
     }
   ],
-  "inline": [],
+  "inline": [
+    "_statement",
+    "_simple_statement",
+    "_block_item",
+    "_literal",
+    "_argument",
+    "_tuple_element",
+    "_non_array_type",
+    "_type_constraint",
+    "_label_name",
+    "_xml_content",
+    "_xml_attribute"
+  ],
   "supertypes": [],
   "reserved": {}
 }
