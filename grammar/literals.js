@@ -1,9 +1,8 @@
 // Identifiers, comments, and literals.
 import { keyword_token } from './helpers.js';
 
-const QUOTE = '["\\u201C\\u201D]';
-const STRING_BODY = `${QUOTE}([^"\\u201C\\u201D]|${QUOTE}${QUOTE})*${QUOTE}`;
-const INTERPOLATED_QUOTE = '["\\u201C\\u201D\\uFF02]';
+const QUOTE = '["\\u201C\\u201D\\uFF02]';
+const STRING_BODY = `${QUOTE}([^"\\u201C\\u201D\\uFF02]|${QUOTE}${QUOTE})*${QUOTE}`;
 
 export default {
   _literal: ($) =>
@@ -64,9 +63,9 @@ export default {
 
   interpolated_string_expression: ($) =>
     seq(
-      alias(token(new RegExp(`[$＄]${INTERPOLATED_QUOTE}`)), '$"'),
+      alias(token(new RegExp(`[$＄]${QUOTE}`)), '$"'),
       repeat(choice($.interpolated_text, $.interpolation)),
-      alias(token.immediate(new RegExp(INTERPOLATED_QUOTE)), '"'),
+      alias(token.immediate(new RegExp(QUOTE)), '"'),
     ),
 
   interpolation: ($) =>

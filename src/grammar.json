@@ -11860,14 +11860,14 @@
       "type": "TOKEN",
       "content": {
         "type": "PATTERN",
-        "value": "[\"\\u201C\\u201D]([^\"\\u201C\\u201D]|[\"\\u201C\\u201D][\"\\u201C\\u201D])*[\"\\u201C\\u201D]"
+        "value": "[\"\\u201C\\u201D\\uFF02]([^\"\\u201C\\u201D\\uFF02]|[\"\\u201C\\u201D\\uFF02][\"\\u201C\\u201D\\uFF02])*[\"\\u201C\\u201D\\uFF02]"
       }
     },
     "character_literal": {
       "type": "TOKEN",
       "content": {
         "type": "PATTERN",
-        "value": "[\"\\u201C\\u201D]([^\"\\u201C\\u201D]|[\"\\u201C\\u201D][\"\\u201C\\u201D])*[\"\\u201C\\u201D][cC]"
+        "value": "[\"\\u201C\\u201D\\uFF02]([^\"\\u201C\\u201D\\uFF02]|[\"\\u201C\\u201D\\uFF02][\"\\u201C\\u201D\\uFF02])*[\"\\u201C\\u201D\\uFF02][cC]"
       }
     },
     "date_literal": {

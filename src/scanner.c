@@ -687,6 +687,10 @@ static bool scan_line_break(TSLexer *lexer, Scanner *scanner, const bool *valid_
                             bool error_recovery) {
   advance_line_break(lexer, false);
   lexer->mark_end(lexer);
+  if (!error_recovery && valid_symbols[INTERPOLATION_START_BREAK]) {
+    lexer->result_symbol = INTERPOLATION_START_BREAK;
+    return true;
+  }
   bool accessor = valid_symbols[ACCESSOR_NEWLINE];
   Probe probe = {.test = accessor ? line_starts_accessor : line_continues_query,
                  .false_so_far = scanner->false_so_far};
@@ -734,6 +738,10 @@ static bool scan_line_break(TSLexer *lexer, Scanner *scanner, const bool *valid_
       }
       return false;
     }
+  }
+  if (valid_symbols[INTERPOLATION_EDGE_BREAK]) {
+    lexer->result_symbol = INTERPOLATION_EDGE_BREAK;
+    return true;
   }
   if (!valid_symbols[NEWLINE]) {
     return false;
@@ -1247,18 +1255,6 @@ static bool is_after_root(const bool *valid_symbols) {
   return valid_symbols[XML_MISC_FOLLOWS] && !valid_symbols[ERROR_SENTINEL];
 }
 
-static bool scan_interpolation_break(TSLexer *lexer, const bool *valid_symbols) {
-  advance_line_break(lexer, false);
-  lexer->mark_end(lexer);
-  if (valid_symbols[INTERPOLATION_START_BREAK]) {
-    lexer->result_symbol = INTERPOLATION_START_BREAK;
-    return true;
-  }
-
-  lexer->result_symbol = INTERPOLATION_EDGE_BREAK;
-  return true;
-}
-
 static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols) {
   Scanner *scanner = payload;
   bool error_recovery = valid_symbols[ERROR_SENTINEL];
@@ -1309,10 +1305,8 @@ static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols)
       skip(lexer);
       skipped_spaces++;
     } else if (is_line_break(c)) {
-      if (!error_recovery && (valid_symbols[INTERPOLATION_START_BREAK] || valid_symbols[INTERPOLATION_EDGE_BREAK])) {
-        return scan_interpolation_break(lexer, valid_symbols);
-      }
-      if (newline_valid || error_recovery) {
+      if (newline_valid || error_recovery || valid_symbols[INTERPOLATION_START_BREAK] ||
+          valid_symbols[INTERPOLATION_EDGE_BREAK]) {
         return scan_line_break(lexer, scanner, valid_symbols, error_recovery);
       }
       advance_line_break(lexer, true);
