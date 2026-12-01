@@ -656,6 +656,42 @@ End Module
             right: (boolean_literal)))))))
 
 ========================================================================
+Mixed quotation marks in literals
+========================================================================
+
+Module M
+    Dim a = "a＂c & "hello"
+    Dim b = ＂hello＂
+    Dim c = $＂a{1}b＂
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (field_declaration
+      modifiers: (modifiers (modifier))
+      declarator: (variable_declarator
+        name: (identifier)
+        value: (binary_expression
+          left: (character_literal)
+          right: (string_literal))))
+    (field_declaration
+      modifiers: (modifiers (modifier))
+      declarator: (variable_declarator
+        name: (identifier)
+        value: (string_literal)))
+    (field_declaration
+      modifiers: (modifiers (modifier))
+      declarator: (variable_declarator
+        name: (identifier)
+        value: (interpolated_string_expression
+          (interpolated_text)
+          (interpolation value: (integer_literal))
+          (interpolated_text))))))
+
+========================================================================
 Tuples
 ========================================================================
 

@@ -780,7 +780,7 @@ static bool scan_open_paren_of(TSLexer *lexer) {
 }
 
 static inline bool is_double_quote(int32_t c) {
-  return c == '"' || c == 0x201C || c == 0x201D;
+  return c == '"' || c == 0x201C || c == 0x201D || c == 0xFF02;
 }
 
 // Whether the line ahead, its leading spaces already read, is one that closes a
