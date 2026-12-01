@@ -9358,6 +9358,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "interpolation_line_continuation",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -19732,6 +19742,10 @@
   },
   {
     "type": "interpolation_format",
+    "named": true
+  },
+  {
+    "type": "interpolation_line_continuation",
     "named": true
   },
   {
