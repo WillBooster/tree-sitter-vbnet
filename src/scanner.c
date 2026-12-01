@@ -783,6 +783,14 @@ static inline bool is_double_quote(int32_t c) {
   return c == '"' || c == 0x201C || c == 0x201D || c == 0xFF02;
 }
 
+static inline bool is_open_interpolation_brace(int32_t c) {
+  return c == '{' || c == 0xFF5B;
+}
+
+static inline bool is_close_interpolation_brace(int32_t c) {
+  return c == '}' || c == 0xFF5D;
+}
+
 // Whether the line ahead, its leading spaces already read, is one that closes a
 // member or a type: `End Sub` and the like, with nothing but a comment or a `:`
 // after it.
@@ -843,10 +851,12 @@ static bool scan_interpolated_text(TSLexer *lexer) {
       has_content = true;
       continue;
     }
-    if (is_double_quote(c) || c == '{' || c == '}') {
+    if (is_double_quote(c) || is_open_interpolation_brace(c) || is_close_interpolation_brace(c)) {
       lexer->mark_end(lexer);
       consume(lexer);
-      bool escaped = is_double_quote(c) ? is_double_quote(lexer->lookahead) : lexer->lookahead == c;
+      bool escaped = is_double_quote(c) ? is_double_quote(lexer->lookahead)
+                    : is_open_interpolation_brace(c) ? is_open_interpolation_brace(lexer->lookahead)
+                    : is_close_interpolation_brace(lexer->lookahead);
       if (!escaped) {
         // The parser counts only the first byte of the character peeked at as
         // looked ahead. Reading past a multi-byte one makes an edit to its
@@ -870,17 +880,21 @@ static bool scan_interpolated_text(TSLexer *lexer) {
 // The format specifier of an interpolation: everything up to the `}`.
 static bool scan_interpolation_format(TSLexer *lexer) {
   bool has_content = false;
-  while (!lexer->eof(lexer) && lexer->lookahead != '}' && !is_double_quote(lexer->lookahead) &&
+  lexer->result_symbol = INTERPOLATION_FORMAT;
+  while (!lexer->eof(lexer) && !is_close_interpolation_brace(lexer->lookahead) &&
          !is_line_break(lexer->lookahead)) {
+    if (is_double_quote(lexer->lookahead)) {
+      lexer->mark_end(lexer);
+      consume(lexer);
+      if (!is_double_quote(lexer->lookahead)) {
+        return has_content;
+      }
+    }
     consume(lexer);
     has_content = true;
   }
-  if (!has_content) {
-    return false;
-  }
   lexer->mark_end(lexer);
-  lexer->result_symbol = INTERPOLATION_FORMAT;
-  return true;
+  return has_content;
 }
 
 static void skip_whitespace(TSLexer *lexer) {

@@ -69,11 +69,11 @@ export default {
 
   interpolation: ($) =>
     seq(
-      alias(token.immediate('{'), '{'),
+      alias(token.immediate(choice('{', '｛')), '{'),
       field('value', $._expression),
       optional(seq(',', field('alignment', $._expression))),
       optional(seq(':', field('format', $.interpolation_format))),
-      '}',
+      alias(choice('}', '｝'), '}'),
     ),
 
   // Defined last on purpose: where a keyword and an identifier match the same

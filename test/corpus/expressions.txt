@@ -663,6 +663,8 @@ Module M
     Dim a = "a＂c & "hello"
     Dim b = ＂hello＂
     Dim c = $＂a{1}b＂
+    Dim d = $＂｛""""c｝＂
+    Dim e = $"{1:0＂＂ kg}"
 End Module
 
 ------------------------------------------------------------------------
@@ -689,7 +691,21 @@ End Module
         value: (interpolated_string_expression
           (interpolated_text)
           (interpolation value: (integer_literal))
-          (interpolated_text))))))
+          (interpolated_text))))
+    (field_declaration
+      modifiers: (modifiers (modifier))
+      declarator: (variable_declarator
+        name: (identifier)
+        value: (interpolated_string_expression
+          (interpolation value: (character_literal)))))
+    (field_declaration
+      modifiers: (modifiers (modifier))
+      declarator: (variable_declarator
+        name: (identifier)
+        value: (interpolated_string_expression
+          (interpolation
+            value: (integer_literal)
+            format: (interpolation_format)))))))
 
 ========================================================================
 Tuples
