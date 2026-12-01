@@ -210,10 +210,6 @@ static const char *const member_closers[] = {
 };
 #define MEMBER_CLOSER_COUNT (sizeof(member_closers) / sizeof(member_closers[0]))
 
-// Reads the keyword of a `#` line, lowercased, into `word`. Unlike
-// `read_word`, any character outside ASCII ends it, so a comment that opens
-// with a typographic quote can touch the keyword, as after `#End If`; an ASCII
-// digit or `_` after it makes it no keyword.
 static bool read_directive_word(TSLexer *lexer, char word[WORD_MAX + 1]) {
   unsigned length = 0;
   while (is_ascii_letter(lexer->lookahead)) {
@@ -289,15 +285,12 @@ static bool read_false_condition(TSLexer *lexer) {
   skip_horizontal_space(lexer);
   if (lexer->lookahead == '0') {
     consume(lexer);
-    // A typographic quote counts as an identifier character, but starts a
-    // comment here.
-    if (is_identifier_char(lexer->lookahead) && !is_comment_start(lexer->lookahead)) {
+    if (is_identifier_char(lexer->lookahead)) {
       return false;
     }
   } else {
-    // Not `read_word`, which would run on into a typographic quote.
     if (!read_directive_word(lexer, word) || !word_is(word, "false") ||
-        (is_identifier_char(lexer->lookahead) && !is_comment_start(lexer->lookahead))) {
+        (is_identifier_char(lexer->lookahead))) {
       return false;
     }
   }
@@ -306,7 +299,7 @@ static bool read_false_condition(TSLexer *lexer) {
     return at_line_end_or_comment(lexer);
   }
   if (!read_directive_word(lexer, word) || !word_is(word, "then") ||
-      (is_identifier_char(lexer->lookahead) && !is_comment_start(lexer->lookahead))) {
+      (is_identifier_char(lexer->lookahead))) {
     return false;
   }
   skip_horizontal_space(lexer);
@@ -833,6 +826,10 @@ static bool line_closes_member(TSLexer *lexer, bool fullwidth_comments) {
       return false;
     }
     c = lexer->lookahead;
+    if (!fullwidth_comments && !lexer->eof(lexer) && !is_line_break(c) &&
+        !is_horizontal_space(c) && !(is_comment_start(c) && c != 0xFF07)) {
+      return false;
+    }
   }
   // The answer rests on the whole of a multi-byte character.
   if (c > 0x7F) {
@@ -1258,16 +1255,8 @@ static bool scan_interpolation_break(TSLexer *lexer, const bool *valid_symbols) 
     return true;
   }
 
-  while (is_horizontal_space(lexer->lookahead) || is_line_break(lexer->lookahead)) {
-    consume(lexer);
-  }
-  int32_t next = lexer->lookahead;
-  if (is_close_interpolation_brace(next) || next == ',' || next == 0xFF0C ||
-      next == ':' || next == 0xFF1A || next == '.' || next == 0xFF0E || next == '_') {
-    lexer->result_symbol = INTERPOLATION_EDGE_BREAK;
-    return true;
-  }
-  return false;
+  lexer->result_symbol = INTERPOLATION_EDGE_BREAK;
+  return true;
 }
 
 static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols) {

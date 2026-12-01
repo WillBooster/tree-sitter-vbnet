@@ -86,7 +86,11 @@ export default {
     ),
 
   _signed_interpolation_alignment: ($) =>
-    seq(field('operator', choice('+', '-', alias('＋', '+'), alias('－', '-'))), field('operand', $.integer_literal)),
+    seq(
+      field('operator', choice('+', '-', alias('＋', '+'), alias('－', '-'))),
+      optional($._uncontinued_interpolation_start),
+      field('operand', $.integer_literal)
+    ),
 
   _uncontinued_interpolation_start: ($) => seq($._interpolation_start_break, $.interpolation_line_continuation),
 
