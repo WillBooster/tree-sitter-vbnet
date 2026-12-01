@@ -791,6 +791,22 @@ static inline bool is_close_interpolation_brace(int32_t c) {
   return c == '}' || c == 0xFF5D;
 }
 
+static inline bool is_interpolated_delimiter(int32_t c) {
+  return is_double_quote(c) || is_open_interpolation_brace(c) || is_close_interpolation_brace(c);
+}
+
+static bool consume_interpolated_delimiter(TSLexer *lexer, int32_t first) {
+  consume(lexer);
+  int32_t second = lexer->lookahead;
+  if (is_double_quote(first)) {
+    return is_double_quote(second);
+  }
+  if (is_open_interpolation_brace(first)) {
+    return is_open_interpolation_brace(second);
+  }
+  return is_close_interpolation_brace(second);
+}
+
 // Whether the line ahead, its leading spaces already read, is one that closes a
 // member or a type: `End Sub` and the like, with nothing but a comment or a `:`
 // after it.
@@ -821,6 +837,7 @@ static bool line_closes_member(TSLexer *lexer) {
 // Text between the quotes and interpolations of `$"..."`: anything up to a
 // lone quote or brace, with `{{`, `}}`, and any two quotes in a row as
 // escapes.
+// code-gauge-allow functionCognitiveComplexity -- Handles delimiter pairs and tracks line boundaries for string recovery in one pass.
 static bool scan_interpolated_text(TSLexer *lexer) {
   bool has_content = false;
   for (;;) {
@@ -851,13 +868,9 @@ static bool scan_interpolated_text(TSLexer *lexer) {
       has_content = true;
       continue;
     }
-    if (is_double_quote(c) || is_open_interpolation_brace(c) || is_close_interpolation_brace(c)) {
+    if (is_interpolated_delimiter(c)) {
       lexer->mark_end(lexer);
-      consume(lexer);
-      bool escaped = is_double_quote(c) ? is_double_quote(lexer->lookahead)
-                    : is_open_interpolation_brace(c) ? is_open_interpolation_brace(lexer->lookahead)
-                    : is_close_interpolation_brace(lexer->lookahead);
-      if (!escaped) {
+      if (!consume_interpolated_delimiter(lexer, c)) {
         // The parser counts only the first byte of the character peeked at as
         // looked ahead. Reading past a multi-byte one makes an edit to its
         // later bytes invalidate this token.
@@ -877,24 +890,24 @@ static bool scan_interpolated_text(TSLexer *lexer) {
   return true;
 }
 
-// The format specifier of an interpolation: everything up to the `}`.
 static bool scan_interpolation_format(TSLexer *lexer) {
   bool has_content = false;
+  bool trailing_space = false;
   lexer->result_symbol = INTERPOLATION_FORMAT;
-  while (!lexer->eof(lexer) && !is_close_interpolation_brace(lexer->lookahead) &&
-         !is_line_break(lexer->lookahead)) {
-    if (is_double_quote(lexer->lookahead)) {
+  while (!lexer->eof(lexer) && !is_line_break(lexer->lookahead)) {
+    int32_t character = lexer->lookahead;
+    if (is_interpolated_delimiter(character)) {
       lexer->mark_end(lexer);
-      consume(lexer);
-      if (!is_double_quote(lexer->lookahead)) {
-        return has_content;
+      if (!consume_interpolated_delimiter(lexer, character)) {
+        return has_content && !trailing_space;
       }
     }
+    trailing_space = is_horizontal_space(character);
     consume(lexer);
     has_content = true;
   }
   lexer->mark_end(lexer);
-  return has_content;
+  return has_content && !trailing_space;
 }
 
 static void skip_whitespace(TSLexer *lexer) {
