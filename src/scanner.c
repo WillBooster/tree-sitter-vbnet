@@ -696,6 +696,12 @@ static bool starts_xml_misc(TSLexer *lexer) {
   return consume_word(lexer, "!--") && consume_through(lexer, "-->", 3, true);
 }
 
+static bool pass_indented_continuation(TSLexer *lexer) {
+  TSLexerPosition position;
+  lexer->get_position(lexer, &position);
+  return position.column > 0 && pass_explicit_continuation(lexer);
+}
+
 static bool scan_interpolation_edge(TSLexer *lexer, const bool *valid_symbols) {
   skip_horizontal_space(lexer);
   if (valid_symbols[XML_MISC_FOLLOWS]) {
@@ -709,7 +715,7 @@ static bool scan_interpolation_edge(TSLexer *lexer, const bool *valid_symbols) {
   }
   if (valid_symbols[QUERY_CLAUSE_FOLLOWS]) {
     bool explicit_continuation = false;
-    while (lexer->lookahead == '_' && pass_explicit_continuation(lexer)) {
+    while (lexer->lookahead == '_' && pass_indented_continuation(lexer)) {
       explicit_continuation = true;
       skip_horizontal_space(lexer);
     }
@@ -1188,15 +1194,7 @@ static bool scan_xml_content(TSLexer *lexer, const bool *valid_symbols) {
 }
 
 // ` _`, optional spaces, an optional comment, and the line break.
-static bool scan_line_continuation(TSLexer *lexer, Scanner *scanner, bool separated,
-                                   bool interpolation_query) {
-  if (!separated) {
-    TSLexerPosition position;
-    lexer->get_position(lexer, &position);
-    if (position.column != 0) {
-      return false;
-    }
-  }
+static bool scan_line_continuation(TSLexer *lexer, Scanner *scanner, bool interpolation_query) {
   if (!pass_explicit_continuation(lexer)) {
     return false;
   }
@@ -1399,8 +1397,8 @@ static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols)
     return scan_comment_to_line_end(lexer);
   }
 
-  if (c == '_' && valid_symbols[LINE_CONTINUATION]) {
-    return scan_line_continuation(lexer, scanner, skipped_spaces > 0 || skipped_line_break,
+  if (c == '_' && valid_symbols[LINE_CONTINUATION] && skipped_spaces > 0) {
+    return scan_line_continuation(lexer, scanner,
         valid_symbols[INTERPOLATION_EDGE_BREAK] && valid_symbols[QUERY_CLAUSE_FOLLOWS]);
   }
 
