@@ -756,8 +756,7 @@ static bool scan_interpolation_edge(TSLexer *lexer, const bool *valid_symbols, b
 }
 
 static bool scan_line_break(TSLexer *lexer, Scanner *scanner, const bool *valid_symbols,
-                            bool error_recovery) {
-  bool xml_space = is_xml_space(lexer->lookahead);
+                            bool error_recovery, bool xml_space) {
   advance_line_break(lexer, false);
   lexer->mark_end(lexer);
   if (!error_recovery && valid_symbols[INTERPOLATION_START_BREAK]) {
@@ -1377,17 +1376,20 @@ static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols)
   bool skipped_line_break = false;
   uint32_t skipped_spaces = 0;
   bool continuation_space = true;
+  bool xml_space = true;
 
   for (;;) {
     int32_t c = lexer->lookahead;
     if (is_horizontal_space(c)) {
+      xml_space = xml_space && is_xml_space(c);
       continuation_space = continuation_space && is_continuation_space(c);
       skip(lexer);
       skipped_spaces++;
     } else if (is_line_break(c)) {
+      xml_space = xml_space && is_xml_space(c);
       if (newline_valid || error_recovery || valid_symbols[INTERPOLATION_START_BREAK] ||
           valid_symbols[INTERPOLATION_EDGE_BREAK]) {
-        return scan_line_break(lexer, scanner, valid_symbols, error_recovery);
+        return scan_line_break(lexer, scanner, valid_symbols, error_recovery, xml_space);
       }
       advance_line_break(lexer, true);
       skipped_line_break = true;
@@ -1445,7 +1447,7 @@ static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols)
   // A comment, CDATA section, processing instruction, or declaration where an
   // expression can start. Any other `<` is left to the generated lexer.
   if (c == '<' && valid_symbols[XML_COMMENT] && !error_recovery &&
-      !(is_after_root(valid_symbols) && scanner->literal_ended)) {
+      !(is_after_root(valid_symbols) && (scanner->literal_ended || !xml_space))) {
     return scan_xml_markup(lexer, valid_symbols);
   }
 
