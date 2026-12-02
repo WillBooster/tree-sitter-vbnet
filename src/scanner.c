@@ -111,12 +111,12 @@ static inline bool is_line_break(int32_t c) {
 
 static inline bool is_horizontal_space(int32_t c) {
   return c == ' ' || c == '\t' || c == '\f' || c == '\v' || c == 0xA0 || c == 0x1680 ||
-         (c >= 0x2000 && c <= 0x200B) || c == 0x202F || c == 0x205F || c == 0x3000 ||
+         (c >= 0x2000 && c <= 0x200A) || c == 0x202F || c == 0x205F || c == 0x3000 ||
          c == 0xFEFF;
 }
 
 static inline bool is_continuation_space(int32_t c) {
-  return is_horizontal_space(c) && c != '\v' && c != '\f' && c != 0xFEFF;
+  return c == 0x200B || (is_horizontal_space(c) && c != '\v' && c != '\f' && c != 0xFEFF);
 }
 
 static inline bool is_ascii_letter(int32_t c) {
@@ -705,7 +705,7 @@ static bool starts_xml_misc(TSLexer *lexer) {
 static bool skip_continuation_indent(TSLexer *lexer) {
   bool saw_space = false;
   bool valid = true;
-  while (is_horizontal_space(lexer->lookahead)) {
+  while (is_horizontal_space(lexer->lookahead) || lexer->lookahead == 0x200B) {
     saw_space = true;
     valid = valid && is_continuation_space(lexer->lookahead);
     consume(lexer);
@@ -974,8 +974,7 @@ static bool scan_interpolation_format(TSLexer *lexer) {
       }
     }
     // Roslyn's interpolation format whitespace is tab, Unicode Zs, and U+200B.
-    trailing_space = character == 0x200B ||
-        (is_horizontal_space(character) && character != '\v' && character != '\f' && character != 0xFEFF);
+    trailing_space = is_continuation_space(character);
     consume(lexer);
     has_content = true;
   }
@@ -1367,7 +1366,7 @@ static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols)
 
   for (;;) {
     int32_t c = lexer->lookahead;
-    if (is_horizontal_space(c)) {
+    if (is_horizontal_space(c) || c == 0x200B) {
       continuation_space = continuation_space && is_continuation_space(c);
       skip(lexer);
       skipped_spaces++;
