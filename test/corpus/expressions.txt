@@ -938,7 +938,7 @@ Zero-width VB whitespace stays separate from XML markup
 Module M
     Dim values = {1}
     Dim text = $"{From x In values Order By x
-        Ascending}"
+        ​Ascending}"
     Dim doc = <a>​</a>
 End ​Module
 #End If

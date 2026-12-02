@@ -714,20 +714,22 @@ static bool starts_xml_misc(TSLexer *lexer) {
   return consume_word(lexer, "!--") && consume_through(lexer, "-->", 3, true);
 }
 
-static bool skip_continuation_indent(TSLexer *lexer, bool *xml_space) {
+static bool skip_continuation_indent(TSLexer *lexer, bool *xml_space, bool *external_space) {
   bool saw_space = false;
   bool valid = true;
   while (is_horizontal_space(lexer->lookahead)) {
     saw_space = true;
     valid = valid && is_continuation_space(lexer->lookahead);
     *xml_space = *xml_space && is_xml_space(lexer->lookahead);
+    *external_space |= lexer->lookahead == 0x200B;
     consume(lexer);
   }
   return saw_space && valid;
 }
 
 static bool scan_interpolation_edge(TSLexer *lexer, const bool *valid_symbols, bool xml_space) {
-  bool indented = skip_continuation_indent(lexer, &xml_space);
+  bool external_space = false;
+  bool indented = skip_continuation_indent(lexer, &xml_space, &external_space);
   if (valid_symbols[XML_MISC_FOLLOWS]) {
     if (is_line_break(lexer->lookahead)) {
       xml_space = skip_blank_lines(lexer) && xml_space;
@@ -741,12 +743,12 @@ static bool scan_interpolation_edge(TSLexer *lexer, const bool *valid_symbols, b
     bool explicit_continuation = false;
     while (lexer->lookahead == '_' && indented && pass_explicit_continuation(lexer)) {
       explicit_continuation = true;
-      indented = skip_continuation_indent(lexer, &xml_space);
+      indented = skip_continuation_indent(lexer, &xml_space, &external_space);
     }
     char word[WORD_MAX + 1];
     if (read_word(lexer, word) && (line_continues_query(lexer, word) ||
         word_is(word, "ascending") || word_is(word, "descending"))) {
-      if (explicit_continuation && valid_symbols[LINE_CONTINUATION]) {
+      if ((explicit_continuation || external_space) && valid_symbols[LINE_CONTINUATION]) {
         lexer->result_symbol = LINE_CONTINUATION;
         return true;
       }
