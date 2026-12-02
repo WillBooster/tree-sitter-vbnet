@@ -1036,3 +1036,68 @@ End Module
 ------------------------------------------------------------------------
 
 (source_file)
+
+========================================================================
+Postfix expressions attach to a completed query inside interpolation
+========================================================================
+
+Module M
+    Sub S()
+        Dim count = $"｛From x In {2, 1} Order By x
+            Descending.Count() + 1｝"
+        Dim item = $"{From x In {1} Order By x
+            Ascending(0)}"
+    End Sub
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    (identifier)
+    (method_declaration
+      (identifier)
+      (parameter_list)
+      (block
+        (local_declaration
+          (modifiers
+            (modifier))
+          (variable_declarator
+            (identifier)
+            (interpolated_string_expression
+              (interpolation
+                (binary_expression
+                  (invocation_expression
+                    (member_access_expression
+                      (query_expression
+                        (from_clause
+                          (range_variable
+                            (identifier)
+                            (collection_initializer
+                              (integer_literal)
+                              (integer_literal))))
+                        (order_by_clause
+                          (ordering
+                            (identifier))))
+                      (identifier))
+                    (argument_list))
+                  (integer_literal))))))
+        (local_declaration
+          (modifiers
+            (modifier))
+          (variable_declarator
+            (identifier)
+            (interpolated_string_expression
+              (interpolation
+                (invocation_expression
+                  (query_expression
+                    (from_clause
+                      (range_variable
+                        (identifier)
+                        (collection_initializer
+                          (integer_literal))))
+                    (order_by_clause
+                      (ordering
+                        (identifier))))
+                  (argument_list
+                    (integer_literal)))))))))))

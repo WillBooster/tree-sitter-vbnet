@@ -118,6 +118,7 @@ export default grammar({
   conflicts: ($) => [
     [$.variable_declarator, $._primary_expression],
     [$.label_statement, $._primary_expression],
+    [$.order_by_clause, $._terminal_order_by],
   ],
 
   rules: {

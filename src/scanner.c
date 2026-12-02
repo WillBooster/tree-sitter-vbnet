@@ -553,7 +553,7 @@ static void skip_to_next_word(TSLexer *lexer, char word[WORD_MAX + 1], Probe *pr
 
 // A name in a statement can begin a member access, an assignment, or a call.
 // Some query clauses can also begin with a nonempty parenthesized expression.
-static bool follows_as_statement(TSLexer *lexer, bool accepts_parenthesized_expression) {
+static bool follows_as_statement(TSLexer *lexer) {
   // `.`, `!`, and the `?` of `?.` or `?(`.
   if (lexer->lookahead == '.' || lexer->lookahead == '!' || lexer->lookahead == '?') {
     return true;
@@ -566,7 +566,7 @@ static bool follows_as_statement(TSLexer *lexer, bool accepts_parenthesized_expr
   if (c == '(') {
     consume(lexer);
     skip_horizontal_space(lexer);
-    return !accepts_parenthesized_expression || lexer->lookahead == ')';
+    return lexer->lookahead == ')';
   }
   if (c == '<' || c == '>') {
     // `<<=` and `>>=`.
@@ -596,7 +596,7 @@ static bool line_continues_query(TSLexer *lexer, char word[WORD_MAX + 1]) {
   };
   for (unsigned i = 0; i < sizeof(operators) / sizeof(operators[0]); i++) {
     if (word_is(word, operators[i])) {
-      return !follows_as_statement(lexer, true);
+      return !follows_as_statement(lexer);
     }
   }
   return false;
@@ -714,7 +714,7 @@ static bool scan_query_line(TSLexer *lexer, bool indented, const bool *valid_sym
   return read_word(lexer, word) &&
       ((valid_symbols[QUERY_CLAUSE_FOLLOWS] && line_continues_query(lexer, word)) ||
        (interpolation && valid_symbols[ORDERING_DIRECTION_FOLLOWS] &&
-        (word_is(word, "ascending") || word_is(word, "descending")) && !follows_as_statement(lexer, false)));
+        (word_is(word, "ascending") || word_is(word, "descending"))));
 }
 
 static bool scan_interpolation_edge(TSLexer *lexer, const bool *valid_symbols, bool xml_space,

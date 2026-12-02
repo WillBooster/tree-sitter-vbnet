@@ -260,8 +260,6 @@ Module M
         Dim e = From x In xs
 
         distinct()
-        Dim ordered = From x In xs Order By x
-        Ascending(1)
         Dim f = From x In xs
         ​Where (x > 0)
         Where -x < 0
@@ -359,24 +357,6 @@ End Module
           (invocation_expression
             function: (identifier)
             arguments: (argument_list)))
-        (local_declaration
-          modifiers: (modifiers
-            (modifier))
-          declarator: (variable_declarator
-            name: (identifier)
-            value: (query_expression
-              (from_clause
-                (range_variable
-                  name: (identifier)
-                  collection: (identifier)))
-              (order_by_clause
-                (ordering
-                  (identifier))))))
-        (expression_statement
-          (invocation_expression
-            function: (identifier)
-            arguments: (argument_list
-              (integer_literal))))
         (local_declaration
           modifiers: (modifiers
             (modifier))

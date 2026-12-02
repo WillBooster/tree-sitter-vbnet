@@ -71,6 +71,7 @@ export default {
       $.xml_cdata,
       $.xml_processing_instruction,
       $.xml_axis_expression,
+      $._ordered_query_postfix,
     ),
 
   // Nodes around a keyword rather than `keyword_token` leaves: when the
@@ -87,33 +88,28 @@ export default {
 
   _tuple_element: ($) => choice($._expression, $.named_argument),
 
-  // `a.b`, `a?.b`, and the `.b` form inside a `With` block.
-  member_access_expression: ($) =>
-    prec(
-      PREC.postfix,
-      seq(
-        optional(field('object', $._primary_expression)),
-        choice('.', '?.'),
-        field('member', choice($.identifier, $.generic_name)),
-      ),
+  member_access_expression: ($) => member_access($, optional(field('object', $._primary_expression))),
+
+  dictionary_access_expression: ($) => dictionary_access($, optional(field('object', $._primary_expression))),
+
+  invocation_expression: ($) => invocation($, $._primary_expression),
+
+  _ordered_query_postfix: ($) =>
+    choice(
+      alias($._ordered_query_member, $.member_access_expression),
+      alias($._ordered_query_dictionary, $.dictionary_access_expression),
+      alias($._ordered_query_invocation, $.invocation_expression),
     ),
 
-  // `a!b`, a default-property lookup by name.
-  dictionary_access_expression: ($) =>
-    prec(
-      PREC.postfix,
-      seq(optional(field('object', $._primary_expression)), '!', field('key', $.identifier)),
-    ),
+  _ordered_query_postfix_target: ($) =>
+    alias($._query_ending_with_ordering_direction, $.query_expression),
 
-  invocation_expression: ($) =>
-    prec(
-      PREC.postfix,
-      seq(
-        field('function', $._primary_expression),
-        optional('?'),
-        field('arguments', $.argument_list),
-      ),
-    ),
+  _ordered_query_member: ($) => member_access($, field('object', $._ordered_query_postfix_target)),
+
+  _ordered_query_dictionary: ($) =>
+    dictionary_access($, field('object', $._ordered_query_postfix_target)),
+
+  _ordered_query_invocation: ($) => invocation($, $._ordered_query_postfix_target),
 
   argument_list: ($) =>
     seq('(', optional($._argument), repeat(seq(',', optional($._argument))), ')'),
@@ -342,14 +338,33 @@ export default {
       kw('Order'),
       kw('By'),
       $.ordering,
-      repeat(seq(optional($._ordering_comma_follows), choice(',', alias('，', ',')), $.ordering)),
+      repeat(seq($._ordering_separator, $.ordering)),
     )),
 
-  ordering: ($) =>
-    prec.right(seq(
-      $._expression,
-      optional(seq(optional($._ordering_direction_follows), field('direction', kws('Ascending', 'Descending')))),
+  ordering: ($) => prec.right(seq($._expression, optional($._ordering_direction))),
+
+  _ordering_separator: ($) => seq(optional($._ordering_comma_follows), choice(',', alias('，', ','))),
+
+  _ordering_direction: ($) =>
+    seq(optional($._ordering_direction_follows), field('direction', kws('Ascending', 'Descending'))),
+
+  _query_ending_with_ordering_direction: ($) =>
+    prec.right(PREC.query, seq(
+      choice($.from_clause, $.aggregate_clause),
+      following_clauses($),
+      optional($._query_clause_follows),
+      alias($._terminal_order_by, $.order_by_clause),
     )),
+
+  _terminal_order_by: ($) =>
+    prec.right(seq(
+      kw('Order'),
+      kw('By'),
+      repeat(seq($.ordering, $._ordering_separator)),
+      alias($._terminal_ordering, $.ordering),
+    )),
+
+  _terminal_ordering: ($) => seq($._expression, $._ordering_direction),
 
   group_by_clause: ($) =>
     seq(
@@ -408,4 +423,21 @@ function following_clauses($) {
 // `On a Equals b [And c Equals d]`, the conditions of a join.
 function join_on($) {
   return [kw('On'), $.join_condition, repeat(seq(kw('And'), $.join_condition))];
+}
+
+
+function member_access($, object) {
+  return prec(PREC.postfix, seq(
+    object,
+    choice('.', '?.'),
+    field('member', choice($.identifier, $.generic_name)),
+  ));
+}
+
+function dictionary_access($, object) {
+  return prec(PREC.postfix, seq(object, '!', field('key', $.identifier)));
+}
+
+function invocation($, target) {
+  return prec(PREC.postfix, seq(field('function', target), optional('?'), field('arguments', $.argument_list)));
 }
