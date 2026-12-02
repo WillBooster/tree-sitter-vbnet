@@ -18420,6 +18420,16 @@
     }
   },
   {
+    "type": "xml_comment",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "xml_declaration",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "xml_document",
     "named": true,
     "fields": {
@@ -18714,6 +18724,11 @@
     }
   },
   {
+    "type": "xml_processing_instruction",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "yield_statement",
     "named": true,
     "fields": {},
@@ -18945,6 +18960,10 @@
     "named": false
   },
   {
+    "type": "-->",
+    "named": false
+  },
+  {
     "type": "-=",
     "named": false
   },
@@ -19034,6 +19053,10 @@
   },
   {
     "type": "?.",
+    "named": false
+  },
+  {
+    "type": "?>",
     "named": false
   },
   {
@@ -19620,19 +19643,7 @@
     "named": true
   },
   {
-    "type": "xml_comment",
-    "named": true
-  },
-  {
-    "type": "xml_declaration",
-    "named": true
-  },
-  {
     "type": "xml_name",
-    "named": true
-  },
-  {
-    "type": "xml_processing_instruction",
     "named": true
   },
   {

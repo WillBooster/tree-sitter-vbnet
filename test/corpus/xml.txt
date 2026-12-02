@@ -894,19 +894,53 @@ End Module
             value: (xml_cdata)))))))
 
 ========================================================================
-An XML comment holding a line that closes a member
-:error
+Multiline literals retain member-like content until their delimiters
 ========================================================================
 
 Module M
     Sub S()
         Dim a = <!--
-    End Sub
+    End Sub＇ comment
         -->
+        Dim b = <?target
+    End Module ' data
+        ?>
+        Dim c = $"prefix
+    End Sub＇ text
+        suffix {1}"
     End Sub
 End Module
 
 ------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    (identifier)
+    (method_declaration
+      (identifier)
+      (parameter_list)
+      (block
+        (local_declaration
+          (modifiers
+            (modifier))
+          (variable_declarator
+            (identifier)
+            (xml_comment)))
+        (local_declaration
+          (modifiers
+            (modifier))
+          (variable_declarator
+            (identifier)
+            (xml_processing_instruction)))
+        (local_declaration
+          (modifiers
+            (modifier))
+          (variable_declarator
+            (identifier)
+            (interpolated_string_expression
+              (interpolated_text)
+              (interpolation
+                (integer_literal)))))))))
 
 ========================================================================
 A comment in a nested document literal leaves the outer one open

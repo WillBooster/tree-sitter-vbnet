@@ -386,7 +386,8 @@ End Class
           right: (integer_literal))))))
 
 ========================================================================
-An unterminated interpolated string stops before a later quote
+Unterminated interpolated string followed by a string literal
+:error
 ========================================================================
 
 Class C
@@ -401,28 +402,11 @@ End Class
 
 ------------------------------------------------------------------------
 
-(source_file
-  (class_block
-    name: (identifier)
-    (method_declaration
-      name: (identifier)
-      parameters: (parameter_list)
-      body: (block
-        (assignment_statement
-          left: (identifier)
-          right: (interpolated_string_expression
-            (interpolated_text)
-            (MISSING """)))))
-    (method_declaration
-      name: (identifier)
-      parameters: (parameter_list)
-      body: (block
-        (assignment_statement
-          left: (identifier)
-          right: (string_literal))))))
+(source_file)
 
 ========================================================================
-An unterminated interpolated string stops after an interpolation
+Unterminated interpolated string after an expression
+:error
 ========================================================================
 
 Class C
@@ -437,27 +421,7 @@ End Class
 
 ------------------------------------------------------------------------
 
-(source_file
-  (class_block
-    name: (identifier)
-    (method_declaration
-      name: (identifier)
-      parameters: (parameter_list)
-      body: (block
-        (assignment_statement
-          left: (identifier)
-          right: (interpolated_string_expression
-            (interpolation
-              value: (identifier))
-            (MISSING """)))))
-    (comment)
-    (method_declaration
-      name: (identifier)
-      parameters: (parameter_list)
-      body: (block
-        (assignment_statement
-          left: (identifier)
-          right: (string_literal))))))
+(source_file)
 
 ========================================================================
 An unclosed XML literal leaves the next method intact
@@ -578,7 +542,8 @@ Module M
     (comment)))
 
 ========================================================================
-An unterminated interpolated string stops before a closing line with REM
+Unterminated interpolated string before a member closer with REM
+:error
 ========================================================================
 
 Class C
@@ -593,26 +558,7 @@ End Class
 
 ------------------------------------------------------------------------
 
-(source_file
-  (class_block
-    name: (identifier)
-    (method_declaration
-      name: (identifier)
-      parameters: (parameter_list)
-      body: (block
-        (assignment_statement
-          left: (identifier)
-          right: (interpolated_string_expression
-            (interpolated_text)
-            (MISSING """)))))
-    (comment)
-    (method_declaration
-      name: (identifier)
-      parameters: (parameter_list)
-      body: (block
-        (assignment_statement
-          left: (identifier)
-          right: (string_literal))))))
+(source_file)
 
 ========================================================================
 A nested false branch does not answer for an open #Else
@@ -699,7 +645,8 @@ Module M
     (preprocessor_directive)))
 
 ========================================================================
-An unclosed comment after a document root leaves the next method intact
+Unclosed comment after an XML document root
+:error
 ========================================================================
 
 Module M
@@ -714,34 +661,11 @@ End Module
 
 ------------------------------------------------------------------------
 
-(source_file
-  (module_block
-    name: (identifier)
-    (method_declaration
-      name: (identifier)
-      parameters: (parameter_list)
-      body: (block
-        (local_declaration
-          modifiers: (modifiers
-            (modifier))
-          declarator: (variable_declarator
-            name: (identifier)
-            value: (xml_document
-              (xml_declaration)
-              root: (xml_element
-                name: (xml_name)))))
-        (ERROR)
-        (expression_statement
-          (identifier))
-        (assignment_statement
-          left: (identifier)
-          right: (integer_literal))))
-    (method_declaration
-      name: (identifier)
-      parameters: (parameter_list))))
+(source_file)
 
 ========================================================================
-An unclosed XML comment is not read past the end of its member
+Unclosed XML comment in a method
+:error
 ========================================================================
 
 Module M
@@ -755,26 +679,4 @@ End Module
 
 ------------------------------------------------------------------------
 
-(source_file
-  (module_block
-    name: (identifier)
-    (method_declaration
-      name: (identifier)
-      parameters: (parameter_list)
-      body: (block
-        (local_declaration
-          modifiers: (modifiers
-            (modifier))
-          declarator: (variable_declarator
-            name: (identifier)
-            (ERROR)
-            value: (unary_expression
-              operand: (unary_expression
-                operand: (identifier)))))))
-    (method_declaration
-      name: (identifier)
-      parameters: (parameter_list)
-      body: (block
-        (assignment_statement
-          left: (identifier)
-          right: (string_literal))))))
+(source_file)

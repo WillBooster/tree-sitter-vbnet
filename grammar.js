@@ -69,11 +69,11 @@ export default grammar({
     $.xml_name,
     $.xml_text,
     $.xml_attribute_value,
-    $.xml_comment,
+    $._xml_comment_start,
     $.xml_cdata,
-    $.xml_processing_instruction,
+    $._xml_processing_instruction_start,
     // The `<?xml ...?>` that opens an XML document literal.
-    $.xml_declaration,
+    $._xml_declaration_start,
     // Never produced: valid only where a comment or processing instruction can
     // follow a document literal's root element, which tells the scanner that a
     // line break before one continues the literal.
@@ -90,6 +90,8 @@ export default grammar({
     $._zero_width_space,
     // Context marker: XML markup does not take VB zero-width whitespace.
     $._xml_padding,
+    $._xml_comment_text,
+    $._xml_instruction_text,
   ],
 
   // Hidden rules that only group alternatives. Inlining them keeps a hidden

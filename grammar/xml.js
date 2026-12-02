@@ -27,6 +27,14 @@ export default {
       repeat(choice($._xml_misc_follows, $.xml_comment, $.xml_processing_instruction)),
     ),
 
+  xml_comment: ($) => seq($._xml_comment_start, optional($._xml_comment_text), token.immediate('-->')),
+
+  xml_processing_instruction: ($) =>
+    seq($._xml_processing_instruction_start, optional($._xml_instruction_text), token.immediate('?>')),
+
+  xml_declaration: ($) =>
+    seq($._xml_declaration_start, optional($._xml_instruction_text), token.immediate('?>')),
+
   // `<name attr="value">content</name>` or `<name attr="value"/>`. The name
   // can be computed, `<<%= name %>>`, which then closes with `</>`.
   xml_element: ($) =>

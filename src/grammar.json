@@ -11361,6 +11361,90 @@
         }
       ]
     },
+    "xml_comment": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_xml_comment_start"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_xml_comment_text"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "IMMEDIATE_TOKEN",
+          "content": {
+            "type": "STRING",
+            "value": "-->"
+          }
+        }
+      ]
+    },
+    "xml_processing_instruction": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_xml_processing_instruction_start"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_xml_instruction_text"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "IMMEDIATE_TOKEN",
+          "content": {
+            "type": "STRING",
+            "value": "?>"
+          }
+        }
+      ]
+    },
+    "xml_declaration": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_xml_declaration_start"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_xml_instruction_text"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "IMMEDIATE_TOKEN",
+          "content": {
+            "type": "STRING",
+            "value": "?>"
+          }
+        }
+      ]
+    },
     "xml_element": {
       "type": "SEQ",
       "members": [
@@ -12555,7 +12639,7 @@
     },
     {
       "type": "SYMBOL",
-      "name": "xml_comment"
+      "name": "_xml_comment_start"
     },
     {
       "type": "SYMBOL",
@@ -12563,11 +12647,11 @@
     },
     {
       "type": "SYMBOL",
-      "name": "xml_processing_instruction"
+      "name": "_xml_processing_instruction_start"
     },
     {
       "type": "SYMBOL",
-      "name": "xml_declaration"
+      "name": "_xml_declaration_start"
     },
     {
       "type": "SYMBOL",
@@ -12596,6 +12680,14 @@
     {
       "type": "SYMBOL",
       "name": "_xml_padding"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_xml_comment_text"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_xml_instruction_text"
     }
   ],
   "inline": [

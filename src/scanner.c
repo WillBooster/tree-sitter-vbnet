@@ -41,10 +41,10 @@ enum TokenType {
   XML_NAME,
   XML_TEXT,
   XML_ATTRIBUTE_VALUE,
-  XML_COMMENT,
+  XML_COMMENT_START,
   XML_CDATA,
-  XML_PROCESSING_INSTRUCTION,
-  XML_DECLARATION,
+  XML_PROCESSING_INSTRUCTION_START,
+  XML_DECLARATION_START,
   XML_MISC_FOLLOWS,
   INACTIVE_PREPROCESSOR_BRANCH,
   ERROR_SENTINEL,
@@ -52,6 +52,8 @@ enum TokenType {
   INTERPOLATION_EDGE_BREAK,
   ZERO_WIDTH_SPACE,
   XML_PADDING,
+  XML_COMMENT_TEXT,
+  XML_INSTRUCTION_TEXT,
 };
 
 #define WORD_MAX 16
@@ -690,8 +692,6 @@ static bool next_line_starts_accessor(TSLexer *lexer, Probe *probe, bool in_attr
                              : words_start_accessor(lexer, word);
 }
 
-static bool consume_through(TSLexer *lexer, const char *terminator, unsigned length,
-                            bool stop_at_closer);
 static bool consume_word(TSLexer *lexer, const char *expected);
 
 static bool skip_blank_lines(TSLexer *lexer) {
@@ -703,15 +703,9 @@ static bool skip_blank_lines(TSLexer *lexer) {
   return xml_space;
 }
 
-// Whether the `<` at the lexer opens a whole comment or processing instruction.
-// One that is not closed does not continue a document literal.
 static bool starts_xml_misc(TSLexer *lexer) {
   consume(lexer);
-  if (lexer->lookahead == '?') {
-    consume(lexer);
-    return consume_through(lexer, "?>", 2, true);
-  }
-  return consume_word(lexer, "!--") && consume_through(lexer, "-->", 3, true);
+  return lexer->lookahead == '?' || consume_word(lexer, "!--");
 }
 
 static bool skip_continuation_indent(TSLexer *lexer, bool *xml_space, bool *external_space) {
@@ -929,35 +923,37 @@ static bool line_closes_member(TSLexer *lexer) {
   return true;
 }
 
-// Text between the quotes and interpolations of `$"..."`: anything up to a
-// lone quote or brace, with `{{`, `}}`, and any two quotes in a row as
-// escapes.
-// code-gauge-allow functionCognitiveComplexity -- Handles delimiter pairs and tracks line boundaries for string recovery in one pass.
+static bool checkpoint_member_closer(TSLexer *lexer, bool has_content, TSLexerCheckpoint *end) {
+  if (has_content) {
+    lexer->get_checkpoint(lexer, end);
+  }
+  advance_line_break(lexer, false);
+  if (!has_content) {
+    lexer->get_checkpoint(lexer, end);
+  }
+  return line_closes_member(lexer);
+}
+
+// code-gauge-allow functionCognitiveComplexity -- The scan must distinguish paired delimiters and retain one recovery endpoint.
 static bool scan_interpolated_text(TSLexer *lexer) {
   bool has_content = false;
+  TSLexerCheckpoint recovery_end;
+  enum TokenType recovery_symbol = ERROR_SENTINEL;
   for (;;) {
     int32_t c = lexer->lookahead;
-    // Text that runs to the end of the file belongs to an unterminated string.
-    // Declining it keeps the error at the opening quote.
     if (lexer->eof(lexer)) {
-      return false;
+      if (recovery_symbol == ERROR_SENTINEL) {
+        return false;
+      }
+      lexer->mark_end_at(lexer, &recovery_end);
+      lexer->result_symbol = recovery_symbol;
+      return true;
     }
-    // A string may span lines, so one left open would run to any later quote or
-    // brace. It stops before a line that closes a member, which also rejects a
-    // real string holding such a line. The text up to there is one token and the
-    // line break another, a `_newline` the parser cannot accept here, so error
-    // recovery resumes at the closing line.
     if (is_line_break(c)) {
-      if (has_content) {
-        lexer->mark_end(lexer);
-      }
-      advance_line_break(lexer, false);
-      if (!has_content) {
-        lexer->mark_end(lexer);
-      }
-      if (line_closes_member(lexer)) {
-        lexer->result_symbol = has_content ? INTERPOLATED_TEXT : NEWLINE;
-        return true;
+      if (recovery_symbol != ERROR_SENTINEL) {
+        advance_line_break(lexer, false);
+      } else if (checkpoint_member_closer(lexer, has_content, &recovery_end)) {
+        recovery_symbol = has_content ? INTERPOLATED_TEXT : NEWLINE;
       }
       has_content = true;
       continue;
@@ -1064,42 +1060,39 @@ static bool scan_xml_attribute_value(TSLexer *lexer) {
   return true;
 }
 
-// Consumes through `terminator`, at most three characters long, and returns
-// false at the end of the file. With `stop_at_closer` it also returns false at a
-// line that closes a member or a type, so that a comment or processing
-// instruction left open is not read to the end of the file. That rejects a
-// real one holding such a line; a CDATA section, which often holds code, is read
-// whole.
-static bool consume_through(TSLexer *lexer, const char *terminator, unsigned length,
-                            bool stop_at_closer) {
-  int32_t window[3] = {0, 0, 0};
+static bool consume_cdata(TSLexer *lexer) {
+  unsigned closing_brackets = 0;
   while (!lexer->eof(lexer)) {
     int32_t c = lexer->lookahead;
-    if (is_line_break(c)) {
-      advance_line_break(lexer, false);
-      if (stop_at_closer && line_closes_member(lexer)) {
-        return false;
-      }
-      // No terminator spans lines, and what was read of this one holds none.
-      window[0] = window[1] = window[2] = 0;
-      continue;
-    }
     consume(lexer);
-    window[0] = window[1];
-    window[1] = window[2];
-    window[2] = c;
-    bool matched = true;
-    for (unsigned i = 0; i < length; i++) {
-      if (window[3 - length + i] != terminator[i]) {
-        matched = false;
-        break;
-      }
-    }
-    if (matched) {
+    if (c == '>' && closing_brackets == 2) {
       return true;
     }
+    closing_brackets = c == ']' ? (closing_brackets < 2 ? closing_brackets + 1 : 2) : 0;
   }
   return false;
+}
+
+static bool scan_xml_markup_text(TSLexer *lexer, enum TokenType symbol) {
+  int32_t prefix = symbol == XML_COMMENT_TEXT ? '-' : '?';
+  int32_t close = symbol == XML_COMMENT_TEXT ? '-' : '>';
+  bool has_content = false;
+  while (!lexer->eof(lexer)) {
+    if (lexer->lookahead == prefix) {
+      lexer->mark_end(lexer);
+      consume(lexer);
+      if (lexer->lookahead == close) {
+        lexer->result_symbol = symbol;
+        return has_content;
+      }
+    } else {
+      consume(lexer);
+    }
+    has_content = true;
+  }
+  lexer->mark_end(lexer);
+  lexer->result_symbol = symbol;
+  return has_content;
 }
 
 // Consumes `expected`, returning false at the first character that differs.
@@ -1120,35 +1113,34 @@ static bool scan_xml_markup(TSLexer *lexer, const bool *valid_symbols) {
   enum TokenType symbol;
   if (lexer->lookahead == '?') {
     consume(lexer);
-    symbol = XML_PROCESSING_INSTRUCTION;
-    if (valid_symbols[XML_DECLARATION] && consume_word(lexer, "xml") &&
+    lexer->mark_end(lexer);
+    symbol = XML_PROCESSING_INSTRUCTION_START;
+    if (valid_symbols[XML_DECLARATION_START] && consume_word(lexer, "xml") &&
         (lexer->lookahead == '?' || is_horizontal_space(lexer->lookahead) ||
          is_line_break(lexer->lookahead))) {
-      symbol = XML_DECLARATION;
-    }
-    if (!consume_through(lexer, "?>", 2, true)) {
-      return false;
+      symbol = XML_DECLARATION_START;
+      lexer->mark_end(lexer);
     }
   } else if (lexer->lookahead == '!') {
     consume(lexer);
     if (lexer->lookahead == '-') {
-      symbol = XML_COMMENT;
-      if (!consume_word(lexer, "--") || !consume_through(lexer, "-->", 3, true)) {
+      symbol = XML_COMMENT_START;
+      if (!consume_word(lexer, "--")) {
         return false;
       }
     } else {
       symbol = XML_CDATA;
-      if (!consume_word(lexer, "[CDATA[") || !consume_through(lexer, "]]>", 3, false)) {
+      if (!consume_word(lexer, "[CDATA[") || !consume_cdata(lexer)) {
         return false;
       }
     }
+    lexer->mark_end(lexer);
   } else {
     return false;
   }
   if (!valid_symbols[symbol]) {
     return false;
   }
-  lexer->mark_end(lexer);
   lexer->result_symbol = symbol;
   return true;
 }
@@ -1378,6 +1370,12 @@ static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols)
   // Inside an XML literal the generated lexer would read `'` as a comment, so
   // the scanner answers for every XML position.
   if (!error_recovery) {
+    if (valid_symbols[XML_COMMENT_TEXT]) {
+      return scan_xml_markup_text(lexer, XML_COMMENT_TEXT);
+    }
+    if (valid_symbols[XML_INSTRUCTION_TEXT]) {
+      return scan_xml_markup_text(lexer, XML_INSTRUCTION_TEXT);
+    }
     if (valid_symbols[XML_TEXT]) {
       return scan_xml_content(lexer, valid_symbols);
     }
@@ -1472,7 +1470,7 @@ static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols)
 
   // A comment, CDATA section, processing instruction, or declaration where an
   // expression can start. Any other `<` is left to the generated lexer.
-  if (c == '<' && valid_symbols[XML_COMMENT] && !error_recovery &&
+  if (c == '<' && valid_symbols[XML_COMMENT_START] && !error_recovery &&
       !(is_after_root(valid_symbols) && (scanner->literal_ended || !xml_space))) {
     return scan_xml_markup(lexer, valid_symbols);
   }
