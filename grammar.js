@@ -18,11 +18,12 @@ export default grammar({
   // `\s` covers only ASCII whitespace in the generated lexer, so the Unicode
   // spaces and line breaks the scanner knows are listed too.
   extras: ($) => [
-    /[\s\u0085\u00A0\u1680\u2000-\u200B\u2028\u2029\u202F\u205F\u3000\uFEFF]/,
+    /[\s\u0085\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF]/,
     $.comment,
     $.preprocessor_directive,
     $.inactive_preprocessor_branch,
     $._line_continuation,
+    $._zero_width_space,
   ],
 
   // Order is the scanner's TokenType enum in src/scanner.c.
@@ -86,6 +87,9 @@ export default grammar({
     $._error_sentinel,
     $._interpolation_start_break,
     $._interpolation_edge_break,
+    $._zero_width_space,
+    // Context marker: XML markup does not take VB zero-width whitespace.
+    $._xml_padding,
   ],
 
   // Hidden rules that only group alternatives. Inlining them keeps a hidden

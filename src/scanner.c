@@ -50,6 +50,8 @@ enum TokenType {
   ERROR_SENTINEL,
   INTERPOLATION_START_BREAK,
   INTERPOLATION_EDGE_BREAK,
+  ZERO_WIDTH_SPACE,
+  XML_PADDING,
 };
 
 #define WORD_MAX 16
@@ -742,7 +744,8 @@ static bool scan_interpolation_edge(TSLexer *lexer, const bool *valid_symbols, b
       indented = skip_continuation_indent(lexer, &xml_space);
     }
     char word[WORD_MAX + 1];
-    if (read_word(lexer, word) && line_continues_query(lexer, word)) {
+    if (read_word(lexer, word) && (line_continues_query(lexer, word) ||
+        word_is(word, "ascending") || word_is(word, "descending"))) {
       if (explicit_continuation && valid_symbols[LINE_CONTINUATION]) {
         lexer->result_symbol = LINE_CONTINUATION;
         return true;
@@ -905,14 +908,14 @@ static bool line_closes_member(TSLexer *lexer) {
     return false;
   }
   int32_t c = lexer->lookahead;
-  bool comment = c == '\'';
+  bool comment = is_comment_start(c);
   if (!(lexer->eof(lexer) || is_line_break(c) || comment || c == ':')) {
     if (!read_word(lexer, word) || !word_is(word, "rem")) {
       return false;
     }
     c = lexer->lookahead;
     if (!lexer->eof(lexer) && !is_line_break(c) &&
-        (!is_horizontal_space(c) || c == 0x200B) && c != '\'') {
+        (!is_horizontal_space(c) || c == 0x200B) && !is_comment_start(c)) {
       return false;
     }
   }
@@ -999,8 +1002,8 @@ static bool scan_interpolation_format(TSLexer *lexer) {
   return has_content && !trailing_space;
 }
 
-static void skip_whitespace(TSLexer *lexer) {
-  while (is_horizontal_space(lexer->lookahead) || is_line_break(lexer->lookahead)) {
+static void skip_xml_space(TSLexer *lexer) {
+  while (is_xml_space(lexer->lookahead)) {
     skip(lexer);
   }
 }
@@ -1011,7 +1014,7 @@ static inline bool is_xml_name_start(int32_t c) {
 }
 
 static inline bool is_xml_name_char(int32_t c) {
-  return is_identifier_char(c) || c == '-' || c == '.' || c == ':';
+  return (is_identifier_char(c) && c != 0x200B) || c == '-' || c == '.' || c == ':';
 }
 
 // The parser counts only the first byte of the character peeked at as looked
@@ -1026,7 +1029,7 @@ static void mark_end_before(TSLexer *lexer) {
 
 // A name in a tag, with an optional `prefix:`.
 static bool scan_xml_name(TSLexer *lexer) {
-  skip_whitespace(lexer);
+  skip_xml_space(lexer);
   if (!is_xml_name_start(lexer->lookahead)) {
     return false;
   }
@@ -1040,7 +1043,7 @@ static bool scan_xml_name(TSLexer *lexer) {
 
 // `"..."` or `'...'`, quotes included.
 static bool scan_xml_attribute_value(TSLexer *lexer) {
-  skip_whitespace(lexer);
+  skip_xml_space(lexer);
   int32_t quote = lexer->lookahead;
   if (quote != '"' && quote != '\'') {
     return false;
@@ -1177,7 +1180,7 @@ static bool text_line_closes(TSLexer *lexer) {
 // it.
 static bool scan_xml_content(TSLexer *lexer, const bool *valid_symbols) {
   bool line_start = false;
-  while (is_horizontal_space(lexer->lookahead) || is_line_break(lexer->lookahead)) {
+  while (is_xml_space(lexer->lookahead)) {
     line_start = line_start || is_line_break(lexer->lookahead);
     skip(lexer);
   }
@@ -1207,7 +1210,7 @@ static bool scan_xml_content(TSLexer *lexer, const bool *valid_symbols) {
       if (text_line_closes(lexer)) {
         break;
       }
-    } else if (!is_horizontal_space(c)) {
+    } else if (!is_xml_space(c)) {
       lexer->mark_end(lexer);
     }
   }
@@ -1331,6 +1334,27 @@ static bool is_after_root(const bool *valid_symbols) {
   return valid_symbols[XML_MISC_FOLLOWS] && !valid_symbols[ERROR_SENTINEL];
 }
 
+static bool scan_zero_width_space(TSLexer *lexer, Scanner *scanner, const bool *valid_symbols,
+                                  bool continuation_space, bool line_start) {
+  if (!valid_symbols[ZERO_WIDTH_SPACE] || valid_symbols[XML_PADDING]) {
+    return false;
+  }
+  do {
+    continuation_space = continuation_space && is_continuation_space(lexer->lookahead);
+    consume(lexer);
+  } while (is_horizontal_space(lexer->lookahead));
+  lexer->mark_end(lexer);
+  if (lexer->lookahead == '_' && valid_symbols[LINE_CONTINUATION] && continuation_space &&
+      scan_line_continuation(lexer, scanner,
+          valid_symbols[INTERPOLATION_EDGE_BREAK] && valid_symbols[QUERY_CLAUSE_FOLLOWS])) {
+    return true;
+  }
+  scanner->directive_follows = line_start;
+  scanner->literal_ended = scanner->literal_ended || is_after_root(valid_symbols);
+  lexer->result_symbol = ZERO_WIDTH_SPACE;
+  return true;
+}
+
 static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols) {
   Scanner *scanner = payload;
   bool error_recovery = valid_symbols[ERROR_SENTINEL];
@@ -1379,6 +1403,10 @@ static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols)
 
   for (;;) {
     int32_t c = lexer->lookahead;
+    if (c == 0x200B) {
+      return scan_zero_width_space(lexer, scanner, valid_symbols, continuation_space,
+          skipped_line_break || directive_follows || lexer->get_column(lexer) == skipped_spaces);
+    }
     if (is_horizontal_space(c)) {
       xml_space = xml_space && is_xml_space(c);
       continuation_space = continuation_space && is_continuation_space(c);

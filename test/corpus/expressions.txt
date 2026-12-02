@@ -928,3 +928,70 @@ End Module
             (interpolation
               value: (identifier))
             (interpolated_text)))))))
+
+========================================================================
+Zero-width VB whitespace stays separate from XML markup
+========================================================================
+
+#Const False​ = True
+#If False​ Then
+Module M
+    Dim values = {1}
+    Dim text = $"{From x In values Order By x
+        Ascending}"
+    Dim doc = <a>​</a>
+End ​Module
+#End If
+
+------------------------------------------------------------------------
+
+(source_file
+  (preprocessor_directive)
+  (preprocessor_directive)
+  (module_block
+    (identifier)
+    (field_declaration
+      (modifiers
+        (modifier))
+      (variable_declarator
+        (identifier)
+        (collection_initializer
+          (integer_literal))))
+    (field_declaration
+      (modifiers
+        (modifier))
+      (variable_declarator
+        (identifier)
+        (interpolated_string_expression
+          (interpolation
+            (query_expression
+              (from_clause
+                (range_variable
+                  (identifier)
+                  (identifier)))
+              (order_by_clause
+                (ordering
+                  (identifier))))))))
+    (field_declaration
+      (modifiers
+        (modifier))
+      (variable_declarator
+        (identifier)
+        (xml_element
+          (xml_name)
+          (xml_text)
+          (xml_name)))))
+  (preprocessor_directive))
+
+========================================================================
+Zero-width space in an XML document prolog
+:error
+========================================================================
+
+Module M
+    Dim doc = <?xml version="1.0"?>​<!-- c --><a/>
+End Module
+
+------------------------------------------------------------------------
+
+(source_file)
