@@ -727,10 +727,11 @@ static bool skip_continuation_indent(TSLexer *lexer, bool *xml_space, bool *exte
   return saw_space && valid;
 }
 
-static bool scan_interpolation_edge(TSLexer *lexer, const bool *valid_symbols, bool xml_space) {
+static bool scan_interpolation_edge(TSLexer *lexer, const bool *valid_symbols, bool xml_space,
+                                    bool literal_ended) {
   bool external_space = false;
   bool indented = skip_continuation_indent(lexer, &xml_space, &external_space);
-  if (valid_symbols[XML_MISC_FOLLOWS]) {
+  if (valid_symbols[XML_MISC_FOLLOWS] && !literal_ended) {
     if (is_line_break(lexer->lookahead)) {
       xml_space = skip_blank_lines(lexer) && xml_space;
     }
@@ -768,7 +769,7 @@ static bool scan_line_break(TSLexer *lexer, Scanner *scanner, const bool *valid_
     return true;
   }
   if (!error_recovery && valid_symbols[INTERPOLATION_EDGE_BREAK]) {
-    return scan_interpolation_edge(lexer, valid_symbols, xml_space);
+    return scan_interpolation_edge(lexer, valid_symbols, xml_space, scanner->literal_ended);
   }
   bool accessor = valid_symbols[ACCESSOR_NEWLINE];
   Probe probe = {.test = accessor ? line_starts_accessor : line_continues_query,
@@ -792,7 +793,7 @@ static bool scan_line_break(TSLexer *lexer, Scanner *scanner, const bool *valid_
     lexer->result_symbol = NEWLINE;
     return true;
   }
-  if (misc_follows && valid_symbols[XML_MISC_FOLLOWS]) {
+  if (misc_follows && valid_symbols[XML_MISC_FOLLOWS] && !scanner->literal_ended) {
     // The literal goes on. As for a query clause below, the generated lexer
     // could not read what follows, so the break is a continuation.
     lexer->result_symbol = LINE_CONTINUATION;
@@ -1220,9 +1221,15 @@ static bool scan_xml_content(TSLexer *lexer, const bool *valid_symbols) {
   return true;
 }
 
-static bool finish_explicit_continuation(TSLexer *lexer, Scanner *scanner, bool interpolation_query) {
+// Whether a comment or processing instruction can follow a document literal's
+// root element here.
+static bool is_after_root(const bool *valid_symbols) {
+  return valid_symbols[XML_MISC_FOLLOWS] && !valid_symbols[ERROR_SENTINEL];
+}
+
+static bool finish_explicit_continuation(TSLexer *lexer, Scanner *scanner, const bool *valid_symbols) {
   lexer->mark_end(lexer);
-  if (interpolation_query) {
+  if (valid_symbols[INTERPOLATION_EDGE_BREAK] && valid_symbols[QUERY_CLAUSE_FOLLOWS]) {
     skip_horizontal_space(lexer);
     int32_t next = lexer->lookahead;
     if (is_line_break(next) || is_comment_start(next) || (next == '<' && starts_xml_misc(lexer))) {
@@ -1236,6 +1243,7 @@ static bool finish_explicit_continuation(TSLexer *lexer, Scanner *scanner, bool 
     bool false_so_far = scanner->false_so_far;
     note_directive(lexer, scanner, &false_so_far, NULL);
   }
+  scanner->literal_ended = scanner->literal_ended || is_after_root(valid_symbols);
   lexer->result_symbol = LINE_CONTINUATION;
   return true;
 }
@@ -1326,12 +1334,6 @@ static bool scan_inactive_branch(TSLexer *lexer, Branch branch) {
   return true;
 }
 
-// Whether a comment or processing instruction can follow a document literal's
-// root element here.
-static bool is_after_root(const bool *valid_symbols) {
-  return valid_symbols[XML_MISC_FOLLOWS] && !valid_symbols[ERROR_SENTINEL];
-}
-
 static bool scan_zero_width_space(TSLexer *lexer, Scanner *scanner, const bool *valid_symbols,
                                   bool continuation_space, bool line_start) {
   if (!valid_symbols[ZERO_WIDTH_SPACE] || valid_symbols[XML_PADDING]) {
@@ -1344,8 +1346,7 @@ static bool scan_zero_width_space(TSLexer *lexer, Scanner *scanner, const bool *
   lexer->mark_end(lexer);
   if (lexer->lookahead == '_' && valid_symbols[LINE_CONTINUATION] && continuation_space &&
       pass_explicit_continuation(lexer)) {
-    return finish_explicit_continuation(lexer, scanner,
-        valid_symbols[INTERPOLATION_EDGE_BREAK] && valid_symbols[QUERY_CLAUSE_FOLLOWS]);
+    return finish_explicit_continuation(lexer, scanner, valid_symbols);
   }
   scanner->directive_follows = line_start;
   scanner->literal_ended = scanner->literal_ended || is_after_root(valid_symbols);
@@ -1453,8 +1454,7 @@ static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols)
 
   if (c == '_' && valid_symbols[LINE_CONTINUATION] && skipped_spaces > 0 && continuation_space) {
     return pass_explicit_continuation(lexer) &&
-        finish_explicit_continuation(lexer, scanner,
-            valid_symbols[INTERPOLATION_EDGE_BREAK] && valid_symbols[QUERY_CLAUSE_FOLLOWS]);
+        finish_explicit_continuation(lexer, scanner, valid_symbols);
   }
 
   if ((c | 0x20) == 'r' && valid_symbols[COMMENT]) {
