@@ -551,10 +551,9 @@ static void skip_to_next_word(TSLexer *lexer, char word[WORD_MAX + 1], Probe *pr
   word[0] = '\0';
 }
 
-// Whether what follows a word at the start of a line shows that the word is a
-// name in a statement: a member access written against it, an assignment, or
-// an empty argument list. No query clause goes on that way.
-static bool follows_as_statement(TSLexer *lexer) {
+// A name in a statement can begin a member access, an assignment, or a call.
+// Some query clauses can also begin with a nonempty parenthesized expression.
+static bool follows_as_statement(TSLexer *lexer, bool accepts_parenthesized_expression) {
   // `.`, `!`, and the `?` of `?.` or `?(`.
   if (lexer->lookahead == '.' || lexer->lookahead == '!' || lexer->lookahead == '?') {
     return true;
@@ -567,7 +566,7 @@ static bool follows_as_statement(TSLexer *lexer) {
   if (c == '(') {
     consume(lexer);
     skip_horizontal_space(lexer);
-    return lexer->lookahead == ')';
+    return !accepts_parenthesized_expression || lexer->lookahead == ')';
   }
   if (c == '<' || c == '>') {
     // `<<=` and `>>=`.
@@ -597,7 +596,7 @@ static bool line_continues_query(TSLexer *lexer, char word[WORD_MAX + 1]) {
   };
   for (unsigned i = 0; i < sizeof(operators) / sizeof(operators[0]); i++) {
     if (word_is(word, operators[i])) {
-      return !follows_as_statement(lexer);
+      return !follows_as_statement(lexer, true);
     }
   }
   return false;
@@ -712,7 +711,7 @@ static bool scan_query_line(TSLexer *lexer, bool indented, const bool *valid_sym
   return read_word(lexer, word) &&
       ((valid_symbols[QUERY_CLAUSE_FOLLOWS] && line_continues_query(lexer, word)) ||
        (valid_symbols[ORDERING_DIRECTION_FOLLOWS] &&
-        (word_is(word, "ascending") || word_is(word, "descending")) && !follows_as_statement(lexer)));
+        (word_is(word, "ascending") || word_is(word, "descending")) && !follows_as_statement(lexer, false)));
 }
 
 static bool scan_interpolation_edge(TSLexer *lexer, const bool *valid_symbols, bool xml_space,
