@@ -255,16 +255,12 @@ static bool read_directive_word(TSLexer *lexer, char word[WORD_MAX + 1]) {
   return length > 0;
 }
 
-// What a line-break lookahead asks of the next line of code, given its first
-// word, with the lexer just past that word. It reads no further than the line,
-// and may reuse `word`.
-typedef bool (*LineTest)(TSLexer *lexer, char word[WORD_MAX + 1]);
+static bool line_starts_accessor(TSLexer *lexer, char word[WORD_MAX + 1]);
 
 // The answer for the first line of code after an `#Else` that has no `#End If`:
 // that code is parsed, but the lexer is at the end of the file by the time the
 // missing `#End If` is known, so the line is tested on the way.
 typedef struct {
-  LineTest test;
   // Set once the first line of code in the branch has been tested. `answer`
   // means nothing without it.
   bool tested;
@@ -285,7 +281,7 @@ static void probe_line(TSLexer *lexer, Probe *probe) {
     return;
   }
   probe->tested = true;
-  probe->answer = probe->test(lexer, word);
+  probe->answer = line_starts_accessor(lexer, word);
 }
 
 static inline bool opens_later_branch(const char *word) {
@@ -507,13 +503,8 @@ static void pass_directive(TSLexer *lexer, bool *false_so_far, Probe *probe) {
 // discarded; it leaves a directive line consumed, with any branches it opens
 // that are not parsed, as `skip_to_next_word` would.
 static bool note_directive(TSLexer *lexer, Scanner *scanner, bool *false_so_far, Probe *probe) {
-  bool xml_space = true;
-  while (is_horizontal_space(lexer->lookahead)) {
-    xml_space = xml_space && is_xml_space(lexer->lookahead);
-    consume(lexer);
-  }
   if (lexer->lookahead != '#') {
-    return xml_space;
+    return true;
   }
   consume(lexer);
   skip_horizontal_space(lexer);
@@ -526,10 +517,8 @@ static bool note_directive(TSLexer *lexer, Scanner *scanner, bool *false_so_far,
 // lines, then reads the first word of the next line that holds code into
 // `word`, which is left empty when that line starts with something else. Used
 // only for lookahead past the end of a token, so everything it reads is
-// discarded. Returns whether it passed a comment line or a line starting with
-// `#`.
-static bool skip_to_next_word(TSLexer *lexer, char word[WORD_MAX + 1], Probe *probe) {
-  bool passed_extra = false;
+// discarded.
+static void skip_to_next_word(TSLexer *lexer, char word[WORD_MAX + 1], Probe *probe) {
   for (;;) {
     skip_horizontal_space(lexer);
     int32_t c = lexer->lookahead;
@@ -550,22 +539,18 @@ static bool skip_to_next_word(TSLexer *lexer, char word[WORD_MAX + 1], Probe *pr
       advance_line_break(lexer, false);
     } else if (c == '#') {
       // Branches that are not parsed are passed with the line that opens them.
-      passed_extra = true;
       consume(lexer);
       skip_horizontal_space(lexer);
       pass_directive(lexer, &probe->false_so_far, probe);
     } else if (is_comment_start(c)) {
-      passed_extra = true;
       advance_to_line_end(lexer, false);
     } else if (read_word(lexer, word) && word_is(word, "rem")) {
-      passed_extra = true;
       advance_to_line_end(lexer, false);
     } else {
-      return passed_extra;
+      return;
     }
   }
   word[0] = '\0';
-  return passed_extra;
 }
 
 // Whether what follows a word at the start of a line shows that the word is a
@@ -618,17 +603,6 @@ static bool line_continues_query(TSLexer *lexer, char word[WORD_MAX + 1]) {
     }
   }
   return false;
-}
-
-// Whether the next line of code continues a query. Sets `passed_extra` when a
-// comment or `#` line lies before that code.
-static bool next_line_continues_query(TSLexer *lexer, Probe *probe, bool *passed_extra) {
-  char word[WORD_MAX + 1];
-  if (skip_to_next_word(lexer, word, probe)) {
-    *passed_extra = true;
-  }
-  return probe->unterminated ? probe->tested && probe->answer
-                             : line_continues_query(lexer, word);
 }
 
 // Passes an attribute block from its `<` through its `>`, over line breaks only
@@ -721,10 +695,22 @@ static bool skip_continuation_indent(TSLexer *lexer, bool *xml_space, bool *exte
   return saw_space && valid;
 }
 
+static bool scan_query_line(TSLexer *lexer, bool indented, bool ordering_direction, bool *needs_token) {
+  bool xml_space = true;
+  while (lexer->lookahead == '_' && indented && pass_explicit_continuation(lexer)) {
+    *needs_token = true;
+    indented = skip_continuation_indent(lexer, &xml_space, needs_token);
+  }
+  char word[WORD_MAX + 1];
+  return read_word(lexer, word) &&
+      (line_continues_query(lexer, word) ||
+       (ordering_direction && (word_is(word, "ascending") || word_is(word, "descending"))));
+}
+
 static bool scan_interpolation_edge(TSLexer *lexer, const bool *valid_symbols, bool xml_space,
                                     bool literal_ended) {
-  bool external_space = false;
-  bool indented = skip_continuation_indent(lexer, &xml_space, &external_space);
+  bool needs_token = false;
+  bool indented = skip_continuation_indent(lexer, &xml_space, &needs_token);
   if (valid_symbols[XML_MISC_FOLLOWS] && !literal_ended) {
     if (is_line_break(lexer->lookahead)) {
       xml_space = skip_blank_lines(lexer) && xml_space;
@@ -734,21 +720,13 @@ static bool scan_interpolation_edge(TSLexer *lexer, const bool *valid_symbols, b
       return true;
     }
   }
-  if (valid_symbols[QUERY_CLAUSE_FOLLOWS]) {
-    bool explicit_continuation = false;
-    while (lexer->lookahead == '_' && indented && pass_explicit_continuation(lexer)) {
-      explicit_continuation = true;
-      indented = skip_continuation_indent(lexer, &xml_space, &external_space);
+  if (valid_symbols[QUERY_CLAUSE_FOLLOWS] &&
+      scan_query_line(lexer, indented, true, &needs_token)) {
+    if (needs_token && valid_symbols[LINE_CONTINUATION]) {
+      lexer->result_symbol = LINE_CONTINUATION;
+      return true;
     }
-    char word[WORD_MAX + 1];
-    if (read_word(lexer, word) && (line_continues_query(lexer, word) ||
-        word_is(word, "ascending") || word_is(word, "descending"))) {
-      if ((explicit_continuation || external_space) && valid_symbols[LINE_CONTINUATION]) {
-        lexer->result_symbol = LINE_CONTINUATION;
-        return true;
-      }
-      return false;
-    }
+    return false;
   }
   lexer->result_symbol = INTERPOLATION_EDGE_BREAK;
   return true;
@@ -766,14 +744,14 @@ static bool scan_line_break(TSLexer *lexer, Scanner *scanner, const bool *valid_
     return scan_interpolation_edge(lexer, valid_symbols, xml_space, scanner->literal_ended);
   }
   bool accessor = valid_symbols[ACCESSOR_NEWLINE];
-  Probe probe = {.test = accessor ? line_starts_accessor : line_continues_query,
-                 .false_so_far = scanner->false_so_far};
-  xml_space = note_directive(lexer, scanner, &probe.false_so_far, &probe) && xml_space;
+  bool needs_token = false;
+  bool indented = skip_continuation_indent(lexer, &xml_space, &needs_token);
+  bool adjacent = !is_line_break(lexer->lookahead) && lexer->lookahead != '#';
+  Probe probe = {.false_so_far = scanner->false_so_far};
+  xml_space = note_directive(lexer, scanner, &probe.false_so_far, accessor ? &probe : NULL) && xml_space;
   // Whether the line that follows is a comment or processing instruction that
   // may belong to a document literal. A `'` comment or a `#` line before one
-  // ends the literal, so neither is passed. It is read for every break, whether
-  // or not a literal can go on here, so that a token reused after an edit rests
-  // on the same text.
+  // ends the literal, so neither is passed.
   bool markup_line = false;
   bool misc_follows = false;
   if (!scanner->directive_follows) {
@@ -799,19 +777,13 @@ static bool scan_line_break(TSLexer *lexer, Scanner *scanner, const bool *valid_
       lexer->result_symbol = ACCESSOR_NEWLINE;
       return true;
     }
-  } else if (!markup_line && valid_symbols[QUERY_CLAUSE_FOLLOWS]) {
-    // A line that starts with `<` opens no query clause.
-    bool passed_extra = scanner->directive_follows;
-    if (next_line_continues_query(lexer, &probe, &passed_extra)) {
-      // The line break is whitespace: the query goes on. Left to the generated
-      // lexer it would meet any comment or `#` line itself, so with one ahead
-      // the break is taken as a continuation and the scanner gets to that line.
-      if (passed_extra && valid_symbols[LINE_CONTINUATION]) {
-        lexer->result_symbol = LINE_CONTINUATION;
-        return true;
-      }
-      return false;
+  } else if (adjacent && !markup_line && valid_symbols[QUERY_CLAUSE_FOLLOWS] &&
+             scan_query_line(lexer, indented, false, &needs_token)) {
+    if (needs_token && valid_symbols[LINE_CONTINUATION]) {
+      lexer->result_symbol = LINE_CONTINUATION;
+      return true;
     }
+    return false;
   }
   if (!valid_symbols[NEWLINE]) {
     return false;
@@ -1233,6 +1205,7 @@ static bool finish_explicit_continuation(TSLexer *lexer, Scanner *scanner, const
     }
   } else {
     bool false_so_far = scanner->false_so_far;
+    skip_horizontal_space(lexer);
     note_directive(lexer, scanner, &false_so_far, NULL);
   }
   scanner->literal_ended = scanner->literal_ended || is_after_root(valid_symbols);
