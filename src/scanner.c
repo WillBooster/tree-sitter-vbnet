@@ -111,12 +111,12 @@ static inline bool is_line_break(int32_t c) {
 
 static inline bool is_horizontal_space(int32_t c) {
   return c == ' ' || c == '\t' || c == '\f' || c == '\v' || c == 0xA0 || c == 0x1680 ||
-         (c >= 0x2000 && c <= 0x200A) || c == 0x202F || c == 0x205F || c == 0x3000 ||
+         (c >= 0x2000 && c <= 0x200B) || c == 0x202F || c == 0x205F || c == 0x3000 ||
          c == 0xFEFF;
 }
 
 static inline bool is_continuation_space(int32_t c) {
-  return c == 0x200B || (is_horizontal_space(c) && c != '\v' && c != '\f' && c != 0xFEFF);
+  return is_horizontal_space(c) && c != '\v' && c != '\f' && c != 0xFEFF;
 }
 
 static inline bool is_ascii_letter(int32_t c) {
@@ -705,7 +705,7 @@ static bool starts_xml_misc(TSLexer *lexer) {
 static bool skip_continuation_indent(TSLexer *lexer) {
   bool saw_space = false;
   bool valid = true;
-  while (is_horizontal_space(lexer->lookahead) || lexer->lookahead == 0x200B) {
+  while (is_horizontal_space(lexer->lookahead)) {
     saw_space = true;
     valid = valid && is_continuation_space(lexer->lookahead);
     consume(lexer);
@@ -873,19 +873,26 @@ static bool consume_interpolated_delimiter(TSLexer *lexer, int32_t first) {
   return is_close_interpolation_brace(second);
 }
 
-// Whether the line ahead, its leading spaces already read, is one that closes a
-// member or a type: `End Sub` and the like, with nothing but a comment or a `:`
-// after it.
+// Outside literals, U+200B separates VB tokens. Inside a literal it remains
+// part of the line and prevents speculative recovery at a member closer.
+static bool skip_literal_line_space(TSLexer *lexer) {
+  while (is_horizontal_space(lexer->lookahead) && lexer->lookahead != 0x200B) {
+    consume(lexer);
+  }
+  return lexer->lookahead != 0x200B;
+}
+
+// A member closer may have a comment or colon after its keyword.
 static bool line_closes_member(TSLexer *lexer) {
   char word[WORD_MAX + 1];
-  if (!read_word(lexer, word) || !word_is(word, "end")) {
+  if (!skip_literal_line_space(lexer) || !read_word(lexer, word) || !word_is(word, "end") ||
+      !skip_literal_line_space(lexer)) {
     return false;
   }
-  skip_horizontal_space(lexer);
-  if (!read_word(lexer, word) || !word_in(word, member_closers, MEMBER_CLOSER_COUNT)) {
+  if (!read_word(lexer, word) || !word_in(word, member_closers, MEMBER_CLOSER_COUNT) ||
+      !skip_literal_line_space(lexer)) {
     return false;
   }
-  skip_horizontal_space(lexer);
   int32_t c = lexer->lookahead;
   bool comment = c == '\'';
   if (!(lexer->eof(lexer) || is_line_break(c) || comment || c == ':')) {
@@ -894,7 +901,7 @@ static bool line_closes_member(TSLexer *lexer) {
     }
     c = lexer->lookahead;
     if (!lexer->eof(lexer) && !is_line_break(c) &&
-        !is_horizontal_space(c) && c != '\'') {
+        (!is_horizontal_space(c) || c == 0x200B) && c != '\'') {
       return false;
     }
   }
@@ -931,7 +938,6 @@ static bool scan_interpolated_text(TSLexer *lexer) {
       if (!has_content) {
         lexer->mark_end(lexer);
       }
-      skip_horizontal_space(lexer);
       if (line_closes_member(lexer)) {
         lexer->result_symbol = has_content ? INTERPOLATED_TEXT : NEWLINE;
         return true;
@@ -1054,7 +1060,6 @@ static bool consume_through(TSLexer *lexer, const char *terminator, unsigned len
     int32_t c = lexer->lookahead;
     if (is_line_break(c)) {
       advance_line_break(lexer, false);
-      skip_horizontal_space(lexer);
       if (stop_at_closer && line_closes_member(lexer)) {
         return false;
       }
@@ -1133,17 +1138,14 @@ static bool scan_xml_markup(TSLexer *lexer, const bool *valid_symbols) {
 
 static bool scan_block_end(TSLexer *lexer);
 
-// Whether the line ahead, its leading spaces already read, is a closing line
-// (`End Sub`, `End If`, ...). When it is not, what was read is text and the
-// token is extended over it.
+// Extend the XML text token over the lookahead if it is not a closing line.
 static bool text_line_closes(TSLexer *lexer) {
   char word[WORD_MAX + 1];
-  if (!is_identifier_char(lexer->lookahead)) {
+  if (!skip_literal_line_space(lexer) || !is_identifier_char(lexer->lookahead)) {
     return false;
   }
-  if (read_word(lexer, word) && word_is(word, "end")) {
-    skip_horizontal_space(lexer);
-    if (is_identifier_char(lexer->lookahead) && read_word(lexer, word) &&
+  if (read_word(lexer, word) && word_is(word, "end") && skip_literal_line_space(lexer)) {
+    if (read_word(lexer, word) && lexer->lookahead != 0x200B &&
         (word_in(word, block_closers, BLOCK_CLOSER_COUNT) ||
          word_in(word, member_closers, MEMBER_CLOSER_COUNT))) {
       return true;
@@ -1191,7 +1193,6 @@ static bool scan_xml_content(TSLexer *lexer, const bool *valid_symbols) {
     int32_t c = lexer->lookahead;
     consume(lexer);
     if (is_line_break(c)) {
-      skip_horizontal_space(lexer);
       if (text_line_closes(lexer)) {
         break;
       }
@@ -1250,7 +1251,7 @@ static bool scan_rem_comment(TSLexer *lexer) {
 // is depends on that keyword alone, whether or not the parser accepts it here.
 static bool scan_block_end(TSLexer *lexer) {
   char word[WORD_MAX + 1];
-  if (!read_word(lexer, word) || !word_is(word, "end")) {
+  if (!read_word(lexer, word) || !word_is(word, "end") || lexer->lookahead == 0x200B) {
     return false;
   }
   lexer->mark_end(lexer);
@@ -1366,7 +1367,7 @@ static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols)
 
   for (;;) {
     int32_t c = lexer->lookahead;
-    if (is_horizontal_space(c) || c == 0x200B) {
+    if (is_horizontal_space(c)) {
       continuation_space = continuation_space && is_continuation_space(c);
       skip(lexer);
       skipped_spaces++;
