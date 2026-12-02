@@ -693,8 +693,9 @@ static bool skip_continuation_indent(TSLexer *lexer, bool *xml_space, bool *exte
 }
 
 static bool can_continue_query(const bool *valid_symbols) {
-  return valid_symbols[QUERY_CLAUSE_FOLLOWS] || valid_symbols[ORDERING_COMMA_FOLLOWS] ||
-      valid_symbols[ORDERING_DIRECTION_FOLLOWS];
+  return valid_symbols[QUERY_CLAUSE_FOLLOWS] ||
+      (valid_symbols[INTERPOLATION_EDGE_BREAK] &&
+       (valid_symbols[ORDERING_COMMA_FOLLOWS] || valid_symbols[ORDERING_DIRECTION_FOLLOWS]));
 }
 
 static bool scan_query_line(TSLexer *lexer, bool indented, const bool *valid_symbols, bool *needs_token) {
@@ -704,13 +705,15 @@ static bool scan_query_line(TSLexer *lexer, bool indented, const bool *valid_sym
     *needs_token = true;
     indented = skip_continuation_indent(lexer, &xml_space, needs_token);
   }
-  if (valid_symbols[ORDERING_COMMA_FOLLOWS] && (lexer->lookahead == ',' || lexer->lookahead == 0xFF0C)) {
+  bool interpolation = valid_symbols[INTERPOLATION_EDGE_BREAK];
+  if (interpolation && valid_symbols[ORDERING_COMMA_FOLLOWS] &&
+      (lexer->lookahead == ',' || lexer->lookahead == 0xFF0C)) {
     return true;
   }
   char word[WORD_MAX + 1];
   return read_word(lexer, word) &&
       ((valid_symbols[QUERY_CLAUSE_FOLLOWS] && line_continues_query(lexer, word)) ||
-       (valid_symbols[ORDERING_DIRECTION_FOLLOWS] &&
+       (interpolation && valid_symbols[ORDERING_DIRECTION_FOLLOWS] &&
         (word_is(word, "ascending") || word_is(word, "descending")) && !follows_as_statement(lexer, false)));
 }
 
