@@ -111,8 +111,12 @@ static inline bool is_line_break(int32_t c) {
 
 static inline bool is_horizontal_space(int32_t c) {
   return c == ' ' || c == '\t' || c == '\f' || c == '\v' || c == 0xA0 || c == 0x1680 ||
-         (c >= 0x2000 && c <= 0x200A) || c == 0x202F || c == 0x205F || c == 0x3000 ||
+         (c >= 0x2000 && c <= 0x200B) || c == 0x202F || c == 0x205F || c == 0x3000 ||
          c == 0xFEFF;
+}
+
+static inline bool is_continuation_space(int32_t c) {
+  return is_horizontal_space(c) && c != '\v' && c != '\f' && c != 0xFEFF;
 }
 
 static inline bool is_ascii_letter(int32_t c) {
@@ -159,7 +163,9 @@ static void skip_horizontal_space(TSLexer *lexer) {
 
 static bool pass_explicit_continuation(TSLexer *lexer) {
   consume(lexer);
-  skip_horizontal_space(lexer);
+  while (is_continuation_space(lexer->lookahead)) {
+    consume(lexer);
+  }
   if (is_comment_start(lexer->lookahead)) {
     advance_to_line_end(lexer, false);
   }
@@ -696,14 +702,19 @@ static bool starts_xml_misc(TSLexer *lexer) {
   return consume_word(lexer, "!--") && consume_through(lexer, "-->", 3, true);
 }
 
-static bool pass_indented_continuation(TSLexer *lexer) {
-  TSLexerPosition position;
-  lexer->get_position(lexer, &position);
-  return position.column > 0 && pass_explicit_continuation(lexer);
+static bool skip_continuation_indent(TSLexer *lexer) {
+  bool saw_space = false;
+  bool valid = true;
+  while (is_horizontal_space(lexer->lookahead)) {
+    saw_space = true;
+    valid = valid && is_continuation_space(lexer->lookahead);
+    consume(lexer);
+  }
+  return saw_space && valid;
 }
 
 static bool scan_interpolation_edge(TSLexer *lexer, const bool *valid_symbols) {
-  skip_horizontal_space(lexer);
+  bool indented = skip_continuation_indent(lexer);
   if (valid_symbols[XML_MISC_FOLLOWS]) {
     if (is_line_break(lexer->lookahead)) {
       skip_blank_lines(lexer);
@@ -715,9 +726,9 @@ static bool scan_interpolation_edge(TSLexer *lexer, const bool *valid_symbols) {
   }
   if (valid_symbols[QUERY_CLAUSE_FOLLOWS]) {
     bool explicit_continuation = false;
-    while (lexer->lookahead == '_' && pass_indented_continuation(lexer)) {
+    while (lexer->lookahead == '_' && indented && pass_explicit_continuation(lexer)) {
       explicit_continuation = true;
-      skip_horizontal_space(lexer);
+      indented = skip_continuation_indent(lexer);
     }
     char word[WORD_MAX + 1];
     if (read_word(lexer, word) && line_continues_query(lexer, word)) {
@@ -1352,10 +1363,12 @@ static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols)
   // `get_column` rescans the line.
   bool skipped_line_break = false;
   uint32_t skipped_spaces = 0;
+  bool continuation_space = true;
 
   for (;;) {
     int32_t c = lexer->lookahead;
     if (is_horizontal_space(c)) {
+      continuation_space = continuation_space && is_continuation_space(c);
       skip(lexer);
       skipped_spaces++;
     } else if (is_line_break(c)) {
@@ -1366,6 +1379,7 @@ static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols)
       advance_line_break(lexer, true);
       skipped_line_break = true;
       skipped_spaces = 0;
+      continuation_space = true;
     } else {
       break;
     }
@@ -1397,7 +1411,7 @@ static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols)
     return scan_comment_to_line_end(lexer);
   }
 
-  if (c == '_' && valid_symbols[LINE_CONTINUATION] && skipped_spaces > 0) {
+  if (c == '_' && valid_symbols[LINE_CONTINUATION] && skipped_spaces > 0 && continuation_space) {
     return scan_line_continuation(lexer, scanner,
         valid_symbols[INTERPOLATION_EDGE_BREAK] && valid_symbols[QUERY_CLAUSE_FOLLOWS]);
   }
