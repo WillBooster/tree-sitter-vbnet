@@ -509,3 +509,18 @@ End Module
         (assignment_statement
           left: (identifier)
           right: (integer_literal))))))
+
+========================================================================
+An explicit continuation cannot resume a query after a REM line
+:error
+========================================================================
+
+Module M
+    Dim value = From x In {1} _
+        Rem comment
+        ​Select x
+End Module
+
+------------------------------------------------------------------------
+
+(source_file)

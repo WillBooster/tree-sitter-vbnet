@@ -170,7 +170,7 @@ static void skip_horizontal_space(TSLexer *lexer) {
   }
 }
 
-static bool pass_explicit_continuation(TSLexer *lexer) {
+static bool read_explicit_continuation_prefix(TSLexer *lexer) {
   consume(lexer);
   while (is_continuation_space(lexer->lookahead)) {
     consume(lexer);
@@ -178,11 +178,7 @@ static bool pass_explicit_continuation(TSLexer *lexer) {
   if (is_comment_start(lexer->lookahead)) {
     advance_to_line_end(lexer, false);
   }
-  if (!is_line_break(lexer->lookahead)) {
-    return false;
-  }
-  advance_line_break(lexer, false);
-  return true;
+  return is_line_break(lexer->lookahead);
 }
 
 // Reads an ASCII word, lowercased, into `word`. Returns false when the word
@@ -704,7 +700,8 @@ static bool can_continue_query(const bool *valid_symbols) {
 
 static bool scan_query_line(TSLexer *lexer, bool indented, const bool *valid_symbols, bool *needs_token) {
   bool xml_space = true;
-  while (lexer->lookahead == '_' && indented && pass_explicit_continuation(lexer)) {
+  while (lexer->lookahead == '_' && indented && read_explicit_continuation_prefix(lexer)) {
+    advance_line_break(lexer, false);
     *needs_token = true;
     indented = skip_continuation_indent(lexer, &xml_space, needs_token);
   }
@@ -1324,21 +1321,35 @@ static bool is_after_root(const bool *valid_symbols) {
   return valid_symbols[XML_MISC_FOLLOWS] && !valid_symbols[ERROR_SENTINEL];
 }
 
+static bool query_line_is_separated(TSLexer *lexer, bool interpolation_query) {
+  int32_t next = lexer->lookahead;
+  if (is_line_break(next) || is_comment_start(next) || next == '#') {
+    return true;
+  }
+  if (interpolation_query && next == '<') {
+    return starts_xml_misc(lexer);
+  }
+  char word[WORD_MAX + 1];
+  return (next | 0x20) == 'r' && read_word(lexer, word) && word_is(word, "rem");
+}
+
 static bool finish_explicit_continuation(TSLexer *lexer, Scanner *scanner, const bool *valid_symbols) {
+  TSLexerCheckpoint before_break;
+  lexer->get_checkpoint(lexer, &before_break);
+  advance_line_break(lexer, false);
   lexer->mark_end(lexer);
-  if (valid_symbols[INTERPOLATION_EDGE_BREAK] && valid_symbols[QUERY_CLAUSE_FOLLOWS]) {
-    skip_horizontal_space(lexer);
-    int32_t next = lexer->lookahead;
-    if (is_line_break(next) || is_comment_start(next) || (next == '<' && starts_xml_misc(lexer))) {
+  skip_horizontal_space(lexer);
+
+  bool query = can_continue_query(valid_symbols);
+  bool interpolation_query = query && valid_symbols[INTERPOLATION_EDGE_BREAK];
+  if (query && query_line_is_separated(lexer, interpolation_query)) {
+    if (interpolation_query) {
       return false;
     }
-    char word[WORD_MAX + 1];
-    if ((next | 0x20) == 'r' && read_word(lexer, word) && word_is(word, "rem")) {
-      return false;
-    }
-  } else {
+    // Keep the break visible so the next physical line can end the query.
+    lexer->mark_end_at(lexer, &before_break);
+  } else if (!interpolation_query) {
     bool false_so_far = scanner->false_so_far;
-    skip_horizontal_space(lexer);
     note_directive(lexer, scanner, &false_so_far, NULL);
   }
   scanner->literal_ended = scanner->literal_ended || is_after_root(valid_symbols);
@@ -1443,7 +1454,7 @@ static bool scan_zero_width_space(TSLexer *lexer, Scanner *scanner, const bool *
   } while (is_horizontal_space(lexer->lookahead));
   lexer->mark_end(lexer);
   if (lexer->lookahead == '_' && valid_symbols[LINE_CONTINUATION] && continuation_space &&
-      pass_explicit_continuation(lexer)) {
+      read_explicit_continuation_prefix(lexer)) {
     return finish_explicit_continuation(lexer, scanner, valid_symbols);
   }
   scanner->directive_follows = line_start;
@@ -1557,7 +1568,7 @@ static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols)
   }
 
   if (c == '_' && valid_symbols[LINE_CONTINUATION] && skipped_spaces > 0 && continuation_space) {
-    return pass_explicit_continuation(lexer) &&
+    return read_explicit_continuation_prefix(lexer) &&
         finish_explicit_continuation(lexer, scanner, valid_symbols);
   }
 
