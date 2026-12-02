@@ -135,10 +135,9 @@ static inline bool is_comment_start(int32_t c) {
 
 // Every other code point above ASCII is taken as a letter, apart from the
 // Unicode spaces, line breaks, and literal or comment delimiters.
-// U+FEFF is the exception: it is a format character, which the grammar's
-// `identifier` lets continue a name, so it must not end a word here either.
+// U+200B and U+FEFF are format characters and can continue an identifier.
 static inline bool is_identifier_char(int32_t c) {
-  return is_ascii_letter(c) || (c >= '0' && c <= '9') || c == '_' || c == 0xFEFF ||
+  return is_ascii_letter(c) || (c >= '0' && c <= '9') || c == '_' || c == 0x200B || c == 0xFEFF ||
          (c > 0x7F && !is_horizontal_space(c) && !is_line_break(c) &&
           !is_interpolated_delimiter(c) && !is_comment_start(c));
 }
@@ -1263,7 +1262,7 @@ static bool scan_rem_comment(TSLexer *lexer) {
 // is depends on that keyword alone, whether or not the parser accepts it here.
 static bool scan_block_end(TSLexer *lexer) {
   char word[WORD_MAX + 1];
-  if (!read_word(lexer, word) || !word_is(word, "end") || lexer->lookahead == 0x200B) {
+  if (!read_word(lexer, word) || !word_is(word, "end")) {
     return false;
   }
   lexer->mark_end(lexer);
