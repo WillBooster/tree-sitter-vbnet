@@ -567,7 +567,7 @@ Unclosed comment after an XML document root
 
 Module M
   Sub S()
-    Dim d = <?xml?><r/>
+    Dim d = <?xml version="1.0"?><r/>
     <!-- open
     x = 1
   End Sub

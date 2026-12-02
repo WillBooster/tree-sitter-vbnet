@@ -73,7 +73,7 @@ export default grammar({
     $.xml_cdata,
     $._xml_processing_instruction_start,
     // The `<?xml ...?>` that opens an XML document literal.
-    $._xml_declaration_start,
+    $.xml_declaration,
     // Never produced: valid only where a comment or processing instruction can
     // follow a document literal's root element, which tells the scanner that a
     // line break before one continues the literal.

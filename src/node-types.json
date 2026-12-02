@@ -18425,11 +18425,6 @@
     "fields": {}
   },
   {
-    "type": "xml_declaration",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "xml_document",
     "named": true,
     "fields": {
@@ -19640,6 +19635,10 @@
   },
   {
     "type": "xml_cdata",
+    "named": true
+  },
+  {
+    "type": "xml_declaration",
     "named": true
   },
   {

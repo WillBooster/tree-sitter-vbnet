@@ -32,9 +32,6 @@ export default {
   xml_processing_instruction: ($) =>
     seq($._xml_processing_instruction_start, optional($._xml_instruction_text), token.immediate('?>')),
 
-  xml_declaration: ($) =>
-    seq($._xml_declaration_start, optional($._xml_instruction_text), token.immediate('?>')),
-
   // `<name attr="value">content</name>` or `<name attr="value"/>`. The name
   // can be computed, `<<%= name %>>`, which then closes with `</>`.
   xml_element: ($) =>

@@ -11417,34 +11417,6 @@
         }
       ]
     },
-    "xml_declaration": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "_xml_declaration_start"
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "_xml_instruction_text"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
-          "type": "IMMEDIATE_TOKEN",
-          "content": {
-            "type": "STRING",
-            "value": "?>"
-          }
-        }
-      ]
-    },
     "xml_element": {
       "type": "SEQ",
       "members": [
@@ -12651,7 +12623,7 @@
     },
     {
       "type": "SYMBOL",
-      "name": "_xml_declaration_start"
+      "name": "xml_declaration"
     },
     {
       "type": "SYMBOL",
