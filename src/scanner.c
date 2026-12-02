@@ -1188,13 +1188,33 @@ static bool scan_xml_content(TSLexer *lexer, const bool *valid_symbols) {
 }
 
 // ` _`, optional spaces, an optional comment, and the line break.
-static bool scan_line_continuation(TSLexer *lexer, Scanner *scanner) {
+static bool scan_line_continuation(TSLexer *lexer, Scanner *scanner, bool separated,
+                                   bool interpolation_query) {
+  if (!separated) {
+    TSLexerPosition position;
+    lexer->get_position(lexer, &position);
+    if (position.column != 0) {
+      return false;
+    }
+  }
   if (!pass_explicit_continuation(lexer)) {
     return false;
   }
   lexer->mark_end(lexer);
-  bool false_so_far = scanner->false_so_far;
-  note_directive(lexer, scanner, &false_so_far, NULL);
+  if (interpolation_query) {
+    skip_horizontal_space(lexer);
+    int32_t next = lexer->lookahead;
+    if (is_line_break(next) || is_comment_start(next)) {
+      return false;
+    }
+    char word[WORD_MAX + 1];
+    if ((next | 0x20) == 'r' && read_word(lexer, word) && word_is(word, "rem")) {
+      return false;
+    }
+  } else {
+    bool false_so_far = scanner->false_so_far;
+    note_directive(lexer, scanner, &false_so_far, NULL);
+  }
   lexer->result_symbol = LINE_CONTINUATION;
   return true;
 }
@@ -1380,7 +1400,8 @@ static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols)
   }
 
   if (c == '_' && valid_symbols[LINE_CONTINUATION]) {
-    return scan_line_continuation(lexer, scanner);
+    return scan_line_continuation(lexer, scanner, skipped_spaces > 0 || skipped_line_break,
+        valid_symbols[INTERPOLATION_EDGE_BREAK] && valid_symbols[QUERY_CLAUSE_FOLLOWS]);
   }
 
   if ((c | 0x20) == 'r' && valid_symbols[COMMENT]) {
