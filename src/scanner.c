@@ -684,11 +684,17 @@ static bool consume_through(TSLexer *lexer, const char *terminator, unsigned len
                             bool stop_at_closer);
 static bool consume_word(TSLexer *lexer, const char *expected);
 
-// Moves past blank lines to the first character of the next line that is not.
-static void skip_blank_lines(TSLexer *lexer) {
+static bool is_xml_space(int32_t c) {
+  return c == ' ' || c == '\t' || c == '\r' || c == '\n';
+}
+
+static bool skip_blank_lines(TSLexer *lexer) {
+  bool xml_space = true;
   while (is_horizontal_space(lexer->lookahead) || is_line_break(lexer->lookahead)) {
+    xml_space = xml_space && is_xml_space(lexer->lookahead);
     consume(lexer);
   }
+  return xml_space;
 }
 
 // Whether the `<` at the lexer opens a whole comment or processing instruction.
@@ -702,24 +708,26 @@ static bool starts_xml_misc(TSLexer *lexer) {
   return consume_word(lexer, "!--") && consume_through(lexer, "-->", 3, true);
 }
 
-static bool skip_continuation_indent(TSLexer *lexer) {
+static bool skip_continuation_indent(TSLexer *lexer, bool *xml_space) {
   bool saw_space = false;
   bool valid = true;
   while (is_horizontal_space(lexer->lookahead)) {
     saw_space = true;
     valid = valid && is_continuation_space(lexer->lookahead);
+    *xml_space = *xml_space && is_xml_space(lexer->lookahead);
     consume(lexer);
   }
   return saw_space && valid;
 }
 
 static bool scan_interpolation_edge(TSLexer *lexer, const bool *valid_symbols) {
-  bool indented = skip_continuation_indent(lexer);
+  bool xml_space = true;
+  bool indented = skip_continuation_indent(lexer, &xml_space);
   if (valid_symbols[XML_MISC_FOLLOWS]) {
     if (is_line_break(lexer->lookahead)) {
-      skip_blank_lines(lexer);
+      xml_space = skip_blank_lines(lexer) && xml_space;
     }
-    if (lexer->lookahead == '<' && starts_xml_misc(lexer)) {
+    if (xml_space && lexer->lookahead == '<' && starts_xml_misc(lexer)) {
       lexer->result_symbol = LINE_CONTINUATION;
       return true;
     }
@@ -728,7 +736,7 @@ static bool scan_interpolation_edge(TSLexer *lexer, const bool *valid_symbols) {
     bool explicit_continuation = false;
     while (lexer->lookahead == '_' && indented && pass_explicit_continuation(lexer)) {
       explicit_continuation = true;
-      indented = skip_continuation_indent(lexer);
+      indented = skip_continuation_indent(lexer, &xml_space);
     }
     char word[WORD_MAX + 1];
     if (read_word(lexer, word) && line_continues_query(lexer, word)) {
