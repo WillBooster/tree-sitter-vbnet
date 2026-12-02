@@ -92,6 +92,8 @@ export default grammar({
     $._xml_padding,
     $._xml_comment_text,
     $._xml_instruction_text,
+    $._ordering_comma_follows,
+    $._ordering_direction_follows,
   ],
 
   // Hidden rules that only group alternatives. Inlining them keeps a hidden

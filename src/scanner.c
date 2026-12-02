@@ -54,6 +54,8 @@ enum TokenType {
   XML_PADDING,
   XML_COMMENT_TEXT,
   XML_INSTRUCTION_TEXT,
+  ORDERING_COMMA_FOLLOWS,
+  ORDERING_DIRECTION_FOLLOWS,
 };
 
 #define WORD_MAX 16
@@ -695,16 +697,25 @@ static bool skip_continuation_indent(TSLexer *lexer, bool *xml_space, bool *exte
   return saw_space && valid;
 }
 
-static bool scan_query_line(TSLexer *lexer, bool indented, bool ordering_direction, bool *needs_token) {
+static bool can_continue_query(const bool *valid_symbols) {
+  return valid_symbols[QUERY_CLAUSE_FOLLOWS] || valid_symbols[ORDERING_COMMA_FOLLOWS] ||
+      valid_symbols[ORDERING_DIRECTION_FOLLOWS];
+}
+
+static bool scan_query_line(TSLexer *lexer, bool indented, const bool *valid_symbols, bool *needs_token) {
   bool xml_space = true;
   while (lexer->lookahead == '_' && indented && pass_explicit_continuation(lexer)) {
     *needs_token = true;
     indented = skip_continuation_indent(lexer, &xml_space, needs_token);
   }
+  if (valid_symbols[ORDERING_COMMA_FOLLOWS] && (lexer->lookahead == ',' || lexer->lookahead == 0xFF0C)) {
+    return true;
+  }
   char word[WORD_MAX + 1];
   return read_word(lexer, word) &&
-      (line_continues_query(lexer, word) ||
-       (ordering_direction && (word_is(word, "ascending") || word_is(word, "descending"))));
+      ((valid_symbols[QUERY_CLAUSE_FOLLOWS] && line_continues_query(lexer, word)) ||
+       (valid_symbols[ORDERING_DIRECTION_FOLLOWS] &&
+        (word_is(word, "ascending") || word_is(word, "descending")) && !follows_as_statement(lexer)));
 }
 
 static bool scan_interpolation_edge(TSLexer *lexer, const bool *valid_symbols, bool xml_space,
@@ -720,8 +731,7 @@ static bool scan_interpolation_edge(TSLexer *lexer, const bool *valid_symbols, b
       return true;
     }
   }
-  if (valid_symbols[QUERY_CLAUSE_FOLLOWS] &&
-      scan_query_line(lexer, indented, true, &needs_token)) {
+  if (can_continue_query(valid_symbols) && scan_query_line(lexer, indented, valid_symbols, &needs_token)) {
     if (needs_token && valid_symbols[LINE_CONTINUATION]) {
       lexer->result_symbol = LINE_CONTINUATION;
       return true;
@@ -777,8 +787,8 @@ static bool scan_line_break(TSLexer *lexer, Scanner *scanner, const bool *valid_
       lexer->result_symbol = ACCESSOR_NEWLINE;
       return true;
     }
-  } else if (adjacent && !markup_line && valid_symbols[QUERY_CLAUSE_FOLLOWS] &&
-             scan_query_line(lexer, indented, false, &needs_token)) {
+  } else if (adjacent && !markup_line && can_continue_query(valid_symbols) &&
+             scan_query_line(lexer, indented, valid_symbols, &needs_token)) {
     if (needs_token && valid_symbols[LINE_CONTINUATION]) {
       lexer->result_symbol = LINE_CONTINUATION;
       return true;

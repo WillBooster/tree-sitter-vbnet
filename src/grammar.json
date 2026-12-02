@@ -10325,29 +10325,50 @@
             "value": "By"
           },
           {
-            "type": "SEQ",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "ordering"
-              },
-              {
-                "type": "REPEAT",
-                "content": {
-                  "type": "SEQ",
+            "type": "SYMBOL",
+            "name": "ordering"
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_ordering_comma_follows"
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
+                },
+                {
+                  "type": "CHOICE",
                   "members": [
                     {
                       "type": "STRING",
                       "value": ","
                     },
                     {
-                      "type": "SYMBOL",
-                      "name": "ordering"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "STRING",
+                        "value": "，"
+                      },
+                      "named": false,
+                      "value": ","
                     }
                   ]
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "ordering"
                 }
-              }
-            ]
+              ]
+            }
           }
         ]
       }
@@ -10366,33 +10387,50 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "FIELD",
-                "name": "direction",
-                "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "Ascending",
-                        "flags": "i"
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_ordering_direction_follows"
                       },
-                      "named": false,
-                      "value": "Ascending"
-                    },
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "Descending",
-                        "flags": "i"
-                      },
-                      "named": false,
-                      "value": "Descending"
+                      {
+                        "type": "BLANK"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "FIELD",
+                    "name": "direction",
+                    "content": {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "Ascending",
+                            "flags": "i"
+                          },
+                          "named": false,
+                          "value": "Ascending"
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "Descending",
+                            "flags": "i"
+                          },
+                          "named": false,
+                          "value": "Descending"
+                        }
+                      ]
                     }
-                  ]
-                }
+                  }
+                ]
               },
               {
                 "type": "BLANK"
@@ -12660,6 +12698,14 @@
     {
       "type": "SYMBOL",
       "name": "_xml_instruction_text"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_ordering_comma_follows"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_ordering_direction_follows"
     }
   ],
   "inline": [

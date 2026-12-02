@@ -938,7 +938,8 @@ Zero-width VB whitespace stays separate from XML markup
 Module M
     Dim values = {1}
     Dim text = $"{From x In values Order By x
-        ​Ascending}"
+        ​Ascending
+        ​， x}"
     Dim character = $"｛＂x＂ｃ｝"
     Dim doc = <a>​</a>
 End ​Module
@@ -971,6 +972,8 @@ End ​Module
                   (identifier)
                   (identifier)))
               (order_by_clause
+                (ordering
+                  (identifier))
                 (ordering
                   (identifier))))))))
     (field_declaration

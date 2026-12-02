@@ -337,10 +337,19 @@ export default {
 
   distinct_clause: (_) => keyword_token('Distinct'),
 
-  order_by_clause: ($) => prec.right(seq(kw('Order'), kw('By'), comma_sep1($.ordering))),
+  order_by_clause: ($) =>
+    prec.right(seq(
+      kw('Order'),
+      kw('By'),
+      $.ordering,
+      repeat(seq(optional($._ordering_comma_follows), choice(',', alias('，', ',')), $.ordering)),
+    )),
 
   ordering: ($) =>
-    prec.right(seq($._expression, optional(field('direction', kws('Ascending', 'Descending'))))),
+    prec.right(seq(
+      $._expression,
+      optional(seq(optional($._ordering_direction_follows), field('direction', kws('Ascending', 'Descending')))),
+    )),
 
   group_by_clause: ($) =>
     seq(
