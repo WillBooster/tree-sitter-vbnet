@@ -115,6 +115,10 @@ static inline bool is_horizontal_space(int32_t c) {
          c == 0xFEFF;
 }
 
+static bool is_xml_space(int32_t c) {
+  return c == ' ' || c == '\t' || c == '\r' || c == '\n';
+}
+
 static inline bool is_continuation_space(int32_t c) {
   return is_horizontal_space(c) && c != '\v' && c != '\f' && c != 0xFEFF;
 }
@@ -499,15 +503,20 @@ static void pass_directive(TSLexer *lexer, bool *false_so_far, Probe *probe) {
 // of the new line. Used only for lookahead, so everything it reads is
 // discarded; it leaves a directive line consumed, with any branches it opens
 // that are not parsed, as `skip_to_next_word` would.
-static void note_directive(TSLexer *lexer, Scanner *scanner, bool *false_so_far, Probe *probe) {
-  skip_horizontal_space(lexer);
+static bool note_directive(TSLexer *lexer, Scanner *scanner, bool *false_so_far, Probe *probe) {
+  bool xml_space = true;
+  while (is_horizontal_space(lexer->lookahead)) {
+    xml_space = xml_space && is_xml_space(lexer->lookahead);
+    consume(lexer);
+  }
   if (lexer->lookahead != '#') {
-    return;
+    return xml_space;
   }
   consume(lexer);
   skip_horizontal_space(lexer);
   scanner->directive_follows = is_ascii_letter(lexer->lookahead);
   pass_directive(lexer, false_so_far, probe);
+  return false;
 }
 
 // Moves past blank lines, comment lines (`REM` ones too), and preprocessor
@@ -684,10 +693,6 @@ static bool consume_through(TSLexer *lexer, const char *terminator, unsigned len
                             bool stop_at_closer);
 static bool consume_word(TSLexer *lexer, const char *expected);
 
-static bool is_xml_space(int32_t c) {
-  return c == ' ' || c == '\t' || c == '\r' || c == '\n';
-}
-
 static bool skip_blank_lines(TSLexer *lexer) {
   bool xml_space = true;
   while (is_horizontal_space(lexer->lookahead) || is_line_break(lexer->lookahead)) {
@@ -765,7 +770,7 @@ static bool scan_line_break(TSLexer *lexer, Scanner *scanner, const bool *valid_
   bool accessor = valid_symbols[ACCESSOR_NEWLINE];
   Probe probe = {.test = accessor ? line_starts_accessor : line_continues_query,
                  .false_so_far = scanner->false_so_far};
-  note_directive(lexer, scanner, &probe.false_so_far, &probe);
+  xml_space = note_directive(lexer, scanner, &probe.false_so_far, &probe) && xml_space;
   // Whether the line that follows is a comment or processing instruction that
   // may belong to a document literal. A `'` comment or a `#` line before one
   // ends the literal, so neither is passed. It is read for every break, whether
@@ -774,10 +779,10 @@ static bool scan_line_break(TSLexer *lexer, Scanner *scanner, const bool *valid_
   bool markup_line = false;
   bool misc_follows = false;
   if (!scanner->directive_follows) {
-    skip_blank_lines(lexer);
+    xml_space = skip_blank_lines(lexer) && xml_space;
     if (lexer->lookahead == '<') {
       markup_line = true;
-      misc_follows = starts_xml_misc(lexer);
+      misc_follows = xml_space && starts_xml_misc(lexer);
     }
   }
   if (error_recovery) {
