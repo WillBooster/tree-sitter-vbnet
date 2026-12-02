@@ -995,3 +995,18 @@ End Module
 ------------------------------------------------------------------------
 
 (source_file)
+
+========================================================================
+Explicit interpolation query continuation cannot skip a comment line
+:error
+========================================================================
+
+Module M
+    Dim value = $"｛From x In {1} Order By x ​_
+        ' later line
+        Select x｝"
+End Module
+
+------------------------------------------------------------------------
+
+(source_file)

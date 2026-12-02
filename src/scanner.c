@@ -1218,11 +1218,7 @@ static bool scan_xml_content(TSLexer *lexer, const bool *valid_symbols) {
   return true;
 }
 
-// ` _`, optional spaces, an optional comment, and the line break.
-static bool scan_line_continuation(TSLexer *lexer, Scanner *scanner, bool interpolation_query) {
-  if (!pass_explicit_continuation(lexer)) {
-    return false;
-  }
+static bool finish_explicit_continuation(TSLexer *lexer, Scanner *scanner, bool interpolation_query) {
   lexer->mark_end(lexer);
   if (interpolation_query) {
     skip_horizontal_space(lexer);
@@ -1345,9 +1341,9 @@ static bool scan_zero_width_space(TSLexer *lexer, Scanner *scanner, const bool *
   } while (is_horizontal_space(lexer->lookahead));
   lexer->mark_end(lexer);
   if (lexer->lookahead == '_' && valid_symbols[LINE_CONTINUATION] && continuation_space &&
-      scan_line_continuation(lexer, scanner,
-          valid_symbols[INTERPOLATION_EDGE_BREAK] && valid_symbols[QUERY_CLAUSE_FOLLOWS])) {
-    return true;
+      pass_explicit_continuation(lexer)) {
+    return finish_explicit_continuation(lexer, scanner,
+        valid_symbols[INTERPOLATION_EDGE_BREAK] && valid_symbols[QUERY_CLAUSE_FOLLOWS]);
   }
   scanner->directive_follows = line_start;
   scanner->literal_ended = scanner->literal_ended || is_after_root(valid_symbols);
@@ -1454,8 +1450,9 @@ static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols)
   }
 
   if (c == '_' && valid_symbols[LINE_CONTINUATION] && skipped_spaces > 0 && continuation_space) {
-    return scan_line_continuation(lexer, scanner,
-        valid_symbols[INTERPOLATION_EDGE_BREAK] && valid_symbols[QUERY_CLAUSE_FOLLOWS]);
+    return pass_explicit_continuation(lexer) &&
+        finish_explicit_continuation(lexer, scanner,
+            valid_symbols[INTERPOLATION_EDGE_BREAK] && valid_symbols[QUERY_CLAUSE_FOLLOWS]);
   }
 
   if ((c | 0x20) == 'r' && valid_symbols[COMMENT]) {
