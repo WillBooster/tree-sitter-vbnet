@@ -89,6 +89,7 @@ export default {
           seq(field('axis', choice('.', '...')), '<', field('name', $.xml_name), optional($._xml_padding), '>'),
           seq(
             field('axis', '.@'),
+            optional($._xml_padding),
             choice(
               field('name', alias($.identifier, $.xml_name)),
               // `.@prefix:name`, written without spaces.
