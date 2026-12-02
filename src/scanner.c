@@ -983,9 +983,9 @@ static bool scan_interpolation_format(TSLexer *lexer) {
   return has_content && !trailing_space;
 }
 
-static void skip_xml_space(TSLexer *lexer) {
+static void advance_xml_space(TSLexer *lexer, bool skipping) {
   while (is_xml_space(lexer->lookahead)) {
-    skip(lexer);
+    lexer->advance(lexer, skipping);
   }
 }
 
@@ -1010,7 +1010,7 @@ static void mark_end_before(TSLexer *lexer) {
 
 // A name in a tag, with an optional `prefix:`.
 static bool scan_xml_name(TSLexer *lexer) {
-  skip_xml_space(lexer);
+  advance_xml_space(lexer, true);
   if (!is_xml_name_start(lexer->lookahead)) {
     return false;
   }
@@ -1024,7 +1024,7 @@ static bool scan_xml_name(TSLexer *lexer) {
 
 // `"..."` or `'...'`, quotes included.
 static bool scan_xml_attribute_value(TSLexer *lexer) {
-  skip_xml_space(lexer);
+  advance_xml_space(lexer, true);
   int32_t quote = lexer->lookahead;
   if (quote != '"' && quote != '\'') {
     return false;
@@ -1155,11 +1155,11 @@ static int32_t start_xml_declaration_option(TSLexer *lexer, const char *option) 
   if (!consume_word(lexer, option)) {
     return 0;
   }
-  skip_xml_space(lexer);
+  advance_xml_space(lexer, false);
   if (!consume_word(lexer, "=")) {
     return 0;
   }
-  skip_xml_space(lexer);
+  advance_xml_space(lexer, false);
   int32_t quote = lexer->lookahead;
   if (quote != '"' && quote != '\'') {
     return 0;
@@ -1181,21 +1181,21 @@ static bool scan_xml_declaration(TSLexer *lexer) {
   if (!is_xml_space(lexer->lookahead)) {
     return false;
   }
-  skip_xml_space(lexer);
+  advance_xml_space(lexer, false);
   int32_t quote = start_xml_declaration_option(lexer, "version");
   if (!quote || !consume_word(lexer, "1.0") || !close_xml_declaration_option(lexer, quote)) {
     return false;
   }
 
   bool separated = is_xml_space(lexer->lookahead);
-  skip_xml_space(lexer);
+  advance_xml_space(lexer, false);
   if (separated && lexer->lookahead == 'e') {
     quote = start_xml_declaration_option(lexer, "encoding");
     if (!quote || !consume_xml_encoding(lexer, quote) || !close_xml_declaration_option(lexer, quote)) {
       return false;
     }
     separated = is_xml_space(lexer->lookahead);
-    skip_xml_space(lexer);
+    advance_xml_space(lexer, false);
   }
   if (separated && lexer->lookahead == 's') {
     quote = start_xml_declaration_option(lexer, "standalone");
@@ -1203,7 +1203,7 @@ static bool scan_xml_declaration(TSLexer *lexer) {
         !close_xml_declaration_option(lexer, quote)) {
       return false;
     }
-    skip_xml_space(lexer);
+    advance_xml_space(lexer, false);
   }
   if (!consume_word(lexer, "?>")) {
     return false;
