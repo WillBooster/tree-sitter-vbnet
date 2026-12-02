@@ -720,8 +720,7 @@ static bool skip_continuation_indent(TSLexer *lexer, bool *xml_space) {
   return saw_space && valid;
 }
 
-static bool scan_interpolation_edge(TSLexer *lexer, const bool *valid_symbols) {
-  bool xml_space = true;
+static bool scan_interpolation_edge(TSLexer *lexer, const bool *valid_symbols, bool xml_space) {
   bool indented = skip_continuation_indent(lexer, &xml_space);
   if (valid_symbols[XML_MISC_FOLLOWS]) {
     if (is_line_break(lexer->lookahead)) {
@@ -753,6 +752,7 @@ static bool scan_interpolation_edge(TSLexer *lexer, const bool *valid_symbols) {
 
 static bool scan_line_break(TSLexer *lexer, Scanner *scanner, const bool *valid_symbols,
                             bool error_recovery) {
+  bool xml_space = is_xml_space(lexer->lookahead);
   advance_line_break(lexer, false);
   lexer->mark_end(lexer);
   if (!error_recovery && valid_symbols[INTERPOLATION_START_BREAK]) {
@@ -760,7 +760,7 @@ static bool scan_line_break(TSLexer *lexer, Scanner *scanner, const bool *valid_
     return true;
   }
   if (!error_recovery && valid_symbols[INTERPOLATION_EDGE_BREAK]) {
-    return scan_interpolation_edge(lexer, valid_symbols);
+    return scan_interpolation_edge(lexer, valid_symbols, xml_space);
   }
   bool accessor = valid_symbols[ACCESSOR_NEWLINE];
   Probe probe = {.test = accessor ? line_starts_accessor : line_continues_query,
