@@ -939,6 +939,7 @@ Module M
     Dim values = {1}
     Dim text = $"{From x In values Order By x
         ​Ascending}"
+    Dim character = $"｛＂x＂ｃ｝"
     Dim doc = <a>​</a>
 End ​Module
 #End If
@@ -972,6 +973,14 @@ End ​Module
               (order_by_clause
                 (ordering
                   (identifier))))))))
+    (field_declaration
+      (modifiers
+        (modifier))
+      (variable_declarator
+        (identifier)
+        (interpolated_string_expression
+          (interpolation
+            (character_literal)))))
     (field_declaration
       (modifiers
         (modifier))

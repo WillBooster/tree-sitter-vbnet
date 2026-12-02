@@ -1,8 +1,14 @@
 // Identifiers, comments, and literals.
 import { keyword_token } from './helpers.js';
 
-const QUOTE = '["\\u201C\\u201D\\uFF02]';
-const STRING_BODY = `${QUOTE}([^"\\u201C\\u201D\\uFF02]|${QUOTE}${QUOTE})*${QUOTE}`;
+const NARROW_QUOTES = '"\\u201C\\u201D';
+const NARROW_QUOTE = `[${NARROW_QUOTES}]`;
+const QUOTES = `${NARROW_QUOTES}\\uFF02`;
+const QUOTE = `[${QUOTES}]`;
+const ESCAPED_QUOTE = `${QUOTE}${QUOTE}`;
+const STRING_BODY = `${QUOTE}(?:[^${QUOTES}]|${ESCAPED_QUOTE})*${QUOTE}`;
+const CHARACTER_BODY = `(?:[^${QUOTES}\\u{10000}-\\u{10FFFF}]|${ESCAPED_QUOTE})`;
+const NARROW_CHARACTER = `${NARROW_QUOTE}(?:[^${QUOTES}]|${NARROW_QUOTE}${NARROW_QUOTE})*${NARROW_QUOTE}[cC]`;
 
 export default {
   _literal: ($) =>
@@ -53,7 +59,13 @@ export default {
 
   string_literal: (_) => token(new RegExp(STRING_BODY)),
 
-  character_literal: (_) => token(new RegExp(`${STRING_BODY}[cC]`)),
+  character_literal: (_) =>
+    token(
+      choice(
+        new RegExp(NARROW_CHARACTER),
+        new RegExp(`${QUOTE}${CHARACTER_BODY}${QUOTE}[cC\\uFF43\\uFF23]`, 'u'),
+      ),
+    ),
 
   date_literal: (_) => token(/#[^#\r\n]*#/),
 
