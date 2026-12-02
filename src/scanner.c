@@ -1202,7 +1202,7 @@ static bool scan_line_continuation(TSLexer *lexer, Scanner *scanner, bool interp
   if (interpolation_query) {
     skip_horizontal_space(lexer);
     int32_t next = lexer->lookahead;
-    if (is_line_break(next) || is_comment_start(next)) {
+    if (is_line_break(next) || is_comment_start(next) || (next == '<' && starts_xml_misc(lexer))) {
       return false;
     }
     char word[WORD_MAX + 1];
