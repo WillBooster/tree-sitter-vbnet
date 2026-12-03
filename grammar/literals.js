@@ -1,10 +1,12 @@
 // Identifiers, comments, and literals.
 import { keyword_token } from './helpers.js';
 
-// VB accepts typographic quotes as string delimiters, in plain and
-// interpolated strings.
-const QUOTE = '["\\u201C\\u201D]';
-const STRING_BODY = `${QUOTE}([^"\\u201C\\u201D]|${QUOTE}${QUOTE})*${QUOTE}`;
+const QUOTES = '"\\u201C\\u201D\\uFF02';
+const QUOTE = `[${QUOTES}]`;
+const ESCAPED_QUOTE = `${QUOTE}${QUOTE}`;
+const CHARACTER_BODY = `(?:[^${QUOTES}\\u{10000}-\\u{10FFFF}]|${ESCAPED_QUOTE})`;
+const STRING_BODY = `${QUOTE}(?:[^${QUOTES}]|${ESCAPED_QUOTE})*${QUOTE}`;
+const INTERPOLATED_QUOTE = '["\\u201C\\u201D]';
 
 export default {
   _literal: ($) =>
@@ -50,7 +52,8 @@ export default {
 
   string_literal: (_) => token(new RegExp(STRING_BODY)),
 
-  character_literal: (_) => token(new RegExp(`${STRING_BODY}[cC]`)),
+  character_literal: (_) =>
+    token(new RegExp(`${QUOTE}${CHARACTER_BODY}${QUOTE}[cC\\uFF43\\uFF23]`, 'u')),
 
   date_literal: (_) => token(/#[^#\r\n]*#/),
 
@@ -60,9 +63,9 @@ export default {
 
   interpolated_string_expression: ($) =>
     seq(
-      alias(token(new RegExp(`\\$${QUOTE}`)), '$"'),
+      alias(token(new RegExp(`\\$${INTERPOLATED_QUOTE}`)), '$"'),
       repeat(choice($.interpolated_text, $.interpolation)),
-      alias(token.immediate(new RegExp(QUOTE)), '"'),
+      alias(token.immediate(new RegExp(INTERPOLATED_QUOTE)), '"'),
     ),
 
   interpolation: ($) =>
