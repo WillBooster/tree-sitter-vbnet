@@ -644,6 +644,84 @@ End Module
             right: (boolean_literal)))))))
 
 ========================================================================
+Mixed quotation marks in literals
+========================================================================
+
+Module M
+    Dim c = $＂a{1}b＂
+    Dim d = ＄＂｛""""c｝＂
+    Dim e = $"{1:0＂＂｝} kg}"
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (field_declaration
+      modifiers: (modifiers (modifier))
+      declarator: (variable_declarator
+        name: (identifier)
+        value: (interpolated_string_expression
+          (interpolated_text)
+          (interpolation value: (integer_literal))
+          (interpolated_text))))
+    (field_declaration
+      modifiers: (modifiers (modifier))
+      declarator: (variable_declarator
+        name: (identifier)
+        value: (interpolated_string_expression
+          (interpolation value: (character_literal)))))
+    (field_declaration
+      modifiers: (modifiers (modifier))
+      declarator: (variable_declarator
+        name: (identifier)
+        value: (interpolated_string_expression
+          (interpolation
+            value: (integer_literal)
+            format: (interpolation_format)))))))
+
+========================================================================
+Multiline interpolation with fullwidth punctuation
+========================================================================
+
+Module M
+    Dim value = $"prefix
+        ｛ _
+        """"c，＋4：G｝"
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (field_declaration
+      modifiers: (modifiers (modifier))
+      declarator: (variable_declarator
+        name: (identifier)
+        value: (interpolated_string_expression
+          (interpolated_text)
+          (interpolation
+            value: (character_literal)
+            alignment: (unary_expression operand: (integer_literal))
+            format: (interpolation_format)))))))
+
+========================================================================
+Interpolation comment requires a continuation before the closing brace
+:error
+========================================================================
+
+Module M
+    Dim value = $"｛"x"c 'comment
+        ｝"
+End Module
+
+------------------------------------------------------------------------
+
+(source_file)
+
+========================================================================
 Tuples
 ========================================================================
 
@@ -850,3 +928,176 @@ End Module
             (interpolation
               value: (identifier))
             (interpolated_text)))))))
+
+========================================================================
+Zero-width VB whitespace stays separate from XML markup
+========================================================================
+
+#Const False​ = True
+#If False​ Then
+Module M
+    Dim values = {1}
+    Dim text = $"{From x In values Order By x
+        ​Ascending
+        ​， x}"
+    Dim character = $"｛＂x＂ｃ｝"
+    Dim doc = <a>​</a>
+End ​Module
+#End If
+
+------------------------------------------------------------------------
+
+(source_file
+  (preprocessor_directive)
+  (preprocessor_directive)
+  (module_block
+    (identifier)
+    (field_declaration
+      (modifiers
+        (modifier))
+      (variable_declarator
+        (identifier)
+        (collection_initializer
+          (integer_literal))))
+    (field_declaration
+      (modifiers
+        (modifier))
+      (variable_declarator
+        (identifier)
+        (interpolated_string_expression
+          (interpolation
+            (query_expression
+              (from_clause
+                (range_variable
+                  (identifier)
+                  (identifier)))
+              (order_by_clause
+                (ordering
+                  (identifier))
+                (ordering
+                  (identifier))))))))
+    (field_declaration
+      (modifiers
+        (modifier))
+      (variable_declarator
+        (identifier)
+        (interpolated_string_expression
+          (interpolation
+            (character_literal)))))
+    (field_declaration
+      (modifiers
+        (modifier))
+      (variable_declarator
+        (identifier)
+        (xml_element
+          (xml_name)
+          (xml_text)
+          (xml_name)))))
+  (preprocessor_directive))
+
+========================================================================
+Zero-width space in an XML document prolog
+:error
+========================================================================
+
+Module M
+    Dim doc = <?xml version="1.0"?>​<!-- c --><a/>
+End Module
+
+------------------------------------------------------------------------
+
+(source_file)
+
+========================================================================
+Explicit interpolation query continuation cannot skip a comment line
+:error
+========================================================================
+
+Module M
+    Dim value = $"｛From x In {1} Order By x ​_
+        ' later line
+        Select x｝"
+End Module
+
+------------------------------------------------------------------------
+
+(source_file)
+
+========================================================================
+XML document markup cannot follow an explicit interpolation continuation
+:error
+========================================================================
+
+Module M
+    Dim value = $"｛<?xml version="1.0"?><root/> _
+        <!-- separate markup -->｝"
+End Module
+
+------------------------------------------------------------------------
+
+(source_file)
+
+========================================================================
+Postfix expressions attach to a completed query inside interpolation
+========================================================================
+
+Module M
+    Sub S()
+        Dim count = $"｛From x In {2, 1} Order By x
+            Descending.Count() + 1｝"
+        Dim item = $"{From x In {1} Order By x
+            Ascending(0)}"
+    End Sub
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    (identifier)
+    (method_declaration
+      (identifier)
+      (parameter_list)
+      (block
+        (local_declaration
+          (modifiers
+            (modifier))
+          (variable_declarator
+            (identifier)
+            (interpolated_string_expression
+              (interpolation
+                (binary_expression
+                  (invocation_expression
+                    (member_access_expression
+                      (query_expression
+                        (from_clause
+                          (range_variable
+                            (identifier)
+                            (collection_initializer
+                              (integer_literal)
+                              (integer_literal))))
+                        (order_by_clause
+                          (ordering
+                            (identifier))))
+                      (identifier))
+                    (argument_list))
+                  (integer_literal))))))
+        (local_declaration
+          (modifiers
+            (modifier))
+          (variable_declarator
+            (identifier)
+            (interpolated_string_expression
+              (interpolation
+                (invocation_expression
+                  (query_expression
+                    (from_clause
+                      (range_variable
+                        (identifier)
+                        (collection_initializer
+                          (integer_literal))))
+                    (order_by_clause
+                      (ordering
+                        (identifier))))
+                  (argument_list
+                    (integer_literal)))))))))))

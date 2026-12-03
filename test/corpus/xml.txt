@@ -773,7 +773,7 @@ A ' comment ends a document literal inside parentheses
 
 Module M
   Sub S()
-    y = F(<?xml?><r/>
+    y = F(<?xml version="1.0"?><r/>
       ' note
       <!-- c -->)
   End Sub
@@ -788,7 +788,7 @@ A # line ends a document literal inside parentheses
 
 Module M
   Sub S()
-    y = F(<?xml?><r/>
+    y = F(<?xml version="1.0"?><r/>
 #Region "x"
       <!-- c -->)
 #End Region
@@ -803,12 +803,12 @@ A new document literal after one that a comment ended
 
 Module M
   Sub S()
-    y = F(<?xml?><r/>
+    y = F(<?xml version="1.0"?><r/>
       <!-- c -->, ' fine
       <!-- d -->)
-    z = F(<?xml?><r/> REM x
+    z = F(<?xml version="1.0"?><r/> REM x
       )
-    w = F(<?xml?><r/>
+    w = F(<?xml version="1.0"?><r/>
       <!-- again -->)
   End Sub
 End Module
@@ -894,19 +894,53 @@ End Module
             value: (xml_cdata)))))))
 
 ========================================================================
-An XML comment holding a line that closes a member
-:error
+Multiline literals retain member-like content until their delimiters
 ========================================================================
 
 Module M
     Sub S()
         Dim a = <!--
-    End Sub
+    End Sub＇ comment
         -->
+        Dim b = <?target
+    End Module ' data
+        ?>
+        Dim c = $"prefix
+    End Sub＇ text
+        suffix {1}"
     End Sub
 End Module
 
 ------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    (identifier)
+    (method_declaration
+      (identifier)
+      (parameter_list)
+      (block
+        (local_declaration
+          (modifiers
+            (modifier))
+          (variable_declarator
+            (identifier)
+            (xml_comment)))
+        (local_declaration
+          (modifiers
+            (modifier))
+          (variable_declarator
+            (identifier)
+            (xml_processing_instruction)))
+        (local_declaration
+          (modifiers
+            (modifier))
+          (variable_declarator
+            (identifier)
+            (interpolated_string_expression
+              (interpolated_text)
+              (interpolation
+                (integer_literal)))))))))
 
 ========================================================================
 A comment in a nested document literal leaves the outer one open
@@ -914,9 +948,9 @@ A comment in a nested document literal leaves the outer one open
 
 Module M
   Sub S()
-    y = <?xml?><r><%= F(<?xml?><s/> ' c
+    y = <?xml version="1.0"?><r><%= F(<?xml version="1.0"?><s/> ' c
       ) %></r> <!-- outer -->
-    z = <?xml?><r><%= F(<?xml?><s/> ' c
+    z = <?xml version="1.0"?><r><%= F(<?xml version="1.0"?><s/> ' c
       ) %></r>
       <!-- outer -->
   End Sub
@@ -965,3 +999,34 @@ End Module
                     (comment))))
               end_name: (xml_name))
             (xml_comment)))))))
+
+========================================================================
+An unfinished declaration cannot absorb a later XML literal
+:error
+========================================================================
+
+Module M
+    Sub S()
+        Dim first = <?xml version="1.0"
+    End Sub
+    Sub T()
+        Dim second = <?xml version="1.0" encoding='UTF-8' standalone="yes"?><a/>
+    End Sub
+End Module
+
+------------------------------------------------------------------------
+
+(source_file)
+
+========================================================================
+An XML attribute axis excludes zero-width spacing
+:error
+========================================================================
+
+Module M
+    Dim value = x.@​<name>
+End Module
+
+------------------------------------------------------------------------
+
+(source_file)
