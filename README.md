@@ -14,8 +14,8 @@ to its authors and contributors. This is not an official release of that project
 
 This fork builds on the grammar of upstream's version 1.0.0 and generates the parser with the
 [WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter) generator. The parser carries ABI `0x5742000e`,
-which upstream's tree-sitter runtimes reject, and is tested and supported with the WillBooster/tree-sitter runtime,
-version 26.3.0 through 27.x.
+which upstream's tree-sitter runtimes reject, and is compatible with the WillBooster/tree-sitter runtime,
+versions 26.3.0 through 27.x (tested with 27.0.0).
 
 The grammar follows VB's line rules the way the compiler does: a line break ends a statement only where a statement
 can end, so implicit line continuation, blank lines, and comment lines anywhere in a block parse without special cases.
@@ -109,7 +109,7 @@ The npm package ships `tree-sitter-vbnet.wasm` for
 [@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter/v/27.0.0), which runs in Node.js, Bun,
 browsers, and Cloudflare Workers.
 The parser uses WillBooster ABI `0x5742000e`, which upstream Tree-sitter runtimes and pre-`23.1.0` WillBooster runtimes reject.
-Require `@willbooster/web-tree-sitter` 26.3.0 through 27.x, the full-parse runtime this package is tested with.
+Require `@willbooster/web-tree-sitter` 26.3.0 through 27.x. The package tests use 27.0.0.
 Install the runtime alongside the grammar when using the Wasm parser; it remains an optional peer for consumers that only use the grammar source.
 
 In Node.js and Bun, load it from the package:
