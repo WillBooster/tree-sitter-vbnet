@@ -1,6 +1,7 @@
 {
   "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/grammar.schema.json",
   "name": "vbnet",
+  "case_insensitive_keywords": true,
   "word": "identifier",
   "rules": {
     "source_file": {
@@ -59,9 +60,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Option",
-            "flags": "i"
+            "type": "STRING",
+            "value": "OPTION"
           },
           "named": false,
           "value": "Option"
@@ -81,9 +81,8 @@
                       {
                         "type": "ALIAS",
                         "content": {
-                          "type": "PATTERN",
-                          "value": "Strict",
-                          "flags": "i"
+                          "type": "STRING",
+                          "value": "STRICT"
                         },
                         "named": false,
                         "value": "Strict"
@@ -91,9 +90,8 @@
                       {
                         "type": "ALIAS",
                         "content": {
-                          "type": "PATTERN",
-                          "value": "Explicit",
-                          "flags": "i"
+                          "type": "STRING",
+                          "value": "EXPLICIT"
                         },
                         "named": false,
                         "value": "Explicit"
@@ -101,9 +99,8 @@
                       {
                         "type": "ALIAS",
                         "content": {
-                          "type": "PATTERN",
-                          "value": "Infer",
-                          "flags": "i"
+                          "type": "STRING",
+                          "value": "INFER"
                         },
                         "named": false,
                         "value": "Infer"
@@ -123,9 +120,8 @@
                           {
                             "type": "ALIAS",
                             "content": {
-                              "type": "PATTERN",
-                              "value": "On",
-                              "flags": "i"
+                              "type": "STRING",
+                              "value": "ON"
                             },
                             "named": false,
                             "value": "On"
@@ -133,9 +129,8 @@
                           {
                             "type": "ALIAS",
                             "content": {
-                              "type": "PATTERN",
-                              "value": "Off",
-                              "flags": "i"
+                              "type": "STRING",
+                              "value": "OFF"
                             },
                             "named": false,
                             "value": "Off"
@@ -159,9 +154,8 @@
                   "content": {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "Compare",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "COMPARE"
                     },
                     "named": false,
                     "value": "Compare"
@@ -176,9 +170,8 @@
                       {
                         "type": "ALIAS",
                         "content": {
-                          "type": "PATTERN",
-                          "value": "Binary",
-                          "flags": "i"
+                          "type": "STRING",
+                          "value": "BINARY"
                         },
                         "named": false,
                         "value": "Binary"
@@ -186,9 +179,8 @@
                       {
                         "type": "ALIAS",
                         "content": {
-                          "type": "PATTERN",
-                          "value": "Text",
-                          "flags": "i"
+                          "type": "STRING",
+                          "value": "TEXT"
                         },
                         "named": false,
                         "value": "Text"
@@ -208,9 +200,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Imports",
-            "flags": "i"
+            "type": "STRING",
+            "value": "IMPORTS"
           },
           "named": false,
           "value": "Imports"
@@ -373,9 +364,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "Assembly",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "ASSEMBLY"
                 },
                 "named": false,
                 "value": "Assembly"
@@ -383,9 +373,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "Module",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "MODULE"
                 },
                 "named": false,
                 "value": "Module"
@@ -429,9 +418,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Namespace",
-            "flags": "i"
+            "type": "STRING",
+            "value": "NAMESPACE"
           },
           "named": false,
           "value": "Namespace"
@@ -491,9 +479,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "Namespace",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "NAMESPACE"
                   },
                   "named": false,
                   "value": "Namespace"
@@ -579,9 +566,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Class",
-            "flags": "i"
+            "type": "STRING",
+            "value": "CLASS"
           },
           "named": false,
           "value": "Class"
@@ -657,9 +643,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "Class",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "CLASS"
                   },
                   "named": false,
                   "value": "Class"
@@ -703,9 +688,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Module",
-            "flags": "i"
+            "type": "STRING",
+            "value": "MODULE"
           },
           "named": false,
           "value": "Module"
@@ -781,9 +765,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "Module",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "MODULE"
                   },
                   "named": false,
                   "value": "Module"
@@ -827,9 +810,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Structure",
-            "flags": "i"
+            "type": "STRING",
+            "value": "STRUCTURE"
           },
           "named": false,
           "value": "Structure"
@@ -905,9 +887,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "Structure",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "STRUCTURE"
                   },
                   "named": false,
                   "value": "Structure"
@@ -951,9 +932,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Interface",
-            "flags": "i"
+            "type": "STRING",
+            "value": "INTERFACE"
           },
           "named": false,
           "value": "Interface"
@@ -1029,9 +1009,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "Interface",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "INTERFACE"
                   },
                   "named": false,
                   "value": "Interface"
@@ -1075,9 +1054,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Enum",
-            "flags": "i"
+            "type": "STRING",
+            "value": "ENUM"
           },
           "named": false,
           "value": "Enum"
@@ -1099,9 +1077,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "As",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "AS"
                   },
                   "named": false,
                   "value": "As"
@@ -1168,9 +1145,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "Enum",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "ENUM"
                   },
                   "named": false,
                   "value": "Enum"
@@ -1328,9 +1304,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Inherits",
-            "flags": "i"
+            "type": "STRING",
+            "value": "INHERITS"
           },
           "named": false,
           "value": "Inherits"
@@ -1368,9 +1343,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Implements",
-            "flags": "i"
+            "type": "STRING",
+            "value": "IMPLEMENTS"
           },
           "named": false,
           "value": "Implements"
@@ -1419,9 +1393,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Async",
-            "flags": "i"
+            "type": "STRING",
+            "value": "ASYNC"
           },
           "named": true,
           "value": "modifier"
@@ -1429,9 +1402,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Iterator",
-            "flags": "i"
+            "type": "STRING",
+            "value": "ITERATOR"
           },
           "named": true,
           "value": "modifier"
@@ -1439,9 +1411,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Static",
-            "flags": "i"
+            "type": "STRING",
+            "value": "STATIC"
           },
           "named": true,
           "value": "modifier"
@@ -1449,9 +1420,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Dim",
-            "flags": "i"
+            "type": "STRING",
+            "value": "DIM"
           },
           "named": true,
           "value": "modifier"
@@ -1459,9 +1429,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Const",
-            "flags": "i"
+            "type": "STRING",
+            "value": "CONST"
           },
           "named": true,
           "value": "modifier"
@@ -1486,9 +1455,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "MustOverride",
-            "flags": "i"
+            "type": "STRING",
+            "value": "MUSTOVERRIDE"
           },
           "named": true,
           "value": "modifier"
@@ -1595,9 +1563,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "Sub",
-                "flags": "i"
+                "type": "STRING",
+                "value": "SUB"
               },
               "named": false,
               "value": "Sub"
@@ -1605,9 +1572,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "Function",
-                "flags": "i"
+                "type": "STRING",
+                "value": "FUNCTION"
               },
               "named": false,
               "value": "Function"
@@ -1736,9 +1702,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "Sub",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "SUB"
                   },
                   "named": false,
                   "value": "Sub"
@@ -1746,9 +1711,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "Function",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "FUNCTION"
                   },
                   "named": false,
                   "value": "Function"
@@ -1792,9 +1756,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "Sub",
-                "flags": "i"
+                "type": "STRING",
+                "value": "SUB"
               },
               "named": false,
               "value": "Sub"
@@ -1802,9 +1765,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "Function",
-                "flags": "i"
+                "type": "STRING",
+                "value": "FUNCTION"
               },
               "named": false,
               "value": "Function"
@@ -1933,9 +1895,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "Sub",
-                "flags": "i"
+                "type": "STRING",
+                "value": "SUB"
               },
               "named": false,
               "value": "Sub"
@@ -1943,9 +1904,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "Function",
-                "flags": "i"
+                "type": "STRING",
+                "value": "FUNCTION"
               },
               "named": false,
               "value": "Function"
@@ -2071,9 +2031,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Sub",
-            "flags": "i"
+            "type": "STRING",
+            "value": "SUB"
           },
           "named": false,
           "value": "Sub"
@@ -2084,9 +2043,8 @@
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "New",
-              "flags": "i"
+              "type": "STRING",
+              "value": "NEW"
             },
             "named": false,
             "value": "New"
@@ -2146,9 +2104,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "Sub",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "SUB"
                   },
                   "named": false,
                   "value": "Sub"
@@ -2192,9 +2149,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Operator",
-            "flags": "i"
+            "type": "STRING",
+            "value": "OPERATOR"
           },
           "named": false,
           "value": "Operator"
@@ -2271,9 +2227,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "Like",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "LIKE"
                     },
                     "named": false,
                     "value": "Like"
@@ -2281,9 +2236,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "Mod",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "MOD"
                     },
                     "named": false,
                     "value": "Mod"
@@ -2291,9 +2245,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "And",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "AND"
                     },
                     "named": false,
                     "value": "And"
@@ -2301,9 +2254,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "Or",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "OR"
                     },
                     "named": false,
                     "value": "Or"
@@ -2311,9 +2263,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "Xor",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "XOR"
                     },
                     "named": false,
                     "value": "Xor"
@@ -2321,9 +2272,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "Not",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "NOT"
                     },
                     "named": false,
                     "value": "Not"
@@ -2331,9 +2281,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "CType",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "CTYPE"
                     },
                     "named": false,
                     "value": "CType"
@@ -2341,9 +2290,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "IsTrue",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "ISTRUE"
                     },
                     "named": false,
                     "value": "IsTrue"
@@ -2351,9 +2299,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "IsFalse",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "ISFALSE"
                     },
                     "named": false,
                     "value": "IsFalse"
@@ -2421,9 +2368,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "Operator",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "OPERATOR"
                   },
                   "named": false,
                   "value": "Operator"
@@ -2467,9 +2413,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Property",
-            "flags": "i"
+            "type": "STRING",
+            "value": "PROPERTY"
           },
           "named": false,
           "value": "Property"
@@ -2510,9 +2455,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "As",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "AS"
                       },
                       "named": false,
                       "value": "As"
@@ -2544,9 +2488,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "As",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "AS"
                       },
                       "named": false,
                       "value": "As"
@@ -2662,9 +2605,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "Property",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "PROPERTY"
                           },
                           "named": false,
                           "value": "Property"
@@ -2712,9 +2654,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Property",
-            "flags": "i"
+            "type": "STRING",
+            "value": "PROPERTY"
           },
           "named": false,
           "value": "Property"
@@ -2755,9 +2696,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "As",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "AS"
                       },
                       "named": false,
                       "value": "As"
@@ -2789,9 +2729,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "As",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "AS"
                       },
                       "named": false,
                       "value": "As"
@@ -2889,9 +2828,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Property",
-            "flags": "i"
+            "type": "STRING",
+            "value": "PROPERTY"
           },
           "named": false,
           "value": "Property"
@@ -2932,9 +2870,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "As",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "AS"
                       },
                       "named": false,
                       "value": "As"
@@ -2966,9 +2903,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "As",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "AS"
                       },
                       "named": false,
                       "value": "As"
@@ -3072,9 +3008,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "Get",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "GET"
                 },
                 "named": false,
                 "value": "Get"
@@ -3082,9 +3017,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "Set",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "SET"
                 },
                 "named": false,
                 "value": "Set"
@@ -3146,9 +3080,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "Get",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "GET"
                   },
                   "named": false,
                   "value": "Get"
@@ -3156,9 +3089,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "Set",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "SET"
                   },
                   "named": false,
                   "value": "Set"
@@ -3202,9 +3134,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Event",
-            "flags": "i"
+            "type": "STRING",
+            "value": "EVENT"
           },
           "named": false,
           "value": "Event"
@@ -3229,9 +3160,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "As",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "AS"
                       },
                       "named": false,
                       "value": "As"
@@ -3312,9 +3242,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Custom",
-            "flags": "i"
+            "type": "STRING",
+            "value": "CUSTOM"
           },
           "named": false,
           "value": "Custom"
@@ -3322,9 +3251,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Event",
-            "flags": "i"
+            "type": "STRING",
+            "value": "EVENT"
           },
           "named": false,
           "value": "Event"
@@ -3340,9 +3268,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "As",
-            "flags": "i"
+            "type": "STRING",
+            "value": "AS"
           },
           "named": false,
           "value": "As"
@@ -3418,9 +3345,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "Event",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "EVENT"
                   },
                   "named": false,
                   "value": "Event"
@@ -3454,9 +3380,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "AddHandler",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "ADDHANDLER"
                 },
                 "named": false,
                 "value": "AddHandler"
@@ -3464,9 +3389,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "RemoveHandler",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "REMOVEHANDLER"
                 },
                 "named": false,
                 "value": "RemoveHandler"
@@ -3474,9 +3398,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "RaiseEvent",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "RAISEEVENT"
                 },
                 "named": false,
                 "value": "RaiseEvent"
@@ -3530,9 +3453,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "AddHandler",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "ADDHANDLER"
                   },
                   "named": false,
                   "value": "AddHandler"
@@ -3540,9 +3462,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "RemoveHandler",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "REMOVEHANDLER"
                   },
                   "named": false,
                   "value": "RemoveHandler"
@@ -3550,9 +3471,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "RaiseEvent",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "RAISEEVENT"
                   },
                   "named": false,
                   "value": "RaiseEvent"
@@ -3596,9 +3516,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Delegate",
-            "flags": "i"
+            "type": "STRING",
+            "value": "DELEGATE"
           },
           "named": false,
           "value": "Delegate"
@@ -3609,9 +3528,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "Sub",
-                "flags": "i"
+                "type": "STRING",
+                "value": "SUB"
               },
               "named": false,
               "value": "Sub"
@@ -3619,9 +3537,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "Function",
-                "flags": "i"
+                "type": "STRING",
+                "value": "FUNCTION"
               },
               "named": false,
               "value": "Function"
@@ -3715,9 +3632,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Declare",
-            "flags": "i"
+            "type": "STRING",
+            "value": "DECLARE"
           },
           "named": false,
           "value": "Declare"
@@ -3734,9 +3650,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "Ansi",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "ANSI"
                     },
                     "named": false,
                     "value": "Ansi"
@@ -3744,9 +3659,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "Unicode",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "UNICODE"
                     },
                     "named": false,
                     "value": "Unicode"
@@ -3754,9 +3668,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "Auto",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "AUTO"
                     },
                     "named": false,
                     "value": "Auto"
@@ -3775,9 +3688,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "Sub",
-                "flags": "i"
+                "type": "STRING",
+                "value": "SUB"
               },
               "named": false,
               "value": "Sub"
@@ -3785,9 +3697,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "Function",
-                "flags": "i"
+                "type": "STRING",
+                "value": "FUNCTION"
               },
               "named": false,
               "value": "Function"
@@ -3805,9 +3716,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Lib",
-            "flags": "i"
+            "type": "STRING",
+            "value": "LIB"
           },
           "named": false,
           "value": "Lib"
@@ -3829,9 +3739,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "Alias",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "ALIAS"
                   },
                   "named": false,
                   "value": "Alias"
@@ -3887,9 +3796,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "As",
-            "flags": "i"
+            "type": "STRING",
+            "value": "AS"
           },
           "named": false,
           "value": "As"
@@ -3921,9 +3829,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Handles",
-            "flags": "i"
+            "type": "STRING",
+            "value": "HANDLES"
           },
           "named": false,
           "value": "Handles"
@@ -4011,9 +3918,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Implements",
-            "flags": "i"
+            "type": "STRING",
+            "value": "IMPLEMENTS"
           },
           "named": false,
           "value": "Implements"
@@ -4179,9 +4085,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "As",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "AS"
                   },
                   "named": false,
                   "value": "As"
@@ -4243,9 +4148,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Of",
-            "flags": "i"
+            "type": "STRING",
+            "value": "OF"
           },
           "named": false,
           "value": "Of"
@@ -4296,9 +4200,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "In",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "IN"
                     },
                     "named": false,
                     "value": "In"
@@ -4306,9 +4209,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "Out",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "OUT"
                     },
                     "named": false,
                     "value": "Out"
@@ -4338,9 +4240,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "As",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "AS"
                   },
                   "named": false,
                   "value": "As"
@@ -4479,9 +4380,8 @@
                   "content": {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "Return",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "RETURN"
                     },
                     "named": false,
                     "value": "Return"
@@ -4576,9 +4476,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "As",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "AS"
                           },
                           "named": false,
                           "value": "As"
@@ -4599,9 +4498,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "As",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "AS"
                           },
                           "named": false,
                           "value": "As"
@@ -4895,9 +4793,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "Dim",
-              "flags": "i"
+              "type": "STRING",
+              "value": "DIM"
             },
             "named": true,
             "value": "modifier"
@@ -4905,9 +4802,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "Const",
-              "flags": "i"
+              "type": "STRING",
+              "value": "CONST"
             },
             "named": true,
             "value": "modifier"
@@ -4915,9 +4811,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "Static",
-              "flags": "i"
+              "type": "STRING",
+              "value": "STATIC"
             },
             "named": true,
             "value": "modifier"
@@ -5018,9 +4913,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Call",
-            "flags": "i"
+            "type": "STRING",
+            "value": "CALL"
           },
           "named": false,
           "value": "Call"
@@ -5037,9 +4931,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Exit",
-            "flags": "i"
+            "type": "STRING",
+            "value": "EXIT"
           },
           "named": false,
           "value": "Exit"
@@ -5053,9 +4946,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "Sub",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "SUB"
                 },
                 "named": false,
                 "value": "Sub"
@@ -5063,9 +4955,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "Function",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "FUNCTION"
                 },
                 "named": false,
                 "value": "Function"
@@ -5073,9 +4964,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "Property",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "PROPERTY"
                 },
                 "named": false,
                 "value": "Property"
@@ -5083,9 +4973,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "Operator",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "OPERATOR"
                 },
                 "named": false,
                 "value": "Operator"
@@ -5093,9 +4982,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "For",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "FOR"
                 },
                 "named": false,
                 "value": "For"
@@ -5103,9 +4991,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "Do",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "DO"
                 },
                 "named": false,
                 "value": "Do"
@@ -5113,9 +5000,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "While",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "WHILE"
                 },
                 "named": false,
                 "value": "While"
@@ -5123,9 +5009,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "Select",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "SELECT"
                 },
                 "named": false,
                 "value": "Select"
@@ -5133,9 +5018,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "Try",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "TRY"
                 },
                 "named": false,
                 "value": "Try"
@@ -5151,9 +5035,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Continue",
-            "flags": "i"
+            "type": "STRING",
+            "value": "CONTINUE"
           },
           "named": false,
           "value": "Continue"
@@ -5167,9 +5050,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "For",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "FOR"
                 },
                 "named": false,
                 "value": "For"
@@ -5177,9 +5059,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "Do",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "DO"
                 },
                 "named": false,
                 "value": "Do"
@@ -5187,9 +5068,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "While",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "WHILE"
                 },
                 "named": false,
                 "value": "While"
@@ -5208,9 +5088,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "Return",
-              "flags": "i"
+              "type": "STRING",
+              "value": "RETURN"
             },
             "named": false,
             "value": "Return"
@@ -5239,9 +5118,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "Throw",
-              "flags": "i"
+              "type": "STRING",
+              "value": "THROW"
             },
             "named": false,
             "value": "Throw"
@@ -5267,9 +5145,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "GoTo",
-            "flags": "i"
+            "type": "STRING",
+            "value": "GOTO"
           },
           "named": false,
           "value": "GoTo"
@@ -5324,9 +5201,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "On",
-            "flags": "i"
+            "type": "STRING",
+            "value": "ON"
           },
           "named": false,
           "value": "On"
@@ -5334,9 +5210,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Error",
-            "flags": "i"
+            "type": "STRING",
+            "value": "ERROR"
           },
           "named": false,
           "value": "Error"
@@ -5350,9 +5225,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "Resume",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "RESUME"
                   },
                   "named": false,
                   "value": "Resume"
@@ -5360,9 +5234,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "Next",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "NEXT"
                   },
                   "named": false,
                   "value": "Next"
@@ -5375,9 +5248,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "GoTo",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "GOTO"
                   },
                   "named": false,
                   "value": "GoTo"
@@ -5423,9 +5295,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "Resume",
-              "flags": "i"
+              "type": "STRING",
+              "value": "RESUME"
             },
             "named": false,
             "value": "Resume"
@@ -5439,9 +5310,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "Next",
-                      "flags": "i"
+                      "type": "STRING",
+                      "value": "NEXT"
                     },
                     "named": false,
                     "value": "Next"
@@ -5483,9 +5353,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "Erase",
-              "flags": "i"
+              "type": "STRING",
+              "value": "ERASE"
             },
             "named": false,
             "value": "Erase"
@@ -5527,9 +5396,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "ReDim",
-              "flags": "i"
+              "type": "STRING",
+              "value": "REDIM"
             },
             "named": false,
             "value": "ReDim"
@@ -5540,9 +5408,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "Preserve",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "PRESERVE"
                 },
                 "named": false,
                 "value": "Preserve"
@@ -5586,9 +5453,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "AddHandler",
-            "flags": "i"
+            "type": "STRING",
+            "value": "ADDHANDLER"
           },
           "named": false,
           "value": "AddHandler"
@@ -5621,9 +5487,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "RemoveHandler",
-            "flags": "i"
+            "type": "STRING",
+            "value": "REMOVEHANDLER"
           },
           "named": false,
           "value": "RemoveHandler"
@@ -5656,9 +5521,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "RaiseEvent",
-            "flags": "i"
+            "type": "STRING",
+            "value": "RAISEEVENT"
           },
           "named": false,
           "value": "RaiseEvent"
@@ -5695,9 +5559,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Yield",
-            "flags": "i"
+            "type": "STRING",
+            "value": "YIELD"
           },
           "named": false,
           "value": "Yield"
@@ -5717,9 +5580,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "If",
-              "flags": "i"
+              "type": "STRING",
+              "value": "IF"
             },
             "named": false,
             "value": "If"
@@ -5735,9 +5597,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "Then",
-              "flags": "i"
+              "type": "STRING",
+              "value": "THEN"
             },
             "named": false,
             "value": "Then"
@@ -5813,9 +5674,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "Else",
-              "flags": "i"
+              "type": "STRING",
+              "value": "ELSE"
             },
             "named": false,
             "value": "Else"
@@ -5842,9 +5702,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "If",
-            "flags": "i"
+            "type": "STRING",
+            "value": "IF"
           },
           "named": false,
           "value": "If"
@@ -5863,9 +5722,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "Then",
-                "flags": "i"
+                "type": "STRING",
+                "value": "THEN"
               },
               "named": false,
               "value": "Then"
@@ -5932,9 +5790,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "If",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "IF"
                   },
                   "named": false,
                   "value": "If"
@@ -5954,9 +5811,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "ElseIf",
-                "flags": "i"
+                "type": "STRING",
+                "value": "ELSEIF"
               },
               "named": false,
               "value": "ElseIf"
@@ -5967,9 +5823,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "Else",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "ELSE"
                   },
                   "named": false,
                   "value": "Else"
@@ -5977,9 +5832,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "If",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "IF"
                   },
                   "named": false,
                   "value": "If"
@@ -6002,9 +5856,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "Then",
-                "flags": "i"
+                "type": "STRING",
+                "value": "THEN"
               },
               "named": false,
               "value": "Then"
@@ -6042,9 +5895,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Else",
-            "flags": "i"
+            "type": "STRING",
+            "value": "ELSE"
           },
           "named": false,
           "value": "Else"
@@ -6077,9 +5929,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Select",
-            "flags": "i"
+            "type": "STRING",
+            "value": "SELECT"
           },
           "named": false,
           "value": "Select"
@@ -6090,9 +5941,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "Case",
-                "flags": "i"
+                "type": "STRING",
+                "value": "CASE"
               },
               "named": false,
               "value": "Case"
@@ -6151,9 +6001,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "Select",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "SELECT"
                   },
                   "named": false,
                   "value": "Select"
@@ -6170,9 +6019,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Case",
-            "flags": "i"
+            "type": "STRING",
+            "value": "CASE"
           },
           "named": false,
           "value": "Case"
@@ -6230,9 +6078,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Case",
-            "flags": "i"
+            "type": "STRING",
+            "value": "CASE"
           },
           "named": false,
           "value": "Case"
@@ -6240,9 +6087,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Else",
-            "flags": "i"
+            "type": "STRING",
+            "value": "ELSE"
           },
           "named": false,
           "value": "Else"
@@ -6294,9 +6140,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "To",
-                "flags": "i"
+                "type": "STRING",
+                "value": "TO"
               },
               "named": false,
               "value": "To"
@@ -6320,9 +6165,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "Is",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "IS"
                   },
                   "named": false,
                   "value": "Is"
@@ -6419,9 +6263,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "For",
-            "flags": "i"
+            "type": "STRING",
+            "value": "FOR"
           },
           "named": false,
           "value": "For"
@@ -6445,9 +6288,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "To",
-            "flags": "i"
+            "type": "STRING",
+            "value": "TO"
           },
           "named": false,
           "value": "To"
@@ -6469,9 +6311,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "Step",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "STEP"
                   },
                   "named": false,
                   "value": "Step"
@@ -6507,9 +6348,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "For",
-            "flags": "i"
+            "type": "STRING",
+            "value": "FOR"
           },
           "named": false,
           "value": "For"
@@ -6517,9 +6357,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Each",
-            "flags": "i"
+            "type": "STRING",
+            "value": "EACH"
           },
           "named": false,
           "value": "Each"
@@ -6531,9 +6370,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "In",
-            "flags": "i"
+            "type": "STRING",
+            "value": "IN"
           },
           "named": false,
           "value": "In"
@@ -6675,9 +6513,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "For",
-            "flags": "i"
+            "type": "STRING",
+            "value": "FOR"
           },
           "named": false,
           "value": "For"
@@ -6701,9 +6538,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "To",
-            "flags": "i"
+            "type": "STRING",
+            "value": "TO"
           },
           "named": false,
           "value": "To"
@@ -6725,9 +6561,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "Step",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "STEP"
                   },
                   "named": false,
                   "value": "Step"
@@ -6779,9 +6614,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "For",
-            "flags": "i"
+            "type": "STRING",
+            "value": "FOR"
           },
           "named": false,
           "value": "For"
@@ -6789,9 +6623,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Each",
-            "flags": "i"
+            "type": "STRING",
+            "value": "EACH"
           },
           "named": false,
           "value": "Each"
@@ -6803,9 +6636,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "In",
-            "flags": "i"
+            "type": "STRING",
+            "value": "IN"
           },
           "named": false,
           "value": "In"
@@ -6850,9 +6682,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Next",
-            "flags": "i"
+            "type": "STRING",
+            "value": "NEXT"
           },
           "named": false,
           "value": "Next"
@@ -6869,9 +6700,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "For",
-            "flags": "i"
+            "type": "STRING",
+            "value": "FOR"
           },
           "named": false,
           "value": "For"
@@ -6895,9 +6725,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "To",
-            "flags": "i"
+            "type": "STRING",
+            "value": "TO"
           },
           "named": false,
           "value": "To"
@@ -6919,9 +6748,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "Step",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "STEP"
                   },
                   "named": false,
                   "value": "Step"
@@ -6957,9 +6785,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "For",
-            "flags": "i"
+            "type": "STRING",
+            "value": "FOR"
           },
           "named": false,
           "value": "For"
@@ -6967,9 +6794,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Each",
-            "flags": "i"
+            "type": "STRING",
+            "value": "EACH"
           },
           "named": false,
           "value": "Each"
@@ -6981,9 +6807,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "In",
-            "flags": "i"
+            "type": "STRING",
+            "value": "IN"
           },
           "named": false,
           "value": "In"
@@ -7026,9 +6851,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "As",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "AS"
                   },
                   "named": false,
                   "value": "As"
@@ -7059,9 +6883,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "Next",
-              "flags": "i"
+              "type": "STRING",
+              "value": "NEXT"
             },
             "named": false,
             "value": "Next"
@@ -7087,9 +6910,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "While",
-            "flags": "i"
+            "type": "STRING",
+            "value": "WHILE"
           },
           "named": false,
           "value": "While"
@@ -7140,9 +6962,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "While",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "WHILE"
                   },
                   "named": false,
                   "value": "While"
@@ -7159,9 +6980,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Do",
-            "flags": "i"
+            "type": "STRING",
+            "value": "DO"
           },
           "named": false,
           "value": "Do"
@@ -7201,9 +7021,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Loop",
-            "flags": "i"
+            "type": "STRING",
+            "value": "LOOP"
           },
           "named": false,
           "value": "Loop"
@@ -7234,9 +7053,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "While",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "WHILE"
                 },
                 "named": false,
                 "value": "While"
@@ -7244,9 +7062,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "Until",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "UNTIL"
                 },
                 "named": false,
                 "value": "Until"
@@ -7270,9 +7087,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Try",
-            "flags": "i"
+            "type": "STRING",
+            "value": "TRY"
           },
           "named": false,
           "value": "Try"
@@ -7334,9 +7150,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "Try",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "TRY"
                   },
                   "named": false,
                   "value": "Try"
@@ -7353,9 +7168,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Catch",
-            "flags": "i"
+            "type": "STRING",
+            "value": "CATCH"
           },
           "named": false,
           "value": "Catch"
@@ -7383,9 +7197,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "As",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "AS"
                           },
                           "named": false,
                           "value": "As"
@@ -7421,9 +7234,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "When",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "WHEN"
                   },
                   "named": false,
                   "value": "When"
@@ -7471,9 +7283,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Finally",
-            "flags": "i"
+            "type": "STRING",
+            "value": "FINALLY"
           },
           "named": false,
           "value": "Finally"
@@ -7506,9 +7317,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "With",
-            "flags": "i"
+            "type": "STRING",
+            "value": "WITH"
           },
           "named": false,
           "value": "With"
@@ -7559,9 +7369,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "With",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "WITH"
                   },
                   "named": false,
                   "value": "With"
@@ -7578,9 +7387,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Using",
-            "flags": "i"
+            "type": "STRING",
+            "value": "USING"
           },
           "named": false,
           "value": "Using"
@@ -7669,9 +7477,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "Using",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "USING"
                   },
                   "named": false,
                   "value": "Using"
@@ -7688,9 +7495,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "SyncLock",
-            "flags": "i"
+            "type": "STRING",
+            "value": "SYNCLOCK"
           },
           "named": false,
           "value": "SyncLock"
@@ -7741,9 +7547,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "SyncLock",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "SYNCLOCK"
                   },
                   "named": false,
                   "value": "SyncLock"
@@ -7802,9 +7607,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "From",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "FROM"
                 },
                 "named": false,
                 "value": "From"
@@ -7812,9 +7616,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "Aggregate",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "AGGREGATE"
                 },
                 "named": false,
                 "value": "Aggregate"
@@ -7822,9 +7625,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "Async",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "ASYNC"
                 },
                 "named": false,
                 "value": "Async"
@@ -7832,9 +7634,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "Iterator",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "ITERATOR"
                 },
                 "named": false,
                 "value": "Iterator"
@@ -7957,9 +7758,8 @@
     "me": {
       "type": "ALIAS",
       "content": {
-        "type": "PATTERN",
-        "value": "Me",
-        "flags": "i"
+        "type": "STRING",
+        "value": "ME"
       },
       "named": false,
       "value": "Me"
@@ -7967,9 +7767,8 @@
     "my_base": {
       "type": "ALIAS",
       "content": {
-        "type": "PATTERN",
-        "value": "MyBase",
-        "flags": "i"
+        "type": "STRING",
+        "value": "MYBASE"
       },
       "named": false,
       "value": "MyBase"
@@ -7977,9 +7776,8 @@
     "my_class": {
       "type": "ALIAS",
       "content": {
-        "type": "PATTERN",
-        "value": "MyClass",
-        "flags": "i"
+        "type": "STRING",
+        "value": "MYCLASS"
       },
       "named": false,
       "value": "MyClass"
@@ -8286,9 +8084,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "To",
-            "flags": "i"
+            "type": "STRING",
+            "value": "TO"
           },
           "named": false,
           "value": "To"
@@ -8434,9 +8231,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "Mod",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "MOD"
                   },
                   "named": false,
                   "value": "Mod"
@@ -8620,9 +8416,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "Is",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "IS"
                           },
                           "named": false,
                           "value": "Is"
@@ -8630,9 +8425,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "IsNot",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "ISNOT"
                           },
                           "named": false,
                           "value": "IsNot"
@@ -8640,9 +8434,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "Like",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "LIKE"
                           },
                           "named": false,
                           "value": "Like"
@@ -8686,9 +8479,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "And",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "AND"
                       },
                       "named": false,
                       "value": "And"
@@ -8696,9 +8488,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "AndAlso",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "ANDALSO"
                       },
                       "named": false,
                       "value": "AndAlso"
@@ -8740,9 +8531,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "Or",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "OR"
                       },
                       "named": false,
                       "value": "Or"
@@ -8750,9 +8540,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "OrElse",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "ORELSE"
                       },
                       "named": false,
                       "value": "OrElse"
@@ -8791,9 +8580,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "Xor",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "XOR"
                   },
                   "named": false,
                   "value": "Xor"
@@ -8861,9 +8649,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "Not",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "NOT"
                   },
                   "named": false,
                   "value": "Not"
@@ -8892,9 +8679,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "AddressOf",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "ADDRESSOF"
                   },
                   "named": false,
                   "value": "AddressOf"
@@ -8922,9 +8708,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "Await",
-              "flags": "i"
+              "type": "STRING",
+              "value": "AWAIT"
             },
             "named": false,
             "value": "Await"
@@ -8945,9 +8730,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "TypeOf",
-              "flags": "i"
+              "type": "STRING",
+              "value": "TYPEOF"
             },
             "named": false,
             "value": "TypeOf"
@@ -8969,9 +8753,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "Is",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "IS"
                   },
                   "named": false,
                   "value": "Is"
@@ -8979,9 +8762,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "IsNot",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "ISNOT"
                   },
                   "named": false,
                   "value": "IsNot"
@@ -9009,9 +8791,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "New",
-              "flags": "i"
+              "type": "STRING",
+              "value": "NEW"
             },
             "named": false,
             "value": "New"
@@ -9063,9 +8844,8 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "PATTERN",
-                            "value": "From",
-                            "flags": "i"
+                            "type": "STRING",
+                            "value": "FROM"
                           },
                           "named": false,
                           "value": "From"
@@ -9097,9 +8877,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "New",
-            "flags": "i"
+            "type": "STRING",
+            "value": "NEW"
           },
           "named": false,
           "value": "New"
@@ -9120,9 +8899,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "With",
-            "flags": "i"
+            "type": "STRING",
+            "value": "WITH"
           },
           "named": false,
           "value": "With"
@@ -9174,9 +8952,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "Key",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "KEY"
                   },
                   "named": false,
                   "value": "Key"
@@ -9221,9 +8998,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "Key",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "KEY"
                   },
                   "named": false,
                   "value": "Key"
@@ -9320,9 +9096,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "CType",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "CTYPE"
                 },
                 "named": false,
                 "value": "CType"
@@ -9330,9 +9105,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "DirectCast",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "DIRECTCAST"
                 },
                 "named": false,
                 "value": "DirectCast"
@@ -9340,9 +9114,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "TryCast",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "TRYCAST"
                 },
                 "named": false,
                 "value": "TryCast"
@@ -9420,9 +9193,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "GetType",
-            "flags": "i"
+            "type": "STRING",
+            "value": "GETTYPE"
           },
           "named": false,
           "value": "GetType"
@@ -9451,9 +9223,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "NameOf",
-            "flags": "i"
+            "type": "STRING",
+            "value": "NAMEOF"
           },
           "named": false,
           "value": "NameOf"
@@ -9485,9 +9256,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "If",
-              "flags": "i"
+              "type": "STRING",
+              "value": "IF"
             },
             "named": false,
             "value": "If"
@@ -9544,9 +9314,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "If",
-              "flags": "i"
+              "type": "STRING",
+              "value": "IF"
             },
             "named": false,
             "value": "If"
@@ -9615,9 +9384,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "Function",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "FUNCTION"
                 },
                 "named": false,
                 "value": "Function"
@@ -9671,9 +9439,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "Sub",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "SUB"
                 },
                 "named": false,
                 "value": "Sub"
@@ -9727,9 +9494,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "Function",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "FUNCTION"
                   },
                   "named": false,
                   "value": "Function"
@@ -9737,9 +9503,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "Sub",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "SUB"
                   },
                   "named": false,
                   "value": "Sub"
@@ -9763,9 +9528,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "As",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "AS"
                       },
                       "named": false,
                       "value": "As"
@@ -9823,9 +9587,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "Function",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "FUNCTION"
                       },
                       "named": false,
                       "value": "Function"
@@ -9833,9 +9596,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "Sub",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "SUB"
                       },
                       "named": false,
                       "value": "Sub"
@@ -9856,9 +9618,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "Async",
-              "flags": "i"
+              "type": "STRING",
+              "value": "ASYNC"
             },
             "named": true,
             "value": "modifier"
@@ -9866,9 +9627,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "Iterator",
-              "flags": "i"
+              "type": "STRING",
+              "value": "ITERATOR"
             },
             "named": true,
             "value": "modifier"
@@ -10013,9 +9773,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "From",
-              "flags": "i"
+              "type": "STRING",
+              "value": "FROM"
             },
             "named": false,
             "value": "From"
@@ -10057,9 +9816,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "Aggregate",
-              "flags": "i"
+              "type": "STRING",
+              "value": "AGGREGATE"
             },
             "named": false,
             "value": "Aggregate"
@@ -10140,9 +9898,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "As",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "AS"
                   },
                   "named": false,
                   "value": "As"
@@ -10165,9 +9922,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "In",
-            "flags": "i"
+            "type": "STRING",
+            "value": "IN"
           },
           "named": false,
           "value": "In"
@@ -10188,9 +9944,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Where",
-            "flags": "i"
+            "type": "STRING",
+            "value": "WHERE"
           },
           "named": false,
           "value": "Where"
@@ -10210,9 +9965,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "Select",
-              "flags": "i"
+              "type": "STRING",
+              "value": "SELECT"
             },
             "named": false,
             "value": "Select"
@@ -10259,9 +10013,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "Order",
-              "flags": "i"
+              "type": "STRING",
+              "value": "ORDER"
             },
             "named": false,
             "value": "Order"
@@ -10269,9 +10022,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "By",
-              "flags": "i"
+              "type": "STRING",
+              "value": "BY"
             },
             "named": false,
             "value": "By"
@@ -10326,9 +10078,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "Ascending",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "ASCENDING"
                       },
                       "named": false,
                       "value": "Ascending"
@@ -10336,9 +10087,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "Descending",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "DESCENDING"
                       },
                       "named": false,
                       "value": "Descending"
@@ -10360,9 +10110,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Group",
-            "flags": "i"
+            "type": "STRING",
+            "value": "GROUP"
           },
           "named": false,
           "value": "Group"
@@ -10407,9 +10156,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "By",
-            "flags": "i"
+            "type": "STRING",
+            "value": "BY"
           },
           "named": false,
           "value": "By"
@@ -10458,9 +10206,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "Join",
-              "flags": "i"
+              "type": "STRING",
+              "value": "JOIN"
             },
             "named": false,
             "value": "Join"
@@ -10479,9 +10226,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "On",
-              "flags": "i"
+              "type": "STRING",
+              "value": "ON"
             },
             "named": false,
             "value": "On"
@@ -10498,9 +10244,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "And",
-                    "flags": "i"
+                    "type": "STRING",
+                    "value": "AND"
                   },
                   "named": false,
                   "value": "And"
@@ -10529,9 +10274,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Equals",
-            "flags": "i"
+            "type": "STRING",
+            "value": "EQUALS"
           },
           "named": false,
           "value": "Equals"
@@ -10552,9 +10296,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Group",
-            "flags": "i"
+            "type": "STRING",
+            "value": "GROUP"
           },
           "named": false,
           "value": "Group"
@@ -10562,9 +10305,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Join",
-            "flags": "i"
+            "type": "STRING",
+            "value": "JOIN"
           },
           "named": false,
           "value": "Join"
@@ -10576,9 +10318,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "On",
-            "flags": "i"
+            "type": "STRING",
+            "value": "ON"
           },
           "named": false,
           "value": "On"
@@ -10595,9 +10336,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "And",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "AND"
                 },
                 "named": false,
                 "value": "And"
@@ -10624,9 +10364,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "Into",
-              "flags": "i"
+              "type": "STRING",
+              "value": "INTO"
             },
             "named": false,
             "value": "Into"
@@ -10689,9 +10428,8 @@
                     {
                       "type": "ALIAS",
                       "content": {
-                        "type": "PATTERN",
-                        "value": "Group",
-                        "flags": "i"
+                        "type": "STRING",
+                        "value": "GROUP"
                       },
                       "named": false,
                       "value": "Group"
@@ -10709,9 +10447,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Group",
-            "flags": "i"
+            "type": "STRING",
+            "value": "GROUP"
           },
           "named": false,
           "value": "Group"
@@ -10731,9 +10468,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "PATTERN",
-              "value": "Let",
-              "flags": "i"
+              "type": "STRING",
+              "value": "LET"
             },
             "named": false,
             "value": "Let"
@@ -10820,9 +10556,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "Skip",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "SKIP"
                 },
                 "named": false,
                 "value": "Skip"
@@ -10830,9 +10565,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PATTERN",
-                  "value": "Take",
-                  "flags": "i"
+                  "type": "STRING",
+                  "value": "TAKE"
                 },
                 "named": false,
                 "value": "Take"
@@ -10846,9 +10580,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "While",
-                "flags": "i"
+                "type": "STRING",
+                "value": "WHILE"
               },
               "named": false,
               "value": "While"
@@ -10956,9 +10689,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "As",
-                "flags": "i"
+                "type": "STRING",
+                "value": "AS"
               },
               "named": false,
               "value": "As"
@@ -11070,9 +10802,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Of",
-            "flags": "i"
+            "type": "STRING",
+            "value": "OF"
           },
           "named": false,
           "value": "Of"
@@ -11193,9 +10924,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "New",
-            "flags": "i"
+            "type": "STRING",
+            "value": "NEW"
           },
           "named": false,
           "value": "New"
@@ -11203,9 +10933,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Class",
-            "flags": "i"
+            "type": "STRING",
+            "value": "CLASS"
           },
           "named": false,
           "value": "Class"
@@ -11213,9 +10942,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "Structure",
-            "flags": "i"
+            "type": "STRING",
+            "value": "STRUCTURE"
           },
           "named": false,
           "value": "Structure"
