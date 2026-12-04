@@ -8,18 +8,8 @@ export function comma_sep1(rule) {
   return sep1(rule, ',');
 }
 
-// A case-insensitive keyword. VB keywords match in any letter case, so each
-// one is a regular expression with the `i` flag, aliased to its usual
-// spelling so queries and trees read `"Dim"` rather than a pattern. The
-// grammar's `word` rule makes tree-sitter treat these as keywords: a keyword
-// is produced only where the parser can accept it, so a member name such as
-// `x.Select` or a variable named `text` still lexes as an identifier.
-const keywords = new Map();
 export function kw(word) {
-  if (!keywords.has(word)) {
-    keywords.set(word, alias(new RegExp(word, 'i'), word));
-  }
-  return keywords.get(word);
+  return alias(word.toUpperCase(), word);
 }
 
 // One keyword from a list.
@@ -38,7 +28,7 @@ export function keyword_token(...words) {
 
 // A `modifier` leaf for a word that other rules also use as a keyword.
 export function modifier_keyword($, word) {
-  return alias(new RegExp(word, 'i'), $.modifier);
+  return alias(word.toUpperCase(), $.modifier);
 }
 
 // `End <keyword>`, closing a block. The scanner emits the `End` only when a
