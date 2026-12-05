@@ -58,6 +58,13 @@ clone docs https://github.com/dotnet/docs cfe47a12d9dd3876736b0f16253883bce31942
 clone roslyn https://github.com/dotnet/roslyn e164690274becbc5c503382ad1897efc21012bf2 \
   '/src/Compilers/VisualBasic/Portable/**/*.vb' '/src/Workspaces/VisualBasic/**/*.vb'
 
+# GPL-3.0-or-later
+clone dwsim https://github.com/DanWBR/dwsim 1abf72d1b6b41d3e9a8cc770d3cc4e8fc76e5766 \
+  '/DWSIM.FlowsheetSolver/**/*.vb' '!/DWSIM.FlowsheetSolver/My Project/' \
+  '/DWSIM.SharedClasses/BaseClass/**/*.vb' '/DWSIM.SharedClasses/Flowsheet/**/*.vb' \
+  '/DWSIM.SharedClasses/SimulationCharts/**/*.vb' '/DWSIM.Thermodynamics/BaseClasses/**/*.vb' \
+  '/DWSIM.Thermodynamics/PropertyPackages/**/*.vb' '!/DWSIM.Thermodynamics/PropertyPackages/Models/**'
+
 files=$(mktemp)
 output=$(mktemp)
 failures=$(mktemp)
