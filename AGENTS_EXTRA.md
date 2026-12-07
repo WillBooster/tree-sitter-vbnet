@@ -1,8 +1,18 @@
 ## Maintenance Scope
 
-This fork maintains only full parsing:
+This fork maintains only full parsing, and keeps the parser small and fast. When these conflict, prefer, in order: the properties below, a smaller Wasm built by `bun run build-wasm`, then a faster parse. To measure the cost of a syntax feature, compare the same parser with and without that feature. Compare the built Wasm sizes. For parse time, compare medians from interleaved runs on the `script/parse-examples` files.
 
-- A full parse of valid input yields a correct tree.
-- Invalid input yields `ERROR` or `MISSING` nodes, and parsing never crashes or hangs and takes time linear in the input size.
+Judge syntax against the latest stable version of each supported language or dialect. Where versions conflict, use that version’s interpretation. Syntax valid only in older versions may yield `ERROR` or `MISSING` nodes. Do not add version-specific rules solely to preserve an older interpretation.
+
+- Any input parses without crashing or hanging, in time linear in its size.
+- Valid input never yields an incorrect tree without `ERROR` or `MISSING` nodes.
+- Valid input in the files `script/parse-examples` parses yields a correct tree.
+- Other valid input yields a correct tree by default. Consider dropping support for syntax only when it is absent from `script/parse-examples` and a search of real-world projects finds at most a handful that use it. Tests, conformance suites, documentation, and deliberately unusual fixtures do not establish real-world use. In the PR, record the search and explain why the measured savings justify the loss of coverage.
+- Parse conditional compilation as written, without requiring project build settings. For each conditional outside opaque text, preserve enough structure for a formatter to locate its `#If`, `#ElseIf`, `#Else`, `#End If` directives and the source extent of each branch from the tree and original text. A branch the parser leaves unselected may remain opaque, including its nested directives; preserve its exact source extent. After `#End If`, keep declarations and statements in their source-determined scopes so linting and metrics can resume even when a branch is opaque.
+- Syntax supplied only by external preprocessing is outside the written-source guarantee. Add optional support for a common form when the improvement to parsing real-world code justifies the measured cost. Record any example files that fail to parse because they require external preprocessing in the known failures and explain them in the PR.
+- Invalid input need not yield `ERROR` or `MISSING` nodes. Do not add rules, conflicts, lexical states, or external-scanner state only to reject it, and remove existing ones that grow the Wasm or slow the parse.
+- Never add a test asserting that valid syntax yields `ERROR` or `MISSING` nodes, and delete existing ones.
+
+`script/parse-examples` pins repositories that represent how the language is written in production: applications as well as libraries, and each major dialect or framework, not only test suites. When a common kind of real-world code is missing, add a repository for it. Choose only repositories under an OSI-approved license, pin each to a commit, and clone it at run time instead of committing it. Files committed under `examples/` as inputs to parser generation must also come from sources under an OSI-approved license, with each file's origin and license text kept beside it. Write `test/corpus` cases afresh as minimal reproductions instead of copying code from those repositories or any other third-party source.
 
 The shape of the tree (node types, field names, and the trees that error recovery produces) may change whenever that serves the properties above; adapting to such changes is the responsibility of each user of this fork, so do not weigh effects on any user, but mark a commit that changes the shape as breaking (`!`) so it is released as a new major version. This fork ships no queries (highlights, locals, injections, tags); do not add them. Do not implement, fix, or test incremental parsing (edits, reuse of an old tree, or agreement between incremental and fresh parses), and delete an existing test of it instead of fixing it. Do not list incremental parsing, queries, or tree-shape stability as requirements in issues or PRs.

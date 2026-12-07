@@ -12,6 +12,7 @@ import literal_rules from './grammar/literals.js';
 
 export default grammar({
   name: 'vbnet',
+  caseInsensitiveKeywords: true,
 
   word: ($) => $.identifier,
 

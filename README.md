@@ -1,9 +1,11 @@
 # @willbooster/tree-sitter-vbnet
 
+[![npm version](https://img.shields.io/npm/v/@willbooster/tree-sitter-vbnet.svg)](https://www.npmjs.com/package/@willbooster/tree-sitter-vbnet)
+[![license](https://img.shields.io/npm/l/@willbooster/tree-sitter-vbnet.svg)](https://www.npmjs.com/package/@willbooster/tree-sitter-vbnet)
 [![Test](https://github.com/WillBooster/tree-sitter-vbnet/actions/workflows/test.yml/badge.svg)](https://github.com/WillBooster/tree-sitter-vbnet/actions/workflows/test.yml)
 [![Test rust](https://github.com/WillBooster/tree-sitter-vbnet/actions/workflows/test-rust.yml/badge.svg)](https://github.com/WillBooster/tree-sitter-vbnet/actions/workflows/test-rust.yml)
 [![semantic-release](https://img.shields.io/badge/%20%20%F0%9F%93%A6%F0%9F%9A%80-semantic--release-e10079.svg)](https://github.com/semantic-release/semantic-release)
-[![wbfy](https://img.shields.io/badge/wbfy-22.1.1-1e90ff.svg)](https://github.com/WillBooster/shared/tree/main/packages/wbfy)
+[![wbfy](https://img.shields.io/badge/wbfy-22.4.1-1e90ff.svg)](https://github.com/WillBooster/shared/tree/main/packages/wbfy)
 [![crates.io](https://img.shields.io/crates/v/willbooster-tree-sitter-vbnet.svg)](https://crates.io/crates/willbooster-tree-sitter-vbnet)
 
 Visual Basic .NET grammar for [tree-sitter](https://github.com/tree-sitter/tree-sitter), forked from
@@ -12,8 +14,8 @@ to its authors and contributors. This is not an official release of that project
 
 This fork builds on the grammar of upstream's version 1.0.0 and generates the parser with the
 [WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter) generator. The parser carries ABI `0x5742000e`,
-which upstream's tree-sitter runtimes reject, and is tested and supported with the WillBooster/tree-sitter runtime,
-version 23.1.0 or later in the 23.x series.
+which upstream's tree-sitter runtimes reject, and is compatible with the WillBooster/tree-sitter runtime,
+versions 26.3.0 through 27.x (tested with 27.0.0).
 
 The grammar follows VB's line rules the way the compiler does: a line break ends a statement only where a statement
 can end, so implicit line continuation, blank lines, and comment lines anywhere in a block parse without special cases.
@@ -22,10 +24,12 @@ Keywords match in any letter case and are reserved only where the language uses 
 
 ## Support Scope
 
-This fork maintains only full parsing: valid input yields a correct tree, and invalid input yields `ERROR` or `MISSING`
-nodes without crashing, hanging, or taking more than linear time. Incremental parsing is not supported, and no queries
-(highlights, locals, injections, tags) are shipped. Node types, field names, and the trees that error recovery produces
-may change; such changes are released as new major versions.
+This fork maintains only full parsing, optimized for binary size and parse speed: valid code as found in real-world
+projects yields a correct tree, other valid code yields a correct tree or one with `ERROR` or `MISSING` nodes, and any
+input parses without crashing, hanging, or taking more than linear time. Invalid input may parse without `ERROR` or
+`MISSING` nodes. Incremental parsing is not supported, and no queries (highlights, locals, injections, tags) are
+shipped. Node types, field names, and the trees that error recovery produces may change; such changes are released as
+new major versions.
 
 ## What it parses
 
@@ -104,10 +108,10 @@ End Class
 ## Usage
 
 The npm package ships `tree-sitter-vbnet.wasm` for
-[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter/v/23.1.0), which runs in Node.js, Bun,
+[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter/v/27.0.0), which runs in Node.js, Bun,
 browsers, and Cloudflare Workers.
 The parser uses WillBooster ABI `0x5742000e`, which upstream Tree-sitter runtimes and pre-`23.1.0` WillBooster runtimes reject.
-Require `@willbooster/web-tree-sitter` 23.1.0 or later in the `23.x` series, the full-parse runtime this package is tested with.
+Require `@willbooster/web-tree-sitter` 26.3.0 through 27.x. The package tests use 27.0.0.
 Install the runtime alongside the grammar when using the Wasm parser; it remains an optional peer for consumers that only use the grammar source.
 
 In Node.js and Bun, load it from the package:
@@ -155,13 +159,13 @@ When extending the source grammar, use `grammar.js`, the modules under `grammar/
 Their external tokens and serialized scanner state must match.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-vbnet) and on
-[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter/23.1.0), the full-parse runtime this package is tested and
+[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter/27.0.0), the full-parse runtime this package is tested and
 fuzzed with.
 ABI `0x5742000e` rejects upstream's `tree-sitter` crate and pre-`23.1.0` WillBooster runtimes.
-Require `willbooster-tree-sitter` 23.1.0 or later in the `23.x` series:
+Require `willbooster-tree-sitter` 26.3.0 through 27.x:
 
 ```sh
-cargo add willbooster-tree-sitter@23.1.0 --rename tree-sitter
+cargo add willbooster-tree-sitter@27.0.0 --rename tree-sitter
 cargo add willbooster-tree-sitter-vbnet --rename tree-sitter-vbnet
 ```
 
