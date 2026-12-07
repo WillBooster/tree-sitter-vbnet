@@ -1038,129 +1038,23 @@ static bool consume_word(TSLexer *lexer, const char *expected) {
   return true;
 }
 
-static bool is_xml_character(int32_t c) {
-  return c == '\t' || c == '\r' || c == '\n' || (c >= 0x20 && c <= 0xD7FF) ||
-      (c >= 0xE000 && c <= 0xFFFD) || (c >= 0x10000 && c <= 0x10FFFF);
-}
-
-static bool consume_xml_numeric_reference(TSLexer *lexer) {
-  consume(lexer);
-  int radix = 10;
-  if (lexer->lookahead == 'x') {
-    consume(lexer);
-    radix = 16;
-  }
-  int32_t codepoint = 0;
-  for (;;) {
-    int32_t c = lexer->lookahead;
-    int32_t digit;
-    if (c >= '0' && c <= '9') {
-      digit = c - '0';
-    } else if (radix == 16 && (c | 0x20) >= 'a' && (c | 0x20) <= 'f') {
-      digit = (c | 0x20) - 'a' + 10;
-    } else {
-      break;
-    }
-    codepoint = codepoint * radix + digit;
-    if (codepoint > 0x10FFFF) {
-      return false;
-    }
-    consume(lexer);
-  }
-  return is_xml_character(codepoint) && consume_word(lexer, ";");
-}
-
-static bool consume_xml_reference(TSLexer *lexer) {
-  consume(lexer);
-  switch (lexer->lookahead) {
-    case '#': return consume_xml_numeric_reference(lexer);
-    case 'a':
-      consume(lexer);
-      return consume_word(lexer, lexer->lookahead == 'm' ? "mp;" : "pos;");
-    case 'g': return consume_word(lexer, "gt;");
-    case 'l': return consume_word(lexer, "lt;");
-    case 'q': return consume_word(lexer, "quot;");
-    default: return false;
-  }
-}
-
-static bool consume_xml_encoding(TSLexer *lexer, int32_t quote) {
-  while (lexer->lookahead != quote) {
-    int32_t c = lexer->lookahead;
-    if (!is_xml_character(c) || c == '<') {
-      return false;
-    }
-    if (c == '&') {
-      if (!consume_xml_reference(lexer)) {
-        return false;
-      }
-    } else {
-      consume(lexer);
-    }
-  }
-  return true;
-}
-
-static int32_t start_xml_declaration_option(TSLexer *lexer, const char *option) {
-  if (!consume_word(lexer, option)) {
-    return 0;
-  }
-  advance_xml_space(lexer, false);
-  if (!consume_word(lexer, "=")) {
-    return 0;
-  }
-  advance_xml_space(lexer, false);
-  int32_t quote = lexer->lookahead;
-  if (quote != '"' && quote != '\'') {
-    return 0;
-  }
-  consume(lexer);
-  return quote;
-}
-
-static bool close_xml_declaration_option(TSLexer *lexer, int32_t quote) {
-  if (lexer->lookahead != quote) {
-    return false;
-  }
-  consume(lexer);
-  return true;
-}
-
-// code-gauge-allow functionCognitiveComplexity -- Keeps ordered options and their XML separators in one scanner pass.
 static bool scan_xml_declaration(TSLexer *lexer) {
-  if (!is_xml_space(lexer->lookahead)) {
-    return false;
-  }
-  advance_xml_space(lexer, false);
-  int32_t quote = start_xml_declaration_option(lexer, "version");
-  if (!quote || !consume_word(lexer, "1.0") || !close_xml_declaration_option(lexer, quote)) {
-    return false;
-  }
-
-  bool separated = is_xml_space(lexer->lookahead);
-  advance_xml_space(lexer, false);
-  if (separated && lexer->lookahead == 'e') {
-    quote = start_xml_declaration_option(lexer, "encoding");
-    if (!quote || !consume_xml_encoding(lexer, quote) || !close_xml_declaration_option(lexer, quote)) {
-      return false;
+  int32_t quote = 0;
+  while (!lexer->eof(lexer) && lexer->lookahead != '<') {
+    int32_t c = lexer->lookahead;
+    consume(lexer);
+    if (quote) {
+      if (c == quote) quote = 0;
+    } else if (c == '\'' || c == '"') {
+      quote = c;
+    } else if (c == '?' && lexer->lookahead == '>') {
+      consume(lexer);
+      lexer->mark_end(lexer);
+      lexer->result_symbol = XML_DECLARATION;
+      return true;
     }
-    separated = is_xml_space(lexer->lookahead);
-    advance_xml_space(lexer, false);
   }
-  if (separated && lexer->lookahead == 's') {
-    quote = start_xml_declaration_option(lexer, "standalone");
-    if (!quote || !consume_word(lexer, lexer->lookahead == 'y' ? "yes" : "no") ||
-        !close_xml_declaration_option(lexer, quote)) {
-      return false;
-    }
-    advance_xml_space(lexer, false);
-  }
-  if (!consume_word(lexer, "?>")) {
-    return false;
-  }
-  lexer->mark_end(lexer);
-  lexer->result_symbol = XML_DECLARATION;
-  return true;
+  return false;
 }
 
 // `<!-- -->`, `<![CDATA[ ]]>`, or `<? ?>`, after the `<`. A `<?xml ...?>`
