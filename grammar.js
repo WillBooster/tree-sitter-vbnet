@@ -86,13 +86,9 @@ export default grammar({
     // Never used by a rule: it is only valid while the parser is recovering
     // from an error, which is how the scanner detects that.
     $._error_sentinel,
-    $._interpolation_start_break,
-    $._interpolation_edge_break,
     $._zero_width_space,
     $._xml_comment_text,
     $._xml_instruction_text,
-    $._ordering_comma_follows,
-    $._ordering_direction_follows,
   ],
 
   // Hidden rules that only group alternatives. Inlining them keeps a hidden

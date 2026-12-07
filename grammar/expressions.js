@@ -338,15 +338,13 @@ export default {
       kw('Order'),
       kw('By'),
       $.ordering,
-      repeat(seq($._ordering_separator, $.ordering)),
+      repeat(seq(vb_comma(), $.ordering)),
     )),
 
   ordering: ($) => prec.right(seq($._expression, optional($._ordering_direction))),
 
-  _ordering_separator: ($) => seq(optional($._ordering_comma_follows), vb_comma()),
-
   _ordering_direction: ($) =>
-    seq(optional($._ordering_direction_follows), field('direction', kws('Ascending', 'Descending'))),
+    field('direction', kws('Ascending', 'Descending')),
 
   _query_ending_with_ordering_direction: ($) =>
     prec.right(PREC.query, seq(
@@ -360,7 +358,7 @@ export default {
     prec.right(seq(
       kw('Order'),
       kw('By'),
-      repeat(seq($.ordering, $._ordering_separator)),
+      repeat(seq($.ordering, vb_comma())),
       alias($._terminal_ordering, $.ordering),
     )),
 

@@ -83,20 +83,14 @@ export default {
   interpolation: ($) =>
     seq(
       alias(token.immediate(choice('{', '｛')), '{'),
-      optional($._uncontinued_interpolation_start),
       field('value', $._expression),
-      optional($._uncontinued_interpolation_edge),
       optional(seq(
         vb_comma(),
-        optional($._uncontinued_interpolation_start),
         field('alignment', choice($.integer_literal, alias($._signed_interpolation_alignment, $.unary_expression))),
-        optional($._uncontinued_interpolation_edge)
       )),
       optional(seq(
         alias(choice(':', '：'), ':'),
-        optional($._uncontinued_interpolation_start),
         field('format', $.interpolation_format),
-        optional($._uncontinued_interpolation_edge)
       )),
       alias(choice('}', '｝'), '}')
     ),
@@ -104,16 +98,8 @@ export default {
   _signed_interpolation_alignment: ($) =>
     seq(
       field('operator', choice('+', '-', alias('＋', '+'), alias('－', '-'))),
-      optional($._uncontinued_interpolation_start),
       field('operand', $.integer_literal)
     ),
-
-  _uncontinued_interpolation_start: ($) => seq($._interpolation_start_break, $.interpolation_line_continuation),
-
-  _uncontinued_interpolation_edge: ($) => seq($._interpolation_edge_break, $.interpolation_line_continuation),
-
-  // The lexer has already crossed an uncontinued line break. Keep it visible as a missing marker.
-  interpolation_line_continuation: (_) => token(/[^\s\S]/),
 
   // Defined last on purpose: where a keyword and an identifier match the same
   // text and both are valid, the lexer takes the rule defined first, so every

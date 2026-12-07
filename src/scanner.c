@@ -48,13 +48,9 @@ enum TokenType {
   XML_MISC_FOLLOWS,
   INACTIVE_PREPROCESSOR_BRANCH,
   ERROR_SENTINEL,
-  INTERPOLATION_START_BREAK,
-  INTERPOLATION_EDGE_BREAK,
   ZERO_WIDTH_SPACE,
   XML_COMMENT_TEXT,
   XML_INSTRUCTION_TEXT,
-  ORDERING_COMMA_FOLLOWS,
-  ORDERING_DIRECTION_FOLLOWS,
 };
 
 #define WORD_MAX 16
@@ -692,66 +688,21 @@ static bool skip_continuation_indent(TSLexer *lexer, bool *xml_space, bool *exte
   return saw_space && valid;
 }
 
-static bool can_continue_query(const bool *valid_symbols) {
-  return valid_symbols[QUERY_CLAUSE_FOLLOWS] ||
-      (valid_symbols[INTERPOLATION_EDGE_BREAK] &&
-       (valid_symbols[ORDERING_COMMA_FOLLOWS] || valid_symbols[ORDERING_DIRECTION_FOLLOWS]));
-}
-
-static bool scan_query_line(TSLexer *lexer, bool indented, const bool *valid_symbols, bool *needs_token) {
+static bool scan_query_line(TSLexer *lexer, bool indented, bool *needs_token) {
   bool xml_space = true;
   while (lexer->lookahead == '_' && indented && read_explicit_continuation_prefix(lexer)) {
     advance_line_break(lexer, false);
     *needs_token = true;
     indented = skip_continuation_indent(lexer, &xml_space, needs_token);
   }
-  bool interpolation = valid_symbols[INTERPOLATION_EDGE_BREAK];
-  if (interpolation && valid_symbols[ORDERING_COMMA_FOLLOWS] &&
-      (lexer->lookahead == ',' || lexer->lookahead == 0xFF0C)) {
-    return true;
-  }
   char word[WORD_MAX + 1];
-  return read_word(lexer, word) &&
-      ((valid_symbols[QUERY_CLAUSE_FOLLOWS] && line_continues_query(lexer, word)) ||
-       (interpolation && valid_symbols[ORDERING_DIRECTION_FOLLOWS] &&
-        (word_is(word, "ascending") || word_is(word, "descending"))));
-}
-
-static bool scan_interpolation_edge(TSLexer *lexer, const bool *valid_symbols, bool xml_space,
-                                    bool literal_ended) {
-  bool needs_token = false;
-  bool indented = skip_continuation_indent(lexer, &xml_space, &needs_token);
-  if (valid_symbols[XML_MISC_FOLLOWS] && !literal_ended) {
-    if (is_line_break(lexer->lookahead)) {
-      xml_space = skip_blank_lines(lexer) && xml_space;
-    }
-    if (xml_space && lexer->lookahead == '<' && starts_xml_misc(lexer)) {
-      lexer->result_symbol = LINE_CONTINUATION;
-      return true;
-    }
-  }
-  if (can_continue_query(valid_symbols) && scan_query_line(lexer, indented, valid_symbols, &needs_token)) {
-    if (needs_token && valid_symbols[LINE_CONTINUATION]) {
-      lexer->result_symbol = LINE_CONTINUATION;
-      return true;
-    }
-    return false;
-  }
-  lexer->result_symbol = INTERPOLATION_EDGE_BREAK;
-  return true;
+  return read_word(lexer, word) && line_continues_query(lexer, word);
 }
 
 static bool scan_line_break(TSLexer *lexer, Scanner *scanner, const bool *valid_symbols,
                             bool error_recovery, bool xml_space) {
   advance_line_break(lexer, false);
   lexer->mark_end(lexer);
-  if (!error_recovery && valid_symbols[INTERPOLATION_START_BREAK]) {
-    lexer->result_symbol = INTERPOLATION_START_BREAK;
-    return true;
-  }
-  if (!error_recovery && valid_symbols[INTERPOLATION_EDGE_BREAK]) {
-    return scan_interpolation_edge(lexer, valid_symbols, xml_space, scanner->literal_ended);
-  }
   bool accessor = valid_symbols[ACCESSOR_NEWLINE];
   bool needs_token = false;
   bool indented = skip_continuation_indent(lexer, &xml_space, &needs_token);
@@ -786,8 +737,8 @@ static bool scan_line_break(TSLexer *lexer, Scanner *scanner, const bool *valid_
       lexer->result_symbol = ACCESSOR_NEWLINE;
       return true;
     }
-  } else if (adjacent && !markup_line && can_continue_query(valid_symbols) &&
-             scan_query_line(lexer, indented, valid_symbols, &needs_token)) {
+  } else if (adjacent && !markup_line && valid_symbols[QUERY_CLAUSE_FOLLOWS] &&
+             scan_query_line(lexer, indented, &needs_token)) {
     if (needs_token && valid_symbols[LINE_CONTINUATION]) {
       lexer->result_symbol = LINE_CONTINUATION;
       return true;
@@ -1323,13 +1274,10 @@ static bool is_after_root(const bool *valid_symbols) {
   return valid_symbols[XML_MISC_FOLLOWS] && !valid_symbols[ERROR_SENTINEL];
 }
 
-static bool query_line_is_separated(TSLexer *lexer, bool interpolation_query) {
+static bool query_line_is_separated(TSLexer *lexer) {
   int32_t next = lexer->lookahead;
   if (is_line_break(next) || is_comment_start(next) || next == '#') {
     return true;
-  }
-  if (interpolation_query && next == '<') {
-    return starts_xml_misc(lexer);
   }
   char word[WORD_MAX + 1];
   return (next | 0x20) == 'r' && read_word(lexer, word) && word_is(word, "rem");
@@ -1342,15 +1290,10 @@ static bool finish_explicit_continuation(TSLexer *lexer, Scanner *scanner, const
   lexer->mark_end(lexer);
   skip_horizontal_space(lexer);
 
-  bool query = can_continue_query(valid_symbols);
-  bool interpolation_query = query && valid_symbols[INTERPOLATION_EDGE_BREAK];
-  if (query && query_line_is_separated(lexer, interpolation_query)) {
-    if (interpolation_query) {
-      return false;
-    }
+  if (valid_symbols[QUERY_CLAUSE_FOLLOWS] && query_line_is_separated(lexer)) {
     // Keep the break visible so the next physical line can end the query.
     lexer->mark_end_at(lexer, &before_break);
-  } else if (!interpolation_query) {
+  } else {
     bool false_so_far = scanner->false_so_far;
     note_directive(lexer, scanner, &false_so_far, NULL);
   }
@@ -1482,8 +1425,7 @@ static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols)
   if (valid_symbols[INTERPOLATED_TEXT] && !error_recovery) {
     return scan_interpolated_text(lexer);
   }
-  if (valid_symbols[INTERPOLATION_FORMAT] && !error_recovery &&
-      !(valid_symbols[INTERPOLATION_START_BREAK] && is_line_break(lexer->lookahead))) {
+  if (valid_symbols[INTERPOLATION_FORMAT] && !error_recovery) {
     return scan_interpolation_format(lexer);
   }
   // Inside an XML literal the generated lexer would read `'` as a comment, so
@@ -1530,8 +1472,7 @@ static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols)
       skipped_spaces++;
     } else if (is_line_break(c)) {
       xml_space = xml_space && is_xml_space(c);
-      if (newline_valid || error_recovery || valid_symbols[INTERPOLATION_START_BREAK] ||
-          valid_symbols[INTERPOLATION_EDGE_BREAK]) {
+      if (newline_valid || error_recovery) {
         return scan_line_break(lexer, scanner, valid_symbols, error_recovery, xml_space);
       }
       advance_line_break(lexer, true);
