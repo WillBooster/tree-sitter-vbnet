@@ -84,7 +84,7 @@ export default {
     prec(
       PREC.postfix,
       seq(
-        optional(field('object', $._primary_expression)),
+        optional(field('object', choice($._primary_expression, $._ordered_query_postfix_target))),
         choice(
           seq(field('axis', choice('.', '...')), '<', field('name', $.xml_name), optional($._xml_padding), '>'),
           seq(

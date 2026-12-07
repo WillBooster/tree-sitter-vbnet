@@ -18392,6 +18392,10 @@
             "named": true
           },
           {
+            "type": "query_expression",
+            "named": true
+          },
+          {
             "type": "string_literal",
             "named": true
           },

@@ -11781,8 +11781,17 @@
                 "type": "FIELD",
                 "name": "object",
                 "content": {
-                  "type": "SYMBOL",
-                  "name": "_primary_expression"
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_primary_expression"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_ordered_query_postfix_target"
+                    }
+                  ]
                 }
               },
               {
