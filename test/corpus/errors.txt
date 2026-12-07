@@ -518,11 +518,11 @@ Module M
 
 ------------------------------------------------------------------------
 
-(source_file
-  (ERROR
-    (identifier)
-    (identifier)
-    (parameter_list)
+(ERROR
+  (identifier)
+  (identifier)
+  (parameter_list)
+  (block
     (local_declaration
       modifiers: (modifiers
         (modifier))
@@ -532,14 +532,14 @@ Module M
           (from_clause
             (range_variable
               name: (identifier)
-              collection: (identifier))))))
-    (preprocessor_directive)
-    (preprocessor_directive)
-    (inactive_preprocessor_branch)
-    (preprocessor_directive)
-    (preprocessor_directive)
-    (preprocessor_directive)
-    (comment)))
+              collection: (identifier)))))))
+  (preprocessor_directive)
+  (preprocessor_directive)
+  (inactive_preprocessor_branch)
+  (preprocessor_directive)
+  (preprocessor_directive)
+  (preprocessor_directive)
+  (comment))
 
 ========================================================================
 Unterminated interpolated string before a member closer with REM
