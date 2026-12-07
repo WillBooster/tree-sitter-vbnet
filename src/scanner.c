@@ -51,7 +51,6 @@ enum TokenType {
   INTERPOLATION_START_BREAK,
   INTERPOLATION_EDGE_BREAK,
   ZERO_WIDTH_SPACE,
-  XML_PADDING,
   XML_COMMENT_TEXT,
   XML_INSTRUCTION_TEXT,
   ORDERING_COMMA_FOLLOWS,
@@ -1447,7 +1446,7 @@ static bool scan_inactive_branch(TSLexer *lexer, Branch branch) {
 
 static bool scan_zero_width_space(TSLexer *lexer, Scanner *scanner, const bool *valid_symbols,
                                   bool continuation_space, bool line_start) {
-  if (!valid_symbols[ZERO_WIDTH_SPACE] || valid_symbols[XML_PADDING]) {
+  if (!valid_symbols[ZERO_WIDTH_SPACE]) {
     return false;
   }
   do {

@@ -64,13 +64,9 @@ export default {
       // `<xmlns="uri">` or `<xmlns:prefix="uri">`.
       seq(
         '<',
-        optional($._xml_padding),
         field('name', $.xml_name),
-        optional($._xml_padding),
         '=',
-        optional($._xml_padding),
         field('value', $.xml_attribute_value),
-        optional($._xml_padding),
         '>',
       ),
     ),
