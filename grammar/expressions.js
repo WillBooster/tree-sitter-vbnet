@@ -1,5 +1,5 @@
 // Expressions, lambdas, and query expressions.
-import { comma_sep1, end_kw, keyword_token, kw, kws, modifier_keyword, PREC } from './helpers.js';
+import { comma_sep1, end_kw, keyword_token, kw, kws, modifier_keyword, PREC, sep1, vb_comma } from './helpers.js';
 
 function binary($, precedence, operators, associativity = prec.left) {
   return associativity(
@@ -312,11 +312,11 @@ export default {
       $.partition_clause,
     ),
 
-  from_clause: ($) => prec.right(seq(kw('From'), comma_sep1($.range_variable))),
+  from_clause: ($) => prec.right(seq(kw('From'), query_list($.range_variable))),
 
   aggregate_clause: ($) =>
     prec.right(
-      seq(kw('Aggregate'), comma_sep1($.range_variable), following_clauses($), $.into_clause),
+      seq(kw('Aggregate'), query_list($.range_variable), following_clauses($), $.into_clause),
     ),
 
   range_variable: ($) =>
@@ -329,7 +329,7 @@ export default {
 
   where_clause: ($) => seq(kw('Where'), $._expression),
 
-  select_clause: ($) => prec.right(seq(kw('Select'), comma_sep1($._expression))),
+  select_clause: ($) => prec.right(seq(kw('Select'), query_list($._expression))),
 
   distinct_clause: (_) => keyword_token('Distinct'),
 
@@ -343,7 +343,7 @@ export default {
 
   ordering: ($) => prec.right(seq($._expression, optional($._ordering_direction))),
 
-  _ordering_separator: ($) => seq(optional($._ordering_comma_follows), choice(',', alias('，', ','))),
+  _ordering_separator: ($) => seq(optional($._ordering_comma_follows), vb_comma()),
 
   _ordering_direction: ($) =>
     seq(optional($._ordering_direction_follows), field('direction', kws('Ascending', 'Descending'))),
@@ -369,9 +369,9 @@ export default {
   group_by_clause: ($) =>
     seq(
       kw('Group'),
-      optional(field('items', comma_sep1($._expression))),
+      optional(field('items', query_list($._expression))),
       kw('By'),
-      field('keys', comma_sep1($._expression)),
+      field('keys', query_list($._expression)),
       $.into_clause,
     ),
 
@@ -386,7 +386,7 @@ export default {
   group_join_clause: ($) =>
     seq(kw('Group'), kw('Join'), $.range_variable, ...join_on($), $.into_clause),
 
-  into_clause: ($) => prec.right(seq(kw('Into'), comma_sep1($.aggregation))),
+  into_clause: ($) => prec.right(seq(kw('Into'), query_list($.aggregation))),
 
   // `Into Total = Sum(x)` names the aggregate rather than comparing.
   aggregation: ($) =>
@@ -403,13 +403,17 @@ export default {
     prec.right(
       seq(
         kw('Let'),
-        comma_sep1(seq(field('name', $.identifier), '=', field('value', $._expression))),
+        query_list(seq(field('name', $.identifier), '=', field('value', $._expression))),
       ),
     ),
 
   partition_clause: ($) =>
     seq(field('kind', kws('Skip', 'Take')), optional(kw('While')), $._expression),
 };
+
+function query_list(item) {
+  return sep1(item, vb_comma());
+}
 
 function lambda_modifiers($) {
   return optional(field('modifiers', alias($._lambda_modifiers, $.modifiers)));

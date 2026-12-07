@@ -1,5 +1,5 @@
 // Identifiers, comments, and literals.
-import { keyword_token } from './helpers.js';
+import { keyword_token, vb_comma } from './helpers.js';
 
 const NARROW_QUOTES = '"\\u201C\\u201D';
 const NARROW_QUOTE = `[${NARROW_QUOTES}]`;
@@ -87,7 +87,7 @@ export default {
       field('value', $._expression),
       optional($._uncontinued_interpolation_edge),
       optional(seq(
-        alias(choice(',', '，'), ','),
+        vb_comma(),
         optional($._uncontinued_interpolation_start),
         field('alignment', choice($.integer_literal, alias($._signed_interpolation_alignment, $.unary_expression))),
         optional($._uncontinued_interpolation_edge)

@@ -1,11 +1,13 @@
-// One or more `rule`s separated by `separator`, no trailing separator.
 export function sep1(rule, separator) {
   return seq(rule, repeat(seq(separator, rule)));
 }
 
-// One or more `rule`s separated by commas.
 export function comma_sep1(rule) {
   return sep1(rule, ',');
+}
+
+export function vb_comma() {
+  return choice(',', alias('，', ','));
 }
 
 export function kw(word) {

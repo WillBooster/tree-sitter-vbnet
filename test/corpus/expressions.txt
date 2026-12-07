@@ -682,6 +682,35 @@ End Module
             format: (interpolation_format)))))))
 
 ========================================================================
+Fullwidth comma separates query projections inside interpolation
+========================================================================
+
+Module M
+    Dim value = $"{From x In xs Select x，4}"
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (field_declaration
+      modifiers: (modifiers
+        (modifier))
+      declarator: (variable_declarator
+        name: (identifier)
+        value: (interpolated_string_expression
+          (interpolation
+            value: (query_expression
+              (from_clause
+                (range_variable
+                  name: (identifier)
+                  collection: (identifier)))
+              (select_clause
+                (identifier)
+                (integer_literal)))))))))
+
+========================================================================
 Multiline interpolation with fullwidth punctuation
 ========================================================================
 
