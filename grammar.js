@@ -99,7 +99,6 @@ export default grammar({
     $._simple_statement,
     $._block_item,
     $._literal,
-    $._argument,
     $._tuple_element,
     $._non_array_type,
     $._type_constraint,
