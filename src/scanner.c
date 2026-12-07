@@ -66,18 +66,16 @@ typedef enum {
 } Branch;
 
 typedef struct {
-  // Set by a token that ends with a line break when a `#` directive comes
-  // next. `get_column` counts from the last `\n`, so it cannot tell that a
-  // line started after any other line break.
+  // Preserve directive eligibility across trivia. get_column counts only LF,
+  // while VB also recognizes other physical line breaks.
   bool directive_follows;
   // The branch that holds code and is the next token.
   Branch inactive_branch_follows;
   // Set after a skipped false branch: the `#ElseIf` or `#Else` that ends it
   // opens a branch that can be parsed. It lasts until that line.
   bool false_so_far;
-  // Set by a comment or `#` line after a document literal's root element where no
-  // statement can end, which ends the literal there. It lasts until a token is
-  // read anywhere else, so it does not reach past the literal.
+  // VB trivia after the root can end an XML document. Remember that boundary
+  // across tokens so later markup cannot attach to the completed document.
   bool literal_ended;
 } Scanner;
 
