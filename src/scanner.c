@@ -138,10 +138,11 @@ static inline bool is_comment_start(int32_t c) {
   return c == '\'' || c == 0x2018 || c == 0x2019 || c == 0xFF07;
 }
 
-// Every other code point above ASCII is taken as a letter, apart from the
-// Unicode spaces, line breaks, and literal or comment delimiters.
-// U+200B and U+FEFF are format characters and can continue an identifier.
+// U+200B and U+FEFF can continue an identifier even where VB also accepts them as trivia.
 static inline bool is_identifier_char(int32_t c) {
+  if (c >= 0xFF01 && c <= 0xFF5E) {
+    c -= 0xFEE0;
+  }
   return is_ascii_letter(c) || (c >= '0' && c <= '9') || c == '_' || c == 0x200B || c == 0xFEFF ||
          (c > 0x7F && !is_horizontal_space(c) && !is_line_break(c) &&
           !is_interpolated_delimiter(c) && !is_comment_start(c));
