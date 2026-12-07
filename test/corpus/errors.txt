@@ -554,11 +554,11 @@ Module M
 
 ------------------------------------------------------------------------
 
-(source_file
-  (ERROR
-    (identifier)
-    (identifier)
-    (parameter_list)
+(ERROR
+  (identifier)
+  (identifier)
+  (parameter_list)
+  (block
     (local_declaration
       modifiers: (modifiers
         (modifier))
@@ -568,14 +568,14 @@ Module M
           (from_clause
             (range_variable
               name: (identifier)
-              collection: (identifier))))))
-    (preprocessor_directive)
-    (preprocessor_directive)
-    (inactive_preprocessor_branch)
-    (preprocessor_directive)
-    (preprocessor_directive)
-    (preprocessor_directive)
-    (comment)))
+              collection: (identifier)))))))
+  (preprocessor_directive)
+  (preprocessor_directive)
+  (inactive_preprocessor_branch)
+  (preprocessor_directive)
+  (preprocessor_directive)
+  (preprocessor_directive)
+  (comment))
 
 ========================================================================
 An unterminated interpolated string stops before a closing line with REM
@@ -672,11 +672,11 @@ Module M
 
 ------------------------------------------------------------------------
 
-(source_file
-  (ERROR
-    (identifier)
-    (identifier)
-    (parameter_list)
+(ERROR
+  (identifier)
+  (identifier)
+  (parameter_list)
+  (block
     (local_declaration
       modifiers: (modifiers
         (modifier))
@@ -695,8 +695,8 @@ Module M
           (where_clause
             (binary_expression
               left: (identifier)
-              right: (integer_literal))))))
-    (preprocessor_directive)))
+              right: (integer_literal)))))))
+  (preprocessor_directive))
 
 ========================================================================
 An unclosed comment after a document root leaves the next method intact
