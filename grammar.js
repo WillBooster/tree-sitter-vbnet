@@ -89,7 +89,6 @@ export default grammar({
     $._interpolation_start_break,
     $._interpolation_edge_break,
     $._zero_width_space,
-    // Context marker: XML markup does not take VB zero-width whitespace.
     $._xml_comment_text,
     $._xml_instruction_text,
     $._ordering_comma_follows,
