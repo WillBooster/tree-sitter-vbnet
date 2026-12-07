@@ -1,10 +1,14 @@
 // Identifiers, comments, and literals.
-import { keyword_token } from './helpers.js';
+import { keyword_token, vb_comma } from './helpers.js';
 
-// VB accepts typographic quotes as string delimiters, in plain and
-// interpolated strings.
-const QUOTE = '["\\u201C\\u201D]';
-const STRING_BODY = `${QUOTE}([^"\\u201C\\u201D]|${QUOTE}${QUOTE})*${QUOTE}`;
+const NARROW_QUOTES = '"\\u201C\\u201D';
+const NARROW_QUOTE = `[${NARROW_QUOTES}]`;
+const QUOTES = `${NARROW_QUOTES}\\uFF02`;
+const QUOTE = `[${QUOTES}]`;
+const ESCAPED_QUOTE = `${QUOTE}${QUOTE}`;
+const STRING_BODY = `${QUOTE}(?:[^${QUOTES}]|${ESCAPED_QUOTE})*${QUOTE}`;
+const CHARACTER_BODY = `(?:[^${QUOTES}\\u{10000}-\\u{10FFFF}]|${ESCAPED_QUOTE})`;
+const NARROW_CHARACTER = `${NARROW_QUOTE}(?:[^${QUOTES}]|${NARROW_QUOTE}${NARROW_QUOTE})*${NARROW_QUOTE}[cC]`;
 
 export default {
   _literal: ($) =>
@@ -22,8 +26,13 @@ export default {
   integer_literal: (_) =>
     token(
       seq(
-        choice(/&[hH][0-9a-fA-F_]+/, /&[oO][0-7_]+/, /&[bB][01_]+/, /[0-9][0-9_]*/),
-        optional(choice(/[uU]?[sSiIlL]/, '%', '&')),
+        choice(
+          /[&＆][hHｈＨ][0-9０-９a-fA-Fａ-ｆＡ-Ｆ_]*[0-9０-９a-fA-Fａ-ｆＡ-Ｆ]/,
+          /[&＆][oOｏＯ][0-7０-７_]*[0-7０-７]/,
+          /[&＆][bBｂＢ][01０１_]*[01０１]/,
+          /[0-9０-９](?:[0-9０-９_]*[0-9０-９])?/
+        ),
+        optional(choice(/[uUｕＵ]?[sSｓＳiIｉＩlLｌＬ]/, '%', '％', '&', '＆')),
       ),
     ),
 
@@ -50,7 +59,13 @@ export default {
 
   string_literal: (_) => token(new RegExp(STRING_BODY)),
 
-  character_literal: (_) => token(new RegExp(`${STRING_BODY}[cC]`)),
+  character_literal: (_) =>
+    token(
+      choice(
+        new RegExp(NARROW_CHARACTER),
+        new RegExp(`${QUOTE}${CHARACTER_BODY}${QUOTE}[cC\\uFF43\\uFF23]`, 'u'),
+      ),
+    ),
 
   date_literal: (_) => token(/#[^#\r\n]*#/),
 
@@ -60,18 +75,30 @@ export default {
 
   interpolated_string_expression: ($) =>
     seq(
-      alias(token(new RegExp(`\\$${QUOTE}`)), '$"'),
+      alias(token(new RegExp(`[$＄]${QUOTE}`)), '$"'),
       repeat(choice($.interpolated_text, $.interpolation)),
       alias(token.immediate(new RegExp(QUOTE)), '"'),
     ),
 
   interpolation: ($) =>
     seq(
-      alias(token.immediate('{'), '{'),
+      alias(token.immediate(choice('{', '｛')), '{'),
       field('value', $._expression),
-      optional(seq(',', field('alignment', $._expression))),
-      optional(seq(':', field('format', $.interpolation_format))),
-      '}',
+      optional(seq(
+        vb_comma(),
+        field('alignment', choice($.integer_literal, alias($._signed_interpolation_alignment, $.unary_expression))),
+      )),
+      optional(seq(
+        alias(choice(':', '：'), ':'),
+        field('format', $.interpolation_format),
+      )),
+      alias(choice('}', '｝'), '}')
+    ),
+
+  _signed_interpolation_alignment: ($) =>
+    seq(
+      field('operator', choice('+', '-', alias('＋', '+'), alias('－', '-'))),
+      field('operand', $.integer_literal)
     ),
 
   // Defined last on purpose: where a keyword and an identifier match the same

@@ -207,203 +207,36 @@ End Module
                   right: (integer_literal))))))))))
 
 ========================================================================
-Preprocessor lines between query clauses
+A query clause cannot start after directive lines
+:error
 ========================================================================
 
 Module M
-    Sub S()
-        Dim q = From x In xs
-#If D Then
-                Where x > 0
-#Else
-
-                ' either branch
-#If E Then
-                Order By x
+    Dim q = From x In {1}
+#If False Then
+    inactive
 #End If
-#End If
-                Select x
-#If D Then
-        Run()
-#End If
-    End Sub
+    ​Select x
 End Module
 
 ------------------------------------------------------------------------
 
-(source_file
-  (module_block
-    name: (identifier)
-    (method_declaration
-      name: (identifier)
-      parameters: (parameter_list)
-      body: (block
-        (local_declaration
-          modifiers: (modifiers
-            (modifier))
-          declarator: (variable_declarator
-            name: (identifier)
-            value: (query_expression
-              (from_clause
-                (range_variable
-                  name: (identifier)
-                  collection: (identifier)))
-              (preprocessor_directive)
-              (where_clause
-                (binary_expression
-                  left: (identifier)
-                  right: (integer_literal)))
-              (preprocessor_directive)
-              (inactive_preprocessor_branch)
-              (preprocessor_directive)
-              (select_clause
-                (identifier)))))
-        (preprocessor_directive)
-        (expression_statement
-          (invocation_expression
-            function: (identifier)
-            arguments: (argument_list))))
-      (preprocessor_directive))))
+(source_file)
 
 ========================================================================
-A query continues past an inactive branch
+A query clause cannot resume after a comment line
+:error
 ========================================================================
 
 Module M
-    Sub S()
-        Dim q = From x In xs
-#If D Then
-                Where x > 0
-#Else
-        Run()
-#End If
-                Select x
-        Dim r = From x In xs
-#If D Then
-#Else
-                Where x > 1
-#End If
-        order = 1
-    End Sub
+    Dim q = From x In {1}
+    ' comment
+    ​Select x
 End Module
 
 ------------------------------------------------------------------------
 
-(source_file
-  (module_block
-    name: (identifier)
-    (method_declaration
-      name: (identifier)
-      parameters: (parameter_list)
-      body: (block
-        (local_declaration
-          modifiers: (modifiers
-            (modifier))
-          declarator: (variable_declarator
-            name: (identifier)
-            value: (query_expression
-              (from_clause
-                (range_variable
-                  name: (identifier)
-                  collection: (identifier)))
-              (preprocessor_directive)
-              (where_clause
-                (binary_expression
-                  left: (identifier)
-                  right: (integer_literal)))
-              (preprocessor_directive)
-              (inactive_preprocessor_branch)
-              (preprocessor_directive)
-              (select_clause
-                (identifier)))))
-        (local_declaration
-          modifiers: (modifiers
-            (modifier))
-          declarator: (variable_declarator
-            name: (identifier)
-            value: (query_expression
-              (from_clause
-                (range_variable
-                  name: (identifier)
-                  collection: (identifier))))))
-        (preprocessor_directive)
-        (preprocessor_directive)
-        (inactive_preprocessor_branch)
-        (preprocessor_directive)
-        (assignment_statement
-          left: (identifier)
-          right: (integer_literal))))))
-
-========================================================================
-Comment lines between query clauses
-========================================================================
-
-Module M
-    Sub S()
-        Dim q = From x In xs ' trailing
-
-                ' apostrophe
-                Where x > 0
-                REM keyword
-                rem again
-#If D Then
-#End If
-                ' after a directive
-                Select x
-        REM after the query
-        Dim r = From x In xs
-        ' before a name that starts like a clause
-        _take = 1
-    End Sub
-End Module
-
-------------------------------------------------------------------------
-
-(source_file
-  (module_block
-    name: (identifier)
-    (method_declaration
-      name: (identifier)
-      parameters: (parameter_list)
-      body: (block
-        (local_declaration
-          modifiers: (modifiers
-            (modifier))
-          declarator: (variable_declarator
-            name: (identifier)
-            value: (query_expression
-              (from_clause
-                (range_variable
-                  name: (identifier)
-                  collection: (identifier)))
-              (comment)
-              (comment)
-              (where_clause
-                (binary_expression
-                  left: (identifier)
-                  right: (integer_literal)))
-              (comment)
-              (comment)
-              (preprocessor_directive)
-              (preprocessor_directive)
-              (comment)
-              (select_clause
-                (identifier)))))
-        (comment)
-        (local_declaration
-          modifiers: (modifiers
-            (modifier))
-          declarator: (variable_declarator
-            name: (identifier)
-            value: (query_expression
-              (from_clause
-                (range_variable
-                  name: (identifier)
-                  collection: (identifier))))))
-        (comment)
-        (assignment_statement
-          left: (identifier)
-          right: (integer_literal))))))
+(source_file)
 
 ========================================================================
 Names like query operators after a query
@@ -428,8 +261,7 @@ Module M
 
         distinct()
         Dim f = From x In xs
-        ' clauses that start like those statements
-        Where (x > 0)
+        ​Where (x > 0)
         Where -x < 0
         Select .Name
     End Sub
@@ -535,7 +367,6 @@ End Module
                 (range_variable
                   name: (identifier)
                   collection: (identifier)))
-              (comment)
               (where_clause
                 (parenthesized_expression
                   (binary_expression
@@ -549,49 +380,6 @@ End Module
               (select_clause
                 (member_access_expression
                   member: (identifier))))))))))
-
-========================================================================
-A query continues past an #Else with no #End If
-========================================================================
-
-Module M
-    Sub S()
-        Dim q = From x In xs
-#Else
-
-        ' comment
-        Where x > 0
-        Select x
-    End Sub
-End Module
-
-------------------------------------------------------------------------
-
-(source_file
-  (module_block
-    name: (identifier)
-    (method_declaration
-      name: (identifier)
-      parameters: (parameter_list)
-      body: (block
-        (local_declaration
-          modifiers: (modifiers
-            (modifier))
-          declarator: (variable_declarator
-            name: (identifier)
-            value: (query_expression
-              (from_clause
-                (range_variable
-                  name: (identifier)
-                  collection: (identifier)))
-              (preprocessor_directive)
-              (comment)
-              (where_clause
-                (binary_expression
-                  left: (identifier)
-                  right: (integer_literal)))
-              (select_clause
-                (identifier)))))))))
 
 ========================================================================
 A statement after an #Else with no #End If is not a query clause
@@ -683,94 +471,6 @@ End Module
             arguments: (argument_list)))))))
 
 ========================================================================
-A query continues into an open nested later branch
-========================================================================
-
-Module M
-    Sub S()
-        Dim q = From x In xs
-#Else
-#If B Then
-#Else
-        Where x > 0
-    End Sub
-End Module
-
-------------------------------------------------------------------------
-
-(source_file
-  (module_block
-    name: (identifier)
-    (method_declaration
-      name: (identifier)
-      parameters: (parameter_list)
-      body: (block
-        (local_declaration
-          modifiers: (modifiers
-            (modifier))
-          declarator: (variable_declarator
-            name: (identifier)
-            value: (query_expression
-              (from_clause
-                (range_variable
-                  name: (identifier)
-                  collection: (identifier)))
-              (preprocessor_directive)
-              (preprocessor_directive)
-              (preprocessor_directive)
-              (where_clause
-                (binary_expression
-                  left: (identifier)
-                  right: (integer_literal))))))))))
-
-========================================================================
-A query continues past a false branch into the #Else
-========================================================================
-
-Module M
-  Sub S()
-    Dim q = From x In xs
-#If False Then
-    junk (
-#Else
-
-      Where x > 0
-#End If
-      Select x
-  End Sub
-End Module
-
-------------------------------------------------------------------------
-
-(source_file
-  (module_block
-    name: (identifier)
-    (method_declaration
-      name: (identifier)
-      parameters: (parameter_list)
-      body: (block
-        (local_declaration
-          modifiers: (modifiers
-            (modifier))
-          declarator: (variable_declarator
-            name: (identifier)
-            value: (query_expression
-              (from_clause
-                (range_variable
-                  name: (identifier)
-                  collection: (identifier)))
-              (preprocessor_directive)
-              (inactive_preprocessor_branch)
-              (preprocessor_directive)
-              (where_clause
-                (binary_expression
-                  left: (identifier)
-                  right: (integer_literal)))
-              (preprocessor_directive)
-              (select_clause
-                (identifier)))))))))
-
-========================================================================
 A clause in a false branch does not continue a query
 ========================================================================
 
@@ -809,3 +509,18 @@ End Module
         (assignment_statement
           left: (identifier)
           right: (integer_literal))))))
+
+========================================================================
+An explicit continuation cannot resume a query after a REM line
+:error
+========================================================================
+
+Module M
+    Dim value = From x In {1} _
+        Rem comment
+        ​Select x
+End Module
+
+------------------------------------------------------------------------
+
+(source_file)

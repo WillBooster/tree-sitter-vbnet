@@ -24,6 +24,7 @@ export default grammar({
     $.preprocessor_directive,
     $.inactive_preprocessor_branch,
     $._line_continuation,
+    $._zero_width_space,
   ],
 
   // Order is the scanner's TokenType enum in src/scanner.c.
@@ -69,9 +70,9 @@ export default grammar({
     $.xml_name,
     $.xml_text,
     $.xml_attribute_value,
-    $.xml_comment,
+    $._xml_comment_start,
     $.xml_cdata,
-    $.xml_processing_instruction,
+    $._xml_processing_instruction_start,
     // The `<?xml ...?>` that opens an XML document literal.
     $.xml_declaration,
     // Never produced: valid only where a comment or processing instruction can
@@ -85,6 +86,9 @@ export default grammar({
     // Never used by a rule: it is only valid while the parser is recovering
     // from an error, which is how the scanner detects that.
     $._error_sentinel,
+    $._zero_width_space,
+    $._xml_comment_text,
+    $._xml_instruction_text,
   ],
 
   // Hidden rules that only group alternatives. Inlining them keeps a hidden
@@ -109,6 +113,7 @@ export default grammar({
   conflicts: ($) => [
     [$.variable_declarator, $._primary_expression],
     [$.label_statement, $._primary_expression],
+    [$.order_by_clause, $._terminal_order_by],
   ],
 
   rules: {

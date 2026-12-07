@@ -26,6 +26,11 @@ export default {
       repeat(choice($._xml_misc_follows, $.xml_comment, $.xml_processing_instruction)),
     ),
 
+  xml_comment: ($) => seq($._xml_comment_start, optional($._xml_comment_text), token.immediate('-->')),
+
+  xml_processing_instruction: ($) =>
+    seq($._xml_processing_instruction_start, optional($._xml_instruction_text), token.immediate('?>')),
+
   // `<name attr="value">content</name>` or `<name attr="value"/>`. The name
   // can be computed, `<<%= name %>>`, which then closes with `</>`.
   xml_element: ($) =>
@@ -35,7 +40,13 @@ export default {
       repeat($._xml_attribute),
       choice(
         '/>',
-        seq('>', repeat($._xml_content), '</', optional(field('end_name', $.xml_name)), '>'),
+        seq(
+          '>',
+          repeat($._xml_content),
+          '</',
+          optional(field('end_name', $.xml_name)),
+          '>',
+        ),
       ),
     ),
 
@@ -67,7 +78,7 @@ export default {
     prec(
       PREC.postfix,
       seq(
-        optional(field('object', $._primary_expression)),
+        optional(field('object', choice($._primary_expression, $._ordered_query_postfix_target))),
         choice(
           seq(field('axis', choice('.', '...')), '<', field('name', $.xml_name), '>'),
           seq(
