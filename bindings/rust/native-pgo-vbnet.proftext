@@ -1,0 +1,1247 @@
+scanner.c:advance_line_break
+# Func Hash:
+33457566865
+# Num Counters:
+4
+# Counter Values:
+7649
+0
+0
+0
+
+scanner.c:advance_to_line_end
+# Func Hash:
+37332625
+# Num Counters:
+4
+# Counter Values:
+1194
+53677
+54871
+53677
+
+scanner.c:advance_xml_space
+# Func Hash:
+145
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+scanner.c:at_line_end_or_comment
+# Func Hash:
+45027671741966
+# Num Counters:
+8
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+
+scanner.c:checkpoint_member_closer
+# Func Hash:
+45235843966040
+# Num Counters:
+3
+# Counter Values:
+0
+0
+0
+
+scanner.c:consume
+# Func Hash:
+0
+# Num Counters:
+1
+# Counter Values:
+64915
+
+scanner.c:consume_cdata
+# Func Hash:
+4396235932082718926
+# Num Counters:
+7
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+
+scanner.c:consume_interpolated_delimiter
+# Func Hash:
+2895582297949272
+# Num Counters:
+3
+# Counter Values:
+0
+0
+0
+
+scanner.c:consume_word
+# Func Hash:
+18314048902232
+# Num Counters:
+3
+# Counter Values:
+362
+362
+362
+
+scanner.c:finish_explicit_continuation
+# Func Hash:
+702534194136
+# Num Counters:
+6
+# Counter Values:
+199
+0
+0
+0
+199
+199
+
+scanner.c:follows_as_statement
+# Func Hash:
+18350035608755631243
+# Num Counters:
+25
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+scanner.c:is_after_root
+# Func Hash:
+99226
+# Num Counters:
+3
+# Counter Values:
+40505
+0
+0
+
+scanner.c:is_ascii_letter
+# Func Hash:
+106599451781021
+# Num Counters:
+6
+# Counter Values:
+35170
+8965
+26205
+26205
+5970
+5968
+
+scanner.c:is_close_interpolation_brace
+# Func Hash:
+6354911
+# Num Counters:
+3
+# Counter Values:
+0
+0
+0
+
+scanner.c:is_comment_start
+# Func Hash:
+106600274458591
+# Num Counters:
+7
+# Counter Values:
+33774
+32599
+32599
+32599
+32599
+32599
+32599
+
+scanner.c:is_continuation_space
+# Func Hash:
+1664538511392
+# Num Counters:
+7
+# Counter Values:
+90933
+90731
+90731
+90731
+90731
+90731
+90731
+
+scanner.c:is_double_quote
+# Func Hash:
+106600274458591
+# Num Counters:
+7
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+
+scanner.c:is_horizontal_space
+# Func Hash:
+4761506810464294224
+# Num Counters:
+22
+# Counter Values:
+253331
+55034
+55034
+55034
+55034
+55034
+55034
+55034
+55034
+55034
+55034
+55034
+55034
+55034
+55034
+55034
+55034
+55034
+57322
+55034
+0
+0
+
+scanner.c:is_identifier_char
+# Func Hash:
+8420871455526771256
+# Num Counters:
+22
+# Counter Values:
+19013
+0
+0
+0
+2968
+2968
+2968
+2968
+2968
+2968
+2968
+2972
+44
+4
+0
+0
+0
+0
+0
+0
+0
+0
+
+scanner.c:is_interpolated_delimiter
+# Func Hash:
+99279
+# Num Counters:
+5
+# Counter Values:
+0
+0
+0
+0
+0
+
+scanner.c:is_line_break
+# Func Hash:
+436634707002521567
+# Num Counters:
+9
+# Counter Values:
+108780
+96597
+96597
+96597
+96597
+96597
+96597
+96597
+96597
+
+scanner.c:is_open_interpolation_brace
+# Func Hash:
+6354911
+# Num Counters:
+3
+# Counter Values:
+0
+0
+0
+
+scanner.c:is_xml_name_char
+# Func Hash:
+6822417280399327
+# Num Counters:
+9
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+scanner.c:is_xml_name_start
+# Func Hash:
+6822434455537306
+# Num Counters:
+8
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+
+scanner.c:is_xml_space
+# Func Hash:
+106600274458591
+# Num Counters:
+7
+# Counter Values:
+114588
+9132
+0
+9132
+9132
+10329
+9132
+
+scanner.c:line_closes_member
+# Func Hash:
+15032637086513379352
+# Num Counters:
+32
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+scanner.c:line_continues_query
+# Func Hash:
+14854463049875694855
+# Num Counters:
+6
+# Counter Values:
+0
+0
+0
+0
+0
+0
+
+scanner.c:line_starts_accessor
+# Func Hash:
+2390619224
+# Num Counters:
+4
+# Counter Values:
+0
+0
+0
+0
+
+scanner.c:mark_end_before
+# Func Hash:
+2737297
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+scanner.c:next_line_starts_accessor
+# Func Hash:
+2696772767432689769
+# Num Counters:
+8
+# Counter Values:
+54
+0
+0
+0
+0
+0
+0
+0
+
+scanner.c:note_directive
+# Func Hash:
+11279107160
+# Num Counters:
+2
+# Counter Values:
+4590
+4587
+
+scanner.c:opens_later_branch
+# Func Hash:
+1551
+# Num Counters:
+3
+# Counter Values:
+17
+17
+17
+
+scanner.c:pass_attribute_block
+# Func Hash:
+16850154743090537933
+# Num Counters:
+13
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+scanner.c:pass_directive
+# Func Hash:
+0
+# Num Counters:
+1
+# Counter Values:
+3
+
+scanner.c:pass_inactive_branches
+# Func Hash:
+7971432044855492873
+# Num Counters:
+6
+# Counter Values:
+3
+0
+0
+0
+0
+0
+
+scanner.c:probe_line
+# Func Hash:
+2895582296876561
+# Num Counters:
+5
+# Counter Values:
+0
+0
+0
+0
+0
+
+scanner.c:query_line_is_separated
+# Func Hash:
+18060555107474848121
+# Num Counters:
+10
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+scanner.c:read_directive_rest
+# Func Hash:
+16180715335777347795
+# Num Counters:
+11
+# Counter Values:
+19
+2
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+scanner.c:read_directive_word
+# Func Hash:
+4429285315804574702
+# Num Counters:
+8
+# Counter Values:
+21
+73
+0
+2
+21
+19
+2
+0
+
+scanner.c:read_explicit_continuation_prefix
+# Func Hash:
+2435392600
+# Num Counters:
+3
+# Counter Values:
+202
+1
+0
+
+scanner.c:read_false_condition
+# Func Hash:
+3303059806743453308
+# Num Counters:
+14
+# Counter Values:
+2
+0
+0
+2
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+scanner.c:read_inactive_branch
+# Func Hash:
+13539465072786932149
+# Num Counters:
+47
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+scanner.c:read_word
+# Func Hash:
+1030467814895812242
+# Num Counters:
+6
+# Counter Values:
+2969
+16044
+90
+16040
+15954
+0
+
+scanner.c:scan_block_end
+# Func Hash:
+7673311610720443097
+# Num Counters:
+7
+# Counter Values:
+988
+83
+977
+905
+0
+258
+647
+
+scanner.c:scan_comment_to_line_end
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+1173
+
+scanner.c:scan_directive
+# Func Hash:
+4792509165586284305
+# Num Counters:
+9
+# Counter Values:
+16
+0
+0
+0
+0
+0
+0
+0
+0
+
+scanner.c:scan_inactive_branch
+# Func Hash:
+513498179564525134
+# Num Counters:
+7
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+
+scanner.c:scan_interpolated_text
+# Func Hash:
+222795287682117209
+# Num Counters:
+12
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+scanner.c:scan_interpolation_format
+# Func Hash:
+5299872088236119066
+# Num Counters:
+10
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+scanner.c:scan_line_break
+# Func Hash:
+13391532350559296505
+# Num Counters:
+31
+# Counter Values:
+4391
+2736
+2733
+4388
+4388
+54
+4388
+4388
+4388
+362
+362
+0
+0
+0
+0
+0
+0
+0
+54
+54
+0
+0
+0
+2435
+0
+2689
+2435
+0
+0
+0
+0
+
+scanner.c:scan_open_paren_of
+# Func Hash:
+8629775376596362376
+# Num Counters:
+8
+# Counter Values:
+2124
+2124
+0
+0
+0
+2027
+7
+1
+
+scanner.c:scan_query_line
+# Func Hash:
+152714417678
+# Num Counters:
+8
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+
+scanner.c:scan_rem_comment
+# Func Hash:
+13917989339962832066
+# Num Counters:
+5
+# Counter Values:
+1022
+1022
+943
+0
+0
+
+scanner.c:scan_token
+# Func Hash:
+10458688806653934458
+# Num Counters:
+88
+# Counter Values:
+38004
+0
+0
+0
+0
+0
+0
+0
+0
+0
+38004
+0
+0
+0
+0
+0
+27555
+27555
+104318
+0
+0
+0
+0
+0
+63258
+63258
+63258
+63258
+63258
+7447
+7447
+7447
+4391
+3056
+3056
+81
+1
+1
+1
+0
+0
+16
+16
+16
+16
+1
+0
+4
+1
+16
+16
+1173
+1173
+1173
+1173
+1173
+202
+202
+202
+202
+202
+202
+202
+199
+199
+1022
+1022
+1022
+1022
+1022
+988
+1462
+931
+474
+1189
+931
+0
+0
+0
+0
+499
+0
+0
+0
+0
+2124
+2546
+2124
+
+scanner.c:scan_xml_attribute_value
+# Func Hash:
+11571733482295865336
+# Num Counters:
+6
+# Counter Values:
+0
+0
+0
+0
+0
+0
+
+scanner.c:scan_xml_content
+# Func Hash:
+5877083041837550693
+# Num Counters:
+16
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+scanner.c:scan_xml_declaration
+# Func Hash:
+16185219260932778290
+# Num Counters:
+12
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+scanner.c:scan_xml_markup
+# Func Hash:
+4539674457098773494
+# Num Counters:
+14
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+scanner.c:scan_xml_markup_text
+# Func Hash:
+9482984297678523406
+# Num Counters:
+6
+# Counter Values:
+0
+0
+0
+0
+0
+0
+
+scanner.c:scan_xml_name
+# Func Hash:
+45786905977944
+# Num Counters:
+3
+# Counter Values:
+0
+0
+0
+
+scanner.c:scan_zero_width_space
+# Func Hash:
+2273952152900771082
+# Num Counters:
+14
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+scanner.c:skip
+# Func Hash:
+0
+# Num Counters:
+1
+# Counter Values:
+63258
+
+scanner.c:skip_blank_lines
+# Func Hash:
+37545048
+# Num Counters:
+6
+# Counter Values:
+4388
+16411
+6073
+4388
+16411
+16411
+
+scanner.c:skip_continuation_indent
+# Func Hash:
+152714417678
+# Num Counters:
+8
+# Counter Values:
+4391
+27472
+27472
+27472
+27472
+27472
+2267
+2267
+
+scanner.c:skip_horizontal_space
+# Func Hash:
+145
+# Num Counters:
+2
+# Counter Values:
+3308
+2110
+
+scanner.c:skip_literal_line_space
+# Func Hash:
+2390824480
+# Num Counters:
+4
+# Counter Values:
+0
+0
+0
+0
+
+scanner.c:skip_to_next_word
+# Func Hash:
+6048485344681434175
+# Num Counters:
+11
+# Counter Values:
+54
+59
+0
+3
+0
+0
+0
+2
+0
+54
+0
+
+scanner.c:starts_xml_misc
+# Func Hash:
+99295
+# Num Counters:
+3
+# Counter Values:
+362
+362
+362
+
+scanner.c:text_line_closes
+# Func Hash:
+7165101623584372998
+# Num Counters:
+15
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+scanner.c:word_in
+# Func Hash:
+19458657686616
+# Num Counters:
+3
+# Counter Values:
+1552
+7673
+905
+
+scanner.c:word_is
+# Func Hash:
+9791743256543
+# Num Counters:
+6
+# Counter Values:
+9970
+9709
+17806
+9709
+1873
+1866
+
+scanner.c:words_start_accessor
+# Func Hash:
+153800742415
+# Num Counters:
+10
+# Counter Values:
+54
+0
+54
+54
+54
+54
+54
+54
+0
+0
+
+tree_sitter_vbnet
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+1
+
+tree_sitter_vbnet_external_scanner_create
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+80
+
+tree_sitter_vbnet_external_scanner_deserialize
+# Func Hash:
+860
+# Num Counters:
+2
+# Counter Values:
+38004
+3
+
+tree_sitter_vbnet_external_scanner_destroy
+# Func Hash:
+0
+# Num Counters:
+1
+# Counter Values:
+80
+
+tree_sitter_vbnet_external_scanner_scan
+# Func Hash:
+10979189848
+# Num Counters:
+4
+# Counter Values:
+38004
+6774
+6774
+6774
+
+tree_sitter_vbnet_external_scanner_serialize
+# Func Hash:
+11262329944
+# Num Counters:
+2
+# Counter Values:
+6774
+6771
