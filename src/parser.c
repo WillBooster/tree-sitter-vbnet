@@ -75056,7 +75056,7 @@ static const uint32_t ts_parse_actions[] = {
   [12935] = REDUCE_RECORD(sym__named_next_for, 11, 0, 712),
 };
 
-#define LANGUAGE_VERSION 0x5742000e
+#define LANGUAGE_VERSION 0x57420015
 enum ts_external_scanner_symbol_identifiers {
   ts_external_token__newline = 0,
   ts_external_token__accessor_newline = 1,
