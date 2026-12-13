@@ -6,7 +6,7 @@ use std::cmp::Ordering;
 
 pub(super) fn binary(operator: &str, left: &Value, right: &Value) -> Result<Value, String> {
     match operator {
-        "&" => Ok(Value::String(text(left)? + &text(right)?)),
+        "&" => concatenate(left, right),
         "andalso" => Ok(Value::Boolean(left.truth()? && right.truth()?)),
         "orelse" => Ok(Value::Boolean(left.truth()? || right.truth()?)),
         "=" | "<>" | "<" | ">" | "<=" | ">=" => compare(operator, left, right),
@@ -16,7 +16,7 @@ pub(super) fn binary(operator: &str, left: &Value, right: &Value) -> Result<Valu
             && is_text(right)
             && (left, right) != (&Value::Nothing, &Value::Nothing) =>
         {
-            Ok(Value::String(text(left)? + &text(right)?))
+            concatenate(left, right)
         }
         "/" | "^" => {
             let (a, b) = (double(left)?, double(right)?);
@@ -27,6 +27,19 @@ pub(super) fn binary(operator: &str, left: &Value, right: &Value) -> Result<Valu
         }
         _ => arithmetic(operator, left, right),
     }
+}
+
+/// Bounds the bytes of a concatenation, since `#Const A = A & A` doubles a string on every line.
+const MAX_STRING: usize = 1024;
+
+fn concatenate(left: &Value, right: &Value) -> Result<Value, String> {
+    let (left, right) = (text(left)?, text(right)?);
+    if left.len() + right.len() > MAX_STRING {
+        return Err(format!(
+            "Conditional compilation strings longer than {MAX_STRING} bytes are not supported"
+        ));
+    }
+    Ok(Value::String(left + &right))
 }
 
 fn is_text(value: &Value) -> bool {
