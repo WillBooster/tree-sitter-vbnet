@@ -87,7 +87,7 @@ values, `Nothing`, parentheses, `Not`, `And`, `Or`, `Xor`, `AndAlso`, `OrElse`, 
 `If(...)`, `CType`, `DirectCast`, and the `CBool`-style conversions. A directive continues onto the next line after
 ` _`, and a `'` or `REM` comment ends it. To avoid selecting the wrong branch, selection fails instead of guessing when an
 evaluated expression uses `Single`, `Decimal`, or `Date` values, converts a number or Boolean to or from a string, overflows,
-divides by zero, or builds a string longer than 1024 bytes. It also fails on an unmatched group, `#EndIf`, or a string literal still open at the end of the file.
+divides by zero, or holds a string longer than 1024 bytes. It also fails on an unmatched group, `#EndIf`, or a string literal still open at the end of the file.
 A `#` line inside a string literal that spans lines is text, but a `#` line inside an XML literal is read as a directive.
 
 Each entry in `branches` identifies the first branch of its group by index, its directive (excluding the final line

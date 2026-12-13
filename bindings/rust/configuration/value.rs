@@ -150,7 +150,20 @@ impl Type {
     }
 }
 
+/// Bounds every string value, so neither `#Const A = A & A` (doubling per line) nor copies of a
+/// long literal (`#Const B = A` per line) make memory grow faster than the input.
+const MAX_STRING: usize = 1024;
+
 impl Value {
+    pub(super) fn string(text: String) -> Result<Self, String> {
+        if text.len() > MAX_STRING {
+            return Err(format!(
+                "Conditional compilation strings longer than {MAX_STRING} bytes are not supported"
+            ));
+        }
+        Ok(Self::String(text))
+    }
+
     pub(super) fn type_of(&self) -> Option<Type> {
         Some(match self {
             Self::Nothing => return None,

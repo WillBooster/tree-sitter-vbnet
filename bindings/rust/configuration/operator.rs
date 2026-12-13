@@ -29,17 +29,8 @@ pub(super) fn binary(operator: &str, left: &Value, right: &Value) -> Result<Valu
     }
 }
 
-/// Bounds the bytes of a concatenation, since `#Const A = A & A` doubles a string on every line.
-const MAX_STRING: usize = 1024;
-
 fn concatenate(left: &Value, right: &Value) -> Result<Value, String> {
-    let (left, right) = (text(left)?, text(right)?);
-    if left.len() + right.len() > MAX_STRING {
-        return Err(format!(
-            "Conditional compilation strings longer than {MAX_STRING} bytes are not supported"
-        ));
-    }
-    Ok(Value::String(left + &right))
+    Value::string(text(left)? + &text(right)?)
 }
 
 fn is_text(value: &Value) -> bool {

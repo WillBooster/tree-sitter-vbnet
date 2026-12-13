@@ -88,7 +88,7 @@ impl Parser<'_, '_> {
             Token::Text {
                 value,
                 character: false,
-            } => Ok(Value::String(value)),
+            } => Value::string(value),
             Token::Text {
                 value,
                 character: true,
