@@ -108,10 +108,12 @@ fn arithmetic(operator: &str, left: &Value, right: &Value) -> Result<Value, Stri
     if matches!(operator, "\\" | "mod") && b == 0 {
         return Err(DIVISION_BY_ZERO.into());
     }
+    // A product of two 64-bit operands can exceed i128.
+    let product = || a.checked_mul(b).ok_or("Constant expression overflow");
     t.checked(match operator {
         "+" => a + b,
         "-" => a - b,
-        "*" => a * b,
+        "*" => product()?,
         "\\" => a / b,
         "mod" => a % b,
         _ => unreachable!(),
