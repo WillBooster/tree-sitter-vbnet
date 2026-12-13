@@ -78,8 +78,8 @@ without a value is `True`. A value is a constant expression in Visual Basic synt
 compiler or MSBuild predefine, such as `VBC_VER`, `TARGET`, `CONFIG`, or `_MyType`, are not implied: pass them to
 select a build that reads them. `external_symbols` lists the names that the selected build read from the definitions,
 including undefined ones, before an active `#Const` replaced them; `tested_symbols` also includes names that `#Const`
-defined in the file. Names ignore letter case and character width and are reported in the configured spelling, or else
-in the spelling first read.
+defined in the file. Names ignore letter case and character width. `tested_symbols` reports each name in the spelling
+first read from the source; `external_symbols` reports it in the configured spelling, or else in the spelling first read.
 
 The selector follows the Visual Basic rules for conditional compilation: an undefined name is `Nothing`, and a `#Const`
 in an active region applies to the lines after it. Conditions can use Boolean, integral, `Double`, `Char`, and `String`
