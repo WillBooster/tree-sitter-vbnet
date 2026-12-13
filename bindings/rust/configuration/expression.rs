@@ -10,6 +10,7 @@ pub(super) fn evaluate(
     let mut parser = Parser {
         tokens,
         index: 0,
+        depth: 0,
         lookup,
     };
     let value = parser.expression(0)?;
@@ -24,11 +25,25 @@ const INVALID: &str = "Invalid conditional compilation expression";
 struct Parser<'t, 'f> {
     tokens: &'t [Spanned],
     index: usize,
+    depth: usize,
     lookup: &'f mut dyn FnMut(&str) -> Value,
 }
 
+/// Bounds the recursion over nested operands so the stack, including a Wasm one, cannot overflow.
+const MAX_DEPTH: usize = 256;
+
 impl Parser<'_, '_> {
     fn expression(&mut self, minimum: u8) -> Result<Value, String> {
+        if self.depth == MAX_DEPTH {
+            return Err("Conditional compilation expression is nested too deeply".into());
+        }
+        self.depth += 1;
+        let value = self.operations(minimum);
+        self.depth -= 1;
+        value
+    }
+
+    fn operations(&mut self, minimum: u8) -> Result<Value, String> {
         let mut left = self.prefix()?;
         while let Some((operator, precedence)) = self.peek().and_then(binary_operator) {
             if precedence < minimum {
