@@ -14,6 +14,7 @@ version = "0.0.0"
 build = "bindings/rust/build.rs"
 include = [
   "/bindings/rust/*",
+  "/bindings/rust/configuration/*",
   "/grammar.js",
   "/grammar/*",
   "/src/*",
@@ -28,10 +29,18 @@ name = "tree_sitter_vbnet"
 path = "bindings/rust/lib.rs"
 
 [dependencies]
+tree-sitter = { package = "willbooster-tree-sitter", version = "=34.1.0" }
 tree-sitter-language = "0.1"
+unicode-general-category = "1"
 
 [build-dependencies]
 cc = "1.2"
 
-[dev-dependencies]
-tree-sitter = { package = "willbooster-tree-sitter", version = "=33.4.0" }
+[features]
+web = ["dep:js-sys", "dep:serde", "dep:serde-wasm-bindgen", "dep:wasm-bindgen"]
+
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
+js-sys = { version = "0.3", optional = true }
+serde = { version = "1", features = ["derive"], optional = true }
+serde-wasm-bindgen = { version = "0.6", optional = true }
+wasm-bindgen = { version = "=0.2.129", optional = true }

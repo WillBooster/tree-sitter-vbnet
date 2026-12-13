@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+cargo rustc --lib --release --target wasm32-unknown-unknown --features web --crate-type cdylib
+target=$(cargo metadata --no-deps --format-version 1 | node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).target_directory')
+wasm-bindgen --no-typescript --target web --out-dir configuration --out-name index "$target/wasm32-unknown-unknown/release/tree_sitter_vbnet.wasm"
+mv configuration/index.js configuration/bindings.js
+cp bindings/web/index.js configuration/index.js
+printf '%s\n' '{"type":"module"}' >configuration/package.json
