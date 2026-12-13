@@ -1,6 +1,6 @@
 use super::lexer::{Spanned, Token, fold};
 use super::operator::{binary, choose};
-use super::value::{Integral, Type, Value};
+use super::value::{Integral, Type, Value, wrap};
 
 /// Evaluates a conditional compilation expression. `lookup` receives each constant name as written.
 pub(super) fn evaluate(
@@ -92,7 +92,7 @@ impl Parser<'_, '_> {
             Token::Text {
                 value,
                 character: true,
-            } => character(&value),
+            } => Value::String(value).convert(Type::Char),
             Token::Word {
                 name,
                 bracketed: true,
@@ -206,14 +206,6 @@ fn binary_operator(token: &Token) -> Option<(String, u8)> {
     Some((operator, precedence))
 }
 
-fn character(value: &str) -> Result<Value, String> {
-    let mut chars = value.chars();
-    match (chars.next(), chars.next()) {
-        (Some(c), None) if c.len_utf16() == 1 => Ok(Value::Char(c)),
-        _ => Err("A character literal must contain one UTF-16 code unit".into()),
-    }
-}
-
 fn number(text: &str) -> Result<Value, String> {
     let text = text.replace('_', "");
     let value = match text.strip_prefix('&') {
@@ -280,26 +272,7 @@ fn integral_suffix(suffix: &str) -> Option<Option<Integral>> {
 
 /// Hexadecimal, octal and binary literals give the bits of the value, so `&HFFFFFFFF` is -1.
 fn reinterpret(bits: u128, t: Integral) -> Option<Value> {
-    let unsigned = match t {
-        Integral::Short | Integral::UShort => 16,
-        Integral::Integer | Integral::UInteger => 32,
-        Integral::Long | Integral::ULong => 64,
-        Integral::SByte | Integral::Byte => 8,
-    };
-    if bits >= 1 << unsigned {
-        return None;
-    }
-    let bits = bits as i128;
-    let signed = matches!(
-        t,
-        Integral::Short | Integral::Integer | Integral::Long | Integral::SByte
-    );
-    let value = if signed && bits >= 1 << (unsigned - 1) {
-        bits - (1 << unsigned)
-    } else {
-        bits
-    };
-    Some(Value::Integral(value, t))
+    (bits >> t.bits() == 0).then(|| Value::Integral(wrap(bits as i128, t), t))
 }
 
 /// Reserved words that cannot name a conditional constant without brackets.

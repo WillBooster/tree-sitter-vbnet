@@ -200,7 +200,9 @@ impl Value {
                 let mut chars = s.chars();
                 match (chars.next(), chars.next()) {
                     (Some(c), None) if c.len_utf16() == 1 => Ok(Self::Char(c)),
-                    _ => Err("Only a one-character string converts to Char here".into()),
+                    _ => Err(
+                        "A Char must be one UTF-16 code unit from a one-character string".into(),
+                    ),
                 }
             }
             _ => Err(format!(
