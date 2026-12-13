@@ -108,14 +108,17 @@ impl<'a> Lexer<'a> {
     }
 
     fn bracketed(&mut self) -> Result<Token, String> {
-        self.offset += 1;
+        self.take_half_count(1);
         let rest = &self.source[self.offset..];
-        let end = rest.find(']').ok_or("Unterminated bracketed identifier")?;
+        let (end, close) = rest
+            .char_indices()
+            .find(|&(_, c)| half(c) == ']')
+            .ok_or("Unterminated bracketed identifier")?;
         let name = &rest[..end];
         if !is_identifier_start(name) || name.chars().any(|c| !is_identifier_part(c)) {
             return Err("Invalid bracketed identifier".into());
         }
-        self.offset += end + 1;
+        self.offset += end + close.len_utf8();
         Ok(Token::Word {
             name: name.to_owned(),
             bracketed: true,

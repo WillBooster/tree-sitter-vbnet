@@ -59,7 +59,10 @@ impl LexicalState {
                 self.0.push(Context::Text { interpolated: true });
                 return Some(width + next.unwrap().len_utf8());
             }
-            '[' => return Some(rest.find(']').map_or(rest.len(), |i| i + 1)),
+            '[' => {
+                let close = rest.char_indices().find(|&(_, c)| half(c) == ']');
+                return Some(close.map_or(rest.len(), |(i, c)| i + c.len_utf8()));
+            }
             '(' | '{' if nested => self.0.push(Context::Group),
             ')' | '}' if context == Some(Context::Group) => {
                 self.0.pop();
