@@ -18,5 +18,41 @@
       "matchPackageNames": ["@willbooster/web-tree-sitter"],
       "minimumReleaseAge": "7 days",
     },
+    // 1.14.0: restorations are proven only in bun.lock and package-lock.json layouts.
+    {
+      "enabled": false,
+      "matchDepNames": ["cc"],
+      "matchJsonata": [
+        "$matchRegexOrGlob(newVersion, '/^v?(1[.]14[.]0)$/')",
+        "newValue != currentValue and $matchRegexOrGlob(newValue, '/^[~^=<>]*v?(1[.]14[.]0)$/')",
+      ],
+    },
+    // 0.3.107: restorations are proven only in bun.lock and package-lock.json layouts.
+    {
+      "enabled": false,
+      "matchDepNames": ["js-sys"],
+      "matchJsonata": [
+        "$matchRegexOrGlob(newVersion, '/^v?(0[.]3[.]107)$/')",
+        "newValue != currentValue and $matchRegexOrGlob(newValue, '/^[~^=<>]*v?(0[.]3[.]107)$/')",
+      ],
+    },
+    // 1.0.230: restorations are proven only in bun.lock and package-lock.json layouts.
+    {
+      "enabled": false,
+      "matchDepNames": ["serde"],
+      "matchJsonata": [
+        "$matchRegexOrGlob(newVersion, '/^v?(1[.]0[.]230)$/')",
+        "newValue != currentValue and $matchRegexOrGlob(newValue, '/^[~^=<>]*v?(1[.]0[.]230)$/')",
+      ],
+    },
+    // 0.2.130: every update of this PR was reverted.
+    {
+      "enabled": false,
+      "matchDepNames": ["wasm-bindgen"],
+      "matchJsonata": [
+        "$matchRegexOrGlob(newVersion, '/^v?(0[.]2[.]130)$/')",
+        "newValue != currentValue and $matchRegexOrGlob(newValue, '/^[~^=<>]*v?(0[.]2[.]130)$/')",
+      ],
+    },
   ],
 }
