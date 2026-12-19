@@ -62,7 +62,7 @@
     "playwright": "1.66.0",
     "semantic-release": "26.0.2",
     "vitest": "5.1.2",
-    "wrangler": "4.156.0"
+    "wrangler": "4.173.1"
   },
   "peerDependencies": {
     "@willbooster/web-tree-sitter": "^34.1.0"
