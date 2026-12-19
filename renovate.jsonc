@@ -54,5 +54,41 @@
         "newValue != currentValue and $matchRegexOrGlob(newValue, '/^[~^=<>]*v?(0[.]2[.]130)$/')",
       ],
     },
+    // 24.4.4: restorations are proven only in bun.lock and package-lock.json layouts.
+    {
+      "enabled": false,
+      "matchDepNames": ["@willbooster/wb"],
+      "matchJsonata": [
+        "$matchRegexOrGlob(newVersion, '/^v?(24[.]4[.]4)$/')",
+        "newValue != currentValue and $matchRegexOrGlob(newValue, '/^[~^=<>]*v?(24[.]4[.]4)$/')",
+      ],
+    },
+    // 4.5.2: restorations are proven only in bun.lock and package-lock.json layouts.
+    {
+      "enabled": false,
+      "matchDepNames": ["cmake"],
+      "matchJsonata": [
+        "$matchRegexOrGlob(newVersion, '/^v?(4[.]5[.]2)$/')",
+        "newValue != currentValue and $matchRegexOrGlob(newValue, '/^[~^=<>]*v?(4[.]5[.]2)$/')",
+      ],
+    },
+    // 0.2.130: restorations are proven only in bun.lock and package-lock.json layouts.
+    {
+      "enabled": false,
+      "matchDepNames": ["github:wasm-bindgen/wasm-bindgen"],
+      "matchJsonata": [
+        "$matchRegexOrGlob(newVersion, '/^v?(0[.]2[.]130)$/')",
+        "newValue != currentValue and $matchRegexOrGlob(newValue, '/^[~^=<>]*v?(0[.]2[.]130)$/')",
+      ],
+    },
+    // 5.6.2: every update of this PR was reverted.
+    {
+      "enabled": false,
+      "matchDepNames": ["jdx/mise-action"],
+      "matchJsonata": [
+        "$matchRegexOrGlob(newVersion, '/^v?(5[.]6[.]2)$/')",
+        "newValue != currentValue and $matchRegexOrGlob(newValue, '/^[~^=<>]*v?(5[.]6[.]2)$/')",
+      ],
+    },
   ],
 }
