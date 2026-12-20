@@ -15,7 +15,7 @@ to its authors and contributors. This is not an official release of that project
 This fork builds on the grammar of upstream's version 1.0.0 and generates the parser with the
 [WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter) generator. The parser carries ABI `0x57420015`,
 which upstream's tree-sitter runtimes reject, and is compatible with the WillBooster/tree-sitter runtime,
-versions 34.1.0 through 34.x or 36.0.3 through 36.x (tested with 36.0.3).
+versions 34.1.0 through 34.x or 36.0.3 through 37.x (tested with 37.0.0).
 
 The grammar follows VB's line rules the way the compiler does: a line break ends a statement only where a statement
 can end, so implicit line continuation, blank lines, and comment lines anywhere in a block parse without special cases.
@@ -152,10 +152,10 @@ End Class
 ## Usage
 
 The npm package ships `tree-sitter-vbnet.wasm` for
-[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter/v/36.0.3), which runs in Node.js, Bun,
+[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter/v/37.0.0), which runs in Node.js, Bun,
 browsers, and Cloudflare Workers.
 The parser uses WillBooster ABI `0x57420015`, which upstream Tree-sitter runtimes and pre-`33.4.0` WillBooster runtimes reject.
-Require `@willbooster/web-tree-sitter` 34.1.0 through 34.x or 36.0.3 through 36.x. The package tests use 36.0.3.
+Require `@willbooster/web-tree-sitter` 34.1.0 through 34.x or 36.0.3 through 37.x. The package tests use 37.0.0.
 Install the runtime alongside the grammar when using the Wasm parser; it remains an optional peer for consumers that only use the grammar source.
 
 In Node.js and Bun, load it from the package:
@@ -203,13 +203,13 @@ When extending the source grammar, use `grammar.js`, the modules under `grammar/
 Their external tokens and serialized scanner state must match.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-vbnet) and on
-[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter/36.0.3), the full-parse runtime this package is tested and
+[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter/37.0.0), the full-parse runtime this package is tested and
 fuzzed with.
 ABI `0x57420015` rejects upstream's `tree-sitter` crate and pre-`33.4.0` WillBooster runtimes.
-The configuration API exposes `SourceView` from `willbooster-tree-sitter` 36.0.3 through 36.x. Use the same version in your application.
+The configuration API exposes `SourceView` from `willbooster-tree-sitter` 37.x. Use the same version in your application.
 
 ```sh
-cargo add willbooster-tree-sitter@36.0.3 --rename tree-sitter
+cargo add willbooster-tree-sitter@37.0.0 --rename tree-sitter
 cargo add willbooster-tree-sitter-vbnet --rename tree-sitter-vbnet
 ```
 
