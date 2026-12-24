@@ -8008,8 +8008,16 @@
             "type": "FIELD",
             "name": "key",
             "content": {
-              "type": "SYMBOL",
-              "name": "identifier"
+              "type": "ALIAS",
+              "content": {
+                "type": "IMMEDIATE_TOKEN",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[\\p{L}\\p{Nl}_][\\p{L}\\p{Nl}\\p{Nd}\\p{Mn}\\p{Mc}\\p{Pc}\\p{Cf}]*[$%&#@＄％＆＃＠]?|\\[[^\\]\\r\\n]+\\]"
+                }
+              },
+              "named": true,
+              "value": "identifier"
             }
           }
         ]
@@ -8162,8 +8170,16 @@
             "type": "FIELD",
             "name": "key",
             "content": {
-              "type": "SYMBOL",
-              "name": "identifier"
+              "type": "ALIAS",
+              "content": {
+                "type": "IMMEDIATE_TOKEN",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[\\p{L}\\p{Nl}_][\\p{L}\\p{Nl}\\p{Nd}\\p{Mn}\\p{Mc}\\p{Pc}\\p{Cf}]*[$%&#@＄％＆＃＠]?|\\[[^\\]\\r\\n]+\\]"
+                }
+              },
+              "named": true,
+              "value": "identifier"
             }
           }
         ]

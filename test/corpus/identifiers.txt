@@ -299,6 +299,10 @@ Module M
         For f! = 0 To 1.0! Step delta!
         Next
         v = row!Total
+        a = b!
+        c = d!
+        If x > e! Then
+        End If
     End Sub
 End Module
 
@@ -341,7 +345,17 @@ End Module
           left: (identifier)
           right: (dictionary_access_expression
             object: (identifier)
-            key: (identifier)))))))
+            key: (identifier)))
+        (assignment_statement
+          left: (identifier)
+          right: (identifier))
+        (assignment_statement
+          left: (identifier)
+          right: (identifier))
+        (if_statement
+          condition: (binary_expression
+            left: (identifier)
+            right: (identifier)))))))
 
 ========================================================================
 Keywords in any letter case

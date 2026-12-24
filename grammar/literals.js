@@ -1,6 +1,9 @@
 // Identifiers, comments, and literals.
 import { keyword_token, vb_comma } from './helpers.js';
 
+export const IDENTIFIER =
+  /[\p{L}\p{Nl}_][\p{L}\p{Nl}\p{Nd}\p{Mn}\p{Mc}\p{Pc}\p{Cf}]*[$%&#@＄％＆＃＠]?|\[[^\]\r\n]+\]/;
+
 const NARROW_QUOTES = '"\\u201C\\u201D';
 const NARROW_QUOTE = `[${NARROW_QUOTES}]`;
 const QUOTES = `${NARROW_QUOTES}\\uFF02`;
@@ -111,6 +114,5 @@ export default {
   // only when no name follows, which a token cannot look ahead for. Declared
   // names take it in `_declared_name`, and `_primary_expression` takes it when
   // no key follows, as `dictionary_access_expression` needs one.
-  identifier: (_) =>
-    /[\p{L}\p{Nl}_][\p{L}\p{Nl}\p{Nd}\p{Mn}\p{Mc}\p{Pc}\p{Cf}]*[$%&#@＄％＆＃＠]?|\[[^\]\r\n]+\]/,
+  identifier: (_) => IDENTIFIER,
 };

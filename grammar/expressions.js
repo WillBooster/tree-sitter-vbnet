@@ -1,4 +1,5 @@
 // Expressions, lambdas, and query expressions.
+import { IDENTIFIER } from './literals.js';
 import { comma_sep1, end_kw, keyword_names, keyword_token, kw, kws, modifier_keyword, PREC, sep1, vb_comma } from './helpers.js';
 
 function binary($, precedence, operators, associativity = prec.left) {
@@ -451,7 +452,9 @@ function member_access($, object) {
 }
 
 function dictionary_access($, object) {
-  return prec(PREC.postfix, seq(object, '!', field('key', $.identifier)));
+  // The compiler reads `!` as dictionary access only when a name follows it
+  // directly, as in `row!Total`; otherwise it is the type character of `a!`.
+  return prec(PREC.postfix, seq(object, '!', field('key', alias(token.immediate(IDENTIFIER), $.identifier))));
 }
 
 function invocation($, target) {
