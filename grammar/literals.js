@@ -105,8 +105,10 @@ export default {
   // text and both are valid, the lexer takes the rule defined first, so every
   // keyword must come before this one.
   //
-  // A plain name with an optional `$` or `%` type character (`Left$`), or a
-  // bracketed name that may spell a keyword (`[Date]`).
+  // A plain name with an optional type character other than `!` (`Left$`,
+  // `count&`), or a bracketed name that may spell a keyword (`[Date]`). A `!`
+  // after a name is left to dictionary access: the compiler reads it as a type
+  // character only when no name follows, which a token cannot look ahead for.
   identifier: (_) =>
-    /[\p{L}\p{Nl}_][\p{L}\p{Nl}\p{Nd}\p{Mn}\p{Mc}\p{Pc}\p{Cf}]*[$%]?|\[[^\]\r\n]+\]/,
+    /[\p{L}\p{Nl}_][\p{L}\p{Nl}\p{Nd}\p{Mn}\p{Mc}\p{Pc}\p{Cf}]*[$%&#@＄％＆＃＠]?|\[[^\]\r\n]+\]/,
 };
