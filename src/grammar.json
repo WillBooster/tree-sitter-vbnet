@@ -9824,8 +9824,34 @@
         {
           "type": "SYMBOL",
           "name": "remove_handler_statement"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_sub_lambda_return"
+          },
+          "named": true,
+          "value": "return_statement"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "stop_statement"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "end_statement"
         }
       ]
+    },
+    "_sub_lambda_return": {
+      "type": "ALIAS",
+      "content": {
+        "type": "STRING",
+        "value": "RETURN"
+      },
+      "named": false,
+      "value": "Return"
     },
     "query_expression": {
       "type": "PREC_RIGHT",

@@ -9843,6 +9843,10 @@
             "named": true
           },
           {
+            "type": "end_statement",
+            "named": true
+          },
+          {
             "type": "expression_statement",
             "named": true
           },
@@ -9928,6 +9932,14 @@
           },
           {
             "type": "remove_handler_statement",
+            "named": true
+          },
+          {
+            "type": "return_statement",
+            "named": true
+          },
+          {
+            "type": "stop_statement",
             "named": true
           },
           {
