@@ -326,11 +326,13 @@ export default {
 
   range_variable: ($) =>
     seq(
-      field('name', $.identifier),
-      optional(seq(kw('As'), field('type', $._type))),
+      $._query_variable,
       kw('In'),
       field('collection', $._expression),
     ),
+
+  _query_variable: ($) =>
+    seq(field('name', $.identifier), optional(seq(kw('As'), field('type', $._type)))),
 
   where_clause: ($) => seq(kw('Where'), $._expression),
 
@@ -406,7 +408,7 @@ export default {
     prec.right(
       seq(
         kw('Let'),
-        query_list(seq(field('name', $.identifier), '=', field('value', $._expression))),
+        query_list(seq($._query_variable, '=', field('value', $._expression))),
       ),
     ),
 

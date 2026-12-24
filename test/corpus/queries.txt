@@ -524,3 +524,44 @@ End Module
 ------------------------------------------------------------------------
 
 (source_file)
+
+========================================================================
+Typed range variables
+========================================================================
+
+Module M
+    Sub Run()
+        Dim q = From x As Double In xs Let y As Double = x * 2, z = y Select z
+    End Sub
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (method_declaration
+      name: (identifier)
+      parameters: (parameter_list)
+      body: (block
+        (local_declaration
+          modifiers: (modifiers
+            (modifier))
+          declarator: (variable_declarator
+            name: (identifier)
+            value: (query_expression
+              (from_clause
+                (range_variable
+                  name: (identifier)
+                  type: (primitive_type)
+                  collection: (identifier)))
+              (let_clause
+                name: (identifier)
+                type: (primitive_type)
+                value: (binary_expression
+                  left: (identifier)
+                  right: (integer_literal))
+                name: (identifier)
+                value: (identifier))
+              (select_clause
+                (identifier)))))))))
