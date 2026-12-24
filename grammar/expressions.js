@@ -42,6 +42,8 @@ export default {
   _primary_expression: ($) =>
     choice(
       $.identifier,
+      // `x!`, a name with the Single type character, when no key follows.
+      seq($.identifier, '!'),
       // Query keywords are not reserved: `From` alone names a variable.
       keyword_names($, 'From', 'Aggregate', 'Async', 'Iterator'),
       $.me,

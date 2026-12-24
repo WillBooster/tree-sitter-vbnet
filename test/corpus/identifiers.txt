@@ -289,6 +289,61 @@ End Module
       return_type: (identifier))))
 
 ========================================================================
+The ! type character on names in expressions
+========================================================================
+
+Module M
+    Sub Draw()
+        g.DrawLine(pen, x, y + d!)
+        Scale(increment:=steps!, total:=n)
+        For f! = 0 To 1.0! Step delta!
+        Next
+        v = row!Total
+    End Sub
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (method_declaration
+      name: (identifier)
+      parameters: (parameter_list)
+      body: (block
+        (expression_statement
+          (invocation_expression
+            function: (member_access_expression
+              object: (identifier)
+              member: (identifier))
+            arguments: (argument_list
+              (identifier)
+              (identifier)
+              (binary_expression
+                left: (identifier)
+                right: (identifier)))))
+        (expression_statement
+          (invocation_expression
+            function: (identifier)
+            arguments: (argument_list
+              (named_argument
+                name: (identifier)
+                value: (identifier))
+              (named_argument
+                name: (identifier)
+                value: (identifier)))))
+        (for_statement
+          variable: (identifier)
+          start: (integer_literal)
+          end: (floating_literal)
+          step: (identifier))
+        (assignment_statement
+          left: (identifier)
+          right: (dictionary_access_expression
+            object: (identifier)
+            key: (identifier)))))))
+
+========================================================================
 Keywords in any letter case
 ========================================================================
 

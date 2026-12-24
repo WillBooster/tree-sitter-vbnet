@@ -7661,6 +7661,19 @@
           "name": "identifier"
         },
         {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "identifier"
+            },
+            {
+              "type": "STRING",
+              "value": "!"
+            }
+          ]
+        },
+        {
           "type": "CHOICE",
           "members": [
             {
@@ -12532,6 +12545,9 @@
     ],
     [
       "label_statement",
+      "_primary_expression"
+    ],
+    [
       "_primary_expression"
     ],
     [
