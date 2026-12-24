@@ -48,7 +48,6 @@ export default {
       seq($.identifier, '!'),
       // Query keywords are not reserved: `From` alone names a variable.
       keyword_names($, 'From', 'Aggregate', 'Async', 'Iterator'),
-      alias($._invoked_lambda, $.invocation_expression),
       $.me,
       $.my_base,
       $.my_class,
@@ -97,7 +96,10 @@ export default {
 
   dictionary_access_expression: ($) => dictionary_access($, optional(field('object', $._primary_expression))),
 
-  invocation_expression: ($) => invocation($, $._primary_expression),
+  // `End` closes a multi-line lambda, so it can be invoked directly, as in
+  // `End Function()`.
+  invocation_expression: ($) =>
+    invocation($, choice($._primary_expression, alias($._multi_line_lambda, $.lambda_expression))),
 
   _ordered_query_postfix: ($) =>
     choice(
@@ -277,10 +279,6 @@ export default {
         ),
       ),
     ),
-
-  // `End` closes a multi-line lambda, so it can be invoked directly, as in
-  // `End Function()`.
-  _invoked_lambda: ($) => invocation($, alias($._multi_line_lambda, $.lambda_expression)),
 
   _multi_line_lambda: ($) =>
     seq(

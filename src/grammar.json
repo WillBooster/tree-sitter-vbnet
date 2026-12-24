@@ -7724,15 +7724,6 @@
           ]
         },
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_invoked_lambda"
-          },
-          "named": true,
-          "value": "invocation_expression"
-        },
-        {
           "type": "SYMBOL",
           "name": "me"
         },
@@ -8063,8 +8054,22 @@
             "type": "FIELD",
             "name": "function",
             "content": {
-              "type": "SYMBOL",
-              "name": "_primary_expression"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_primary_expression"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_multi_line_lambda"
+                  },
+                  "named": true,
+                  "value": "lambda_expression"
+                }
+              ]
             }
           },
           {
@@ -9787,48 +9792,6 @@
           }
         }
       ]
-    },
-    "_invoked_lambda": {
-      "type": "PREC",
-      "value": 16,
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "FIELD",
-            "name": "function",
-            "content": {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_multi_line_lambda"
-              },
-              "named": true,
-              "value": "lambda_expression"
-            }
-          },
-          {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "STRING",
-                "value": "?"
-              },
-              {
-                "type": "BLANK"
-              }
-            ]
-          },
-          {
-            "type": "FIELD",
-            "name": "arguments",
-            "content": {
-              "type": "SYMBOL",
-              "name": "argument_list"
-            }
-          }
-        ]
-      }
     },
     "_multi_line_lambda": {
       "type": "SEQ",
