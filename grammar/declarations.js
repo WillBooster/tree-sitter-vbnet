@@ -361,6 +361,8 @@ export default {
 
   implements_clause: ($) => seq(kw('Implements'), comma_sep1($._type_name)),
 
+  _declared_name: ($) => seq($.identifier, optional(token.immediate('!'))),
+
   parameter_list: ($) => seq('(', optional(comma_sep1($.parameter)), ')'),
 
   _parameter_modifiers: ($) => repeat1($._parameter_modifier),
@@ -371,7 +373,7 @@ export default {
     seq(
       repeat(field('attributes', $.attribute_list)),
       optional(field('modifiers', alias($._parameter_modifiers, $.modifiers))),
-      field('name', $.identifier),
+      field('name', $._declared_name),
       repeat($.array_rank_specifier),
       optional('?'),
       optional(seq(kw('As'), field('type', $._type))),
@@ -411,7 +413,7 @@ export default {
       1,
       prec.right(
         seq(
-          field('name', $.identifier),
+          field('name', $._declared_name),
           // `a()`, `a(,)`, and `a(9)` all read as an argument list here.
           repeat(field('bounds', $.argument_list)),
           optional('?'),
@@ -446,7 +448,7 @@ function property_header($) {
 function property_header_rest($) {
   return [
     kw('Property'),
-    field('name', $.identifier),
+    field('name', $._declared_name),
     optional(field('parameters', $.parameter_list)),
     optional(
       choice(
