@@ -37,6 +37,7 @@ export default {
       $.type_of_expression,
       $.await_expression,
       $.lambda_expression,
+      alias($._multi_line_lambda, $.lambda_expression),
       $.query_expression,
     ),
 
@@ -95,7 +96,10 @@ export default {
 
   dictionary_access_expression: ($) => dictionary_access($, optional(field('object', $._primary_expression))),
 
-  invocation_expression: ($) => invocation($, $._primary_expression),
+  // `End` closes a multi-line lambda, so it can be invoked directly, as in
+  // `End Function()`.
+  invocation_expression: ($) =>
+    invocation($, choice($._primary_expression, alias($._multi_line_lambda, $.lambda_expression))),
 
   _ordered_query_postfix: ($) =>
     choice(
@@ -274,15 +278,17 @@ export default {
           field('body', $._lambda_statement),
         ),
       ),
-      seq(
-        lambda_modifiers($),
-        kws('Function', 'Sub'),
-        field('parameters', $.parameter_list),
-        optional(seq(kw('As'), field('return_type', $._type))),
-        $._newline,
-        optional(field('body', $.block)),
-        end_kw($, 'Function', 'Sub'),
-      ),
+    ),
+
+  _multi_line_lambda: ($) =>
+    seq(
+      lambda_modifiers($),
+      kws('Function', 'Sub'),
+      field('parameters', $.parameter_list),
+      optional(seq(kw('As'), field('return_type', $._type))),
+      $._newline,
+      optional(field('body', $.block)),
+      end_kw($, 'Function', 'Sub'),
     ),
 
   _lambda_modifiers: ($) =>
