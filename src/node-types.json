@@ -68,22 +68,6 @@
         "required": true,
         "types": [
           {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
-          {
             "type": "anonymous_object_creation_expression",
             "named": true
           },
@@ -253,22 +237,6 @@
         "multiple": false,
         "required": true,
         "types": [
-          {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -519,23 +487,7 @@
         "required": false,
         "types": [
           {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
             "type": "Group",
-            "named": false
-          },
-          {
-            "type": "Iterator",
             "named": false
           },
           {
@@ -1143,22 +1095,6 @@
         "required": true,
         "types": [
           {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
-          {
             "type": "anonymous_object_creation_expression",
             "named": true
           },
@@ -1350,22 +1286,6 @@
         "multiple": false,
         "required": true,
         "types": [
-          {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -1626,7 +1546,7 @@
     "fields": {},
     "children": {
       "multiple": false,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "anonymous_object_creation_expression",
@@ -1803,22 +1723,6 @@
         "multiple": false,
         "required": true,
         "types": [
-          {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -2091,22 +1995,6 @@
         "multiple": false,
         "required": true,
         "types": [
-          {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -2416,7 +2304,7 @@
     "fields": {},
     "children": {
       "multiple": false,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "anonymous_object_creation_expression",
@@ -2620,22 +2508,6 @@
         "required": false,
         "types": [
           {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
-          {
             "type": "anonymous_object_creation_expression",
             "named": true
           },
@@ -2805,22 +2677,6 @@
         "multiple": false,
         "required": false,
         "types": [
-          {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -3021,22 +2877,6 @@
         "multiple": false,
         "required": false,
         "types": [
-          {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -3286,22 +3126,6 @@
         "required": true,
         "types": [
           {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
-          {
             "type": "anonymous_object_creation_expression",
             "named": true
           },
@@ -3487,22 +3311,6 @@
         "multiple": false,
         "required": false,
         "types": [
-          {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -3852,22 +3660,6 @@
         "required": true,
         "types": [
           {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
-          {
             "type": "anonymous_object_creation_expression",
             "named": true
           },
@@ -4037,22 +3829,6 @@
         "multiple": false,
         "required": true,
         "types": [
-          {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -4494,22 +4270,6 @@
         "multiple": false,
         "required": true,
         "types": [
-          {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -5007,22 +4767,6 @@
         "required": false,
         "types": [
           {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
-          {
             "type": "anonymous_object_creation_expression",
             "named": true
           },
@@ -5188,22 +4932,6 @@
         "multiple": true,
         "required": false,
         "types": [
-          {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -5420,22 +5148,6 @@
         "multiple": false,
         "required": true,
         "types": [
-          {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -5717,22 +5429,6 @@
         "required": false,
         "types": [
           {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
-          {
             "type": "anonymous_object_creation_expression",
             "named": true
           },
@@ -5906,7 +5602,7 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "anonymous_object_creation_expression",
@@ -6315,7 +6011,7 @@
     "fields": {},
     "children": {
       "multiple": false,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "anonymous_object_creation_expression",
@@ -6519,22 +6215,6 @@
         "required": true,
         "types": [
           {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
-          {
             "type": "anonymous_object_creation_expression",
             "named": true
           },
@@ -6736,22 +6416,6 @@
         "multiple": false,
         "required": true,
         "types": [
-          {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -7161,22 +6825,6 @@
         "required": true,
         "types": [
           {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
-          {
             "type": "anonymous_object_creation_expression",
             "named": true
           },
@@ -7347,22 +6995,6 @@
         "required": true,
         "types": [
           {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
-          {
             "type": "anonymous_object_creation_expression",
             "named": true
           },
@@ -7532,22 +7164,6 @@
         "multiple": false,
         "required": false,
         "types": [
-          {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -8056,22 +7672,6 @@
             "named": false
           },
           {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
-          {
             "type": "anonymous_object_creation_expression",
             "named": true
           },
@@ -8243,22 +7843,6 @@
         "types": [
           {
             "type": ",",
-            "named": false
-          },
-          {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
             "named": false
           },
           {
@@ -8495,22 +8079,6 @@
         "multiple": false,
         "required": true,
         "types": [
-          {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -9017,22 +8585,6 @@
         "required": true,
         "types": [
           {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
-          {
             "type": "anonymous_object_creation_expression",
             "named": true
           },
@@ -9234,22 +8786,6 @@
         "required": true,
         "types": [
           {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
-          {
             "type": "anonymous_object_creation_expression",
             "named": true
           },
@@ -9429,22 +8965,6 @@
         "required": true,
         "types": [
           {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
-          {
             "type": "anonymous_object_creation_expression",
             "named": true
           },
@@ -9590,22 +9110,6 @@
         "multiple": false,
         "required": true,
         "types": [
-          {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -9774,22 +9278,6 @@
         "multiple": false,
         "required": false,
         "types": [
-          {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
           {
             "type": "add_handler_statement",
             "named": true
@@ -10117,22 +9605,6 @@
         "required": true,
         "types": [
           {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
-          {
             "type": "anonymous_object_creation_expression",
             "named": true
           },
@@ -10353,22 +9825,6 @@
         "multiple": false,
         "required": false,
         "types": [
-          {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -10913,22 +10369,6 @@
         "required": true,
         "types": [
           {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
-          {
             "type": "anonymous_object_creation_expression",
             "named": true
           },
@@ -11114,22 +10554,6 @@
         "multiple": false,
         "required": true,
         "types": [
-          {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -11763,7 +11187,7 @@
     },
     "children": {
       "multiple": false,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "anonymous_object_creation_expression",
@@ -11950,22 +11374,6 @@
         "multiple": false,
         "required": false,
         "types": [
-          {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -12227,7 +11635,7 @@
     "fields": {},
     "children": {
       "multiple": false,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "anonymous_object_creation_expression",
@@ -12417,7 +11825,7 @@
     },
     "children": {
       "multiple": false,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "anonymous_object_creation_expression",
@@ -12686,22 +12094,6 @@
         "multiple": true,
         "required": false,
         "types": [
-          {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -12980,22 +12372,6 @@
         "multiple": true,
         "required": false,
         "types": [
-          {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -13296,22 +12672,6 @@
         "required": true,
         "types": [
           {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
-          {
             "type": "anonymous_object_creation_expression",
             "named": true
           },
@@ -13481,22 +12841,6 @@
         "multiple": false,
         "required": true,
         "types": [
-          {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -13673,22 +13017,6 @@
         "multiple": false,
         "required": true,
         "types": [
-          {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -13911,7 +13239,7 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "anonymous_object_creation_expression",
@@ -14089,22 +13417,6 @@
         "required": true,
         "types": [
           {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
-          {
             "type": "anonymous_object_creation_expression",
             "named": true
           },
@@ -14274,22 +13586,6 @@
         "multiple": false,
         "required": true,
         "types": [
-          {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -14659,7 +13955,7 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "anonymous_object_creation_expression",
@@ -14836,22 +14132,6 @@
         "multiple": false,
         "required": true,
         "types": [
-          {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -15052,22 +14332,6 @@
         "multiple": false,
         "required": true,
         "types": [
-          {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -15446,22 +14710,6 @@
         "required": true,
         "types": [
           {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
-          {
             "type": "anonymous_object_creation_expression",
             "named": true
           },
@@ -15638,22 +14886,6 @@
         "required": true,
         "types": [
           {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
-          {
             "type": "anonymous_object_creation_expression",
             "named": true
           },
@@ -15824,22 +15056,6 @@
         "required": true,
         "types": [
           {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
-          {
             "type": "anonymous_object_creation_expression",
             "named": true
           },
@@ -16009,22 +15225,6 @@
         "multiple": false,
         "required": true,
         "types": [
-          {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -16458,7 +15658,7 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "anonymous_object_creation_expression",
@@ -16750,22 +15950,6 @@
         "required": true,
         "types": [
           {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
-          {
             "type": "anonymous_object_creation_expression",
             "named": true
           },
@@ -17005,22 +16189,6 @@
         "required": true,
         "types": [
           {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
-          {
             "type": "anonymous_object_creation_expression",
             "named": true
           },
@@ -17238,22 +16406,6 @@
         "multiple": false,
         "required": false,
         "types": [
-          {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -17493,22 +16645,6 @@
         "required": false,
         "types": [
           {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
-          {
             "type": "anonymous_object_creation_expression",
             "named": true
           },
@@ -17682,7 +16818,7 @@
     "fields": {},
     "children": {
       "multiple": false,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "anonymous_object_creation_expression",
@@ -17870,22 +17006,6 @@
         "required": true,
         "types": [
           {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
-          {
             "type": "anonymous_object_creation_expression",
             "named": true
           },
@@ -18071,22 +17191,6 @@
         "multiple": false,
         "required": true,
         "types": [
-          {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -18325,22 +17429,6 @@
         "multiple": false,
         "required": false,
         "types": [
-          {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -18605,22 +17693,6 @@
         "required": true,
         "types": [
           {
-            "type": "Aggregate",
-            "named": false
-          },
-          {
-            "type": "Async",
-            "named": false
-          },
-          {
-            "type": "From",
-            "named": false
-          },
-          {
-            "type": "Iterator",
-            "named": false
-          },
-          {
             "type": "anonymous_object_creation_expression",
             "named": true
           },
@@ -18799,7 +17871,7 @@
     "fields": {},
     "children": {
       "multiple": false,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "anonymous_object_creation_expression",
@@ -19165,10 +18237,6 @@
     "named": false
   },
   {
-    "type": "Async",
-    "named": false
-  },
-  {
     "type": "Auto",
     "named": false
   },
@@ -19362,10 +18430,6 @@
   },
   {
     "type": "IsTrue",
-    "named": false
-  },
-  {
-    "type": "Iterator",
     "named": false
   },
   {

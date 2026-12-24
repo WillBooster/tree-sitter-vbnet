@@ -1,5 +1,5 @@
 // Files, namespaces, types, and type members.
-import { comma_sep1, end_kw, keyword_token, kw, kws, modifier_keyword, open_paren_of } from './helpers.js';
+import { comma_sep1, end_kw, keyword_names, keyword_token, kw, kws, modifier_keyword, open_paren_of } from './helpers.js';
 
 // Member items separated by statement terminators.
 function members($, item) {
@@ -384,8 +384,11 @@ export default {
 
   type_parameter: ($) =>
     seq(
-      optional(field('variance', kws('In', 'Out'))),
-      field('name', $.identifier),
+      choice(
+        seq(optional(field('variance', kws('In', 'Out'))), field('name', $.identifier)),
+        // A parameter named `In` or `Out`, as in `(Of T, out)`.
+        field('name', keyword_names($, 'In', 'Out')),
+      ),
       optional(
         seq(
           kw('As'),

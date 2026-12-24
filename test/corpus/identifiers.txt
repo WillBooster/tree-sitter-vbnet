@@ -230,14 +230,63 @@ End Module
         (expression_statement
           (invocation_expression
             function: (identifier)
-            arguments: (argument_list)))
+            arguments: (argument_list
+              (identifier))))
         (single_line_if_statement
           condition: (binary_expression
             left: (member_access_expression
+              object: (identifier)
               member: (identifier))
             right: (integer_literal))
           body: (block
             (return_statement)))))))
+
+========================================================================
+Contextual keywords as argument and type parameter names
+========================================================================
+
+Module M
+    Sub Run()
+        Start(async:=True, from:=0, iterator:=it)
+    End Sub
+    Function Map(Of T, out)(x As T) As out
+    End Function
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (method_declaration
+      name: (identifier)
+      parameters: (parameter_list)
+      body: (block
+        (expression_statement
+          (invocation_expression
+            function: (identifier)
+            arguments: (argument_list
+              (named_argument
+                name: (identifier)
+                value: (boolean_literal))
+              (named_argument
+                name: (identifier)
+                value: (integer_literal))
+              (named_argument
+                name: (identifier)
+                value: (identifier)))))))
+    (method_declaration
+      name: (identifier)
+      type_parameters: (type_parameter_list
+        (type_parameter
+          name: (identifier))
+        (type_parameter
+          name: (identifier)))
+      parameters: (parameter_list
+        (parameter
+          name: (identifier)
+          type: (identifier)))
+      return_type: (identifier))))
 
 ========================================================================
 Keywords in any letter case

@@ -28,6 +28,13 @@ export function keyword_token(...words) {
   return new RegExp(words.join('|'), 'i');
 }
 
+// `identifier` leaves for keywords that also name variables, such as `From`.
+// Aliasing `kws(...)` instead would wrap the alias of each word and drop the
+// node from the tree.
+export function keyword_names($, ...words) {
+  return choice(...words.map((word) => alias(word.toUpperCase(), $.identifier)));
+}
+
 // A `modifier` leaf for a word that other rules also use as a keyword.
 export function modifier_keyword($, word) {
   return alias(word.toUpperCase(), $.modifier);

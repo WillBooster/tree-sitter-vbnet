@@ -1,5 +1,5 @@
 // Expressions, lambdas, and query expressions.
-import { comma_sep1, end_kw, keyword_token, kw, kws, modifier_keyword, PREC, sep1, vb_comma } from './helpers.js';
+import { comma_sep1, end_kw, keyword_names, keyword_token, kw, kws, modifier_keyword, PREC, sep1, vb_comma } from './helpers.js';
 
 function binary($, precedence, operators, associativity = prec.left) {
   return associativity(
@@ -43,7 +43,7 @@ export default {
     choice(
       $.identifier,
       // Query keywords are not reserved: `From` alone names a variable.
-      alias(kws('From', 'Aggregate', 'Async', 'Iterator'), $.identifier),
+      keyword_names($, 'From', 'Aggregate', 'Async', 'Iterator'),
       $.me,
       $.my_base,
       $.my_class,
@@ -116,7 +116,12 @@ export default {
 
   _argument: ($) => choice($._expression, $.named_argument, $.range_argument),
 
-  named_argument: ($) => seq(field('name', $.identifier), ':=', field('value', $._expression)),
+  named_argument: ($) =>
+    seq(
+      field('name', choice($.identifier, keyword_names($, 'From', 'Aggregate', 'Async', 'Iterator'))),
+      ':=',
+      field('value', $._expression),
+    ),
 
   // `0 To 9` in array bounds.
   range_argument: ($) => seq(field('low', $._expression), kw('To'), field('high', $._expression)),
