@@ -69,6 +69,7 @@ clone dwsim https://github.com/DanWBR/dwsim 1abf72d1b6b41d3e9a8cc770d3cc4e8fc76e
 clone scibasic https://github.com/xieguigang/sciBASIC 4485801b2f7ae55c9bee335e96e3d0dd1e9726ff \
   '/Data_science/Mathematica/Math/Math.Statistics/HypothesisTesting/FisherTest.vb' \
   '/Data_science/Mathematica/Math/Math/HashMaps/JenkinsHash.vb' \
+  '/Data_science/Mathematica/Math/Math/Spline/CentripetalCatmullRomSpline.vb' \
   '/Data_science/Visualization/DataPlot/Canvas/PointData.vb' \
   '/gr/Microsoft.VisualBasic.Imaging/Drawing2D/Shadow.vb' \
   '/gr/Microsoft.VisualBasic.Imaging/Drawing3D/Camera.vb' \

@@ -6863,7 +6863,7 @@
           "name": "variable",
           "content": {
             "type": "SYMBOL",
-            "name": "identifier"
+            "name": "_declared_name"
           }
         },
         {

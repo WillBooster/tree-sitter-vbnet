@@ -141,6 +141,8 @@ Class Point
     ReadOnly r!
     Sub New(x!, Optional y! = 0)
         Dim scale! = x * y, z!
+        For t! = 0 To 1 Step 0.5!
+        Next
     End Sub
     Shared Function FromTuple(t As (X!, Y!)) As Point
     End Function
@@ -180,7 +182,12 @@ End Class
               left: (identifier)
               right: (identifier)))
           declarator: (variable_declarator
-            name: (identifier)))))
+            name: (identifier)))
+        (for_statement
+          variable: (identifier)
+          start: (integer_literal)
+          end: (integer_literal)
+          step: (floating_literal))))
     (method_declaration
       modifiers: (modifiers
         (modifier))

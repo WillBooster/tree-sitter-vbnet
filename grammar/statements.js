@@ -284,7 +284,7 @@ export default {
   _shared_next_for_each: ($) => seq(...for_each_header($), $._shared_next_end),
 
   _loop_variable: ($) =>
-    seq(field('variable', $.identifier), optional(seq(kw('As'), field('type', $._type)))),
+    seq(field('variable', $._declared_name), optional(seq(kw('As'), field('type', $._type)))),
 
   _next: ($) => prec.right(seq(kw('Next'), optional($._expression))),
 
