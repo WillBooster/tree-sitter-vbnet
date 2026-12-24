@@ -10811,6 +10811,10 @@
           {
             "type": "qualified_name",
             "named": true
+          },
+          {
+            "type": "tuple_type",
+            "named": true
           }
         ]
       }
@@ -10865,11 +10869,19 @@
             "named": true
           },
           {
+            "type": "nullable_type",
+            "named": true
+          },
+          {
             "type": "primitive_type",
             "named": true
           },
           {
             "type": "qualified_name",
+            "named": true
+          },
+          {
+            "type": "tuple_type",
             "named": true
           }
         ]

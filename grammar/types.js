@@ -41,7 +41,8 @@ export default {
 
   array_rank_specifier: (_) => seq('(', repeat(','), ')'),
 
-  nullable_type: ($) => seq(field('type', choice($.primitive_type, $._type_name)), '?'),
+  nullable_type: ($) =>
+    seq(field('type', choice($.primitive_type, $._type_name, $.tuple_type)), '?'),
 
   primitive_type: (_) =>
     keyword_token(

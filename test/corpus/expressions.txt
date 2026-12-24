@@ -288,6 +288,82 @@ End Module
               (integer_literal))))))))
 
 ========================================================================
+Creating nullable and tuple types
+========================================================================
+
+Module M
+    Function F() As (a As Integer, b As String)?
+        Dim m = New Integer?(9) {}
+        Dim n As New T?()
+        Dim p = New (Integer, String)(9) {}
+        Return New(name As String, value As Double)() {}
+    End Function
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (method_declaration
+      name: (identifier)
+      parameters: (parameter_list)
+      return_type: (nullable_type
+        type: (tuple_type
+          (tuple_element
+            name: (identifier)
+            type: (primitive_type))
+          (tuple_element
+            name: (identifier)
+            type: (primitive_type))))
+      body: (block
+        (local_declaration
+          modifiers: (modifiers
+            (modifier))
+          declarator: (variable_declarator
+            name: (identifier)
+            value: (object_creation_expression
+              type: (nullable_type
+                type: (primitive_type))
+              arguments: (argument_list
+                (integer_literal))
+              initializer: (collection_initializer))))
+        (local_declaration
+          modifiers: (modifiers
+            (modifier))
+          declarator: (variable_declarator
+            name: (identifier)
+            value: (object_creation_expression
+              type: (nullable_type
+                type: (identifier))
+              arguments: (argument_list))))
+        (local_declaration
+          modifiers: (modifiers
+            (modifier))
+          declarator: (variable_declarator
+            name: (identifier)
+            value: (object_creation_expression
+              type: (tuple_type
+                (tuple_element
+                  type: (primitive_type))
+                (tuple_element
+                  type: (primitive_type)))
+              arguments: (argument_list
+                (integer_literal))
+              initializer: (collection_initializer))))
+        (return_statement
+          (object_creation_expression
+            type: (tuple_type
+              (tuple_element
+                name: (identifier)
+                type: (primitive_type))
+              (tuple_element
+                name: (identifier)
+                type: (primitive_type)))
+            arguments: (argument_list)
+            initializer: (collection_initializer)))))))
+
+========================================================================
 Member access forms
 ========================================================================
 

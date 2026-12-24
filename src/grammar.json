@@ -9061,17 +9061,8 @@
             "type": "FIELD",
             "name": "type",
             "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "primitive_type"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "_type_name"
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "_non_array_type"
             }
           },
           {
@@ -11467,6 +11458,10 @@
               {
                 "type": "SYMBOL",
                 "name": "_type_name"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "tuple_type"
               }
             ]
           }
