@@ -66,7 +66,7 @@ clone dwsim https://github.com/DanWBR/dwsim 1abf72d1b6b41d3e9a8cc770d3cc4e8fc76e
   '/DWSIM.Thermodynamics/PropertyPackages/**/*.vb' '!/DWSIM.Thermodynamics/PropertyPackages/Models/**'
 
 # GPL-3.0; numeric and drawing code with type characters on names and in expressions, typed query range variables,
-# contextual keywords as names, and nullable and tuple types in object creation
+# contextual keywords as names, nullable and tuple types in object creation, and invoked multi-line lambdas
 clone scibasic https://github.com/xieguigang/sciBASIC 4485801b2f7ae55c9bee335e96e3d0dd1e9726ff \
   '/Data_science/Mathematica/Math/Math.Statistics/HypothesisTesting/FisherTest.vb' \
   '/Data_science/Mathematica/Math/Math.Statistics/HypothesisTesting/NullHypothesis.vb' \
@@ -85,6 +85,11 @@ clone scibasic https://github.com/xieguigang/sciBASIC 4485801b2f7ae55c9bee335e96
   '/Data_science/Visualization/DataPlot/Canvas/XAxis.vb' \
   '/gr/Microsoft.VisualBasic.Imaging/Drawing2D/Colors/Designer.vb' \
   '/gr/network-visualization/Visualizer/Styling/Expression/Numeric/UnifyNumber.vb' \
+  '/Data_science/DataMining/DataMining/DecisionTree/DataModels/DataImports.vb' \
+  '/Data_science/Mathematica/Math/Math/Algebra/Matrix.NET/Extensions/Extensions.vb' \
+  '/gr/Microsoft.VisualBasic.Imaging/Drawing3D/Math3D/MarchingCubes/MarchingCubesCase.vb' \
+  '/Microsoft.VisualBasic.Core/src/ApplicationServices/Tools/Zip/StreamReader.vb' \
+  '/Microsoft.VisualBasic.Core/src/Text/Xml/Linq/Iterator/NodeIteratorImpl.vb' \
   '/Data_science/Visualization/DataPlot/Canvas/PointData.vb' \
   '/gr/Microsoft.VisualBasic.Imaging/Drawing2D/Shadow.vb' \
   '/gr/Microsoft.VisualBasic.Imaging/Drawing3D/Camera.vb' \

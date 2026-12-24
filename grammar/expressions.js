@@ -37,6 +37,7 @@ export default {
       $.type_of_expression,
       $.await_expression,
       $.lambda_expression,
+      alias($._multi_line_lambda, $.lambda_expression),
       $.query_expression,
     ),
 
@@ -47,6 +48,7 @@ export default {
       seq($.identifier, '!'),
       // Query keywords are not reserved: `From` alone names a variable.
       keyword_names($, 'From', 'Aggregate', 'Async', 'Iterator'),
+      alias($._invoked_lambda, $.invocation_expression),
       $.me,
       $.my_base,
       $.my_class,
@@ -274,15 +276,21 @@ export default {
           field('body', $._lambda_statement),
         ),
       ),
-      seq(
-        lambda_modifiers($),
-        kws('Function', 'Sub'),
-        field('parameters', $.parameter_list),
-        optional(seq(kw('As'), field('return_type', $._type))),
-        $._newline,
-        optional(field('body', $.block)),
-        end_kw($, 'Function', 'Sub'),
-      ),
+    ),
+
+  // `End` closes a multi-line lambda, so it can be invoked directly, as in
+  // `End Function()`.
+  _invoked_lambda: ($) => invocation($, alias($._multi_line_lambda, $.lambda_expression)),
+
+  _multi_line_lambda: ($) =>
+    seq(
+      lambda_modifiers($),
+      kws('Function', 'Sub'),
+      field('parameters', $.parameter_list),
+      optional(seq(kw('As'), field('return_type', $._type))),
+      $._newline,
+      optional(field('body', $.block)),
+      end_kw($, 'Function', 'Sub'),
     ),
 
   _lambda_modifiers: ($) =>

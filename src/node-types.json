@@ -8970,6 +8970,10 @@
             "named": true
           },
           {
+            "type": "lambda_expression",
+            "named": true
+          },
+          {
             "type": "me",
             "named": true
           },

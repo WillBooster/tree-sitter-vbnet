@@ -661,6 +661,75 @@ End Module
                       arguments: (argument_list))))))))))))
 
 ========================================================================
+Invoked multi-line lambdas
+========================================================================
+
+Module M
+    Sub S()
+        Dim a = Function()
+                    Return 1
+                End Function().ToString
+        Call Function(x As Integer)
+                 Return x
+             End Function(1).DoCall(f)
+        Dim b = Function()
+                    Return 2
+                End Function
+    End Sub
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (method_declaration
+      name: (identifier)
+      parameters: (parameter_list)
+      body: (block
+        (local_declaration
+          modifiers: (modifiers
+            (modifier))
+          declarator: (variable_declarator
+            name: (identifier)
+            value: (member_access_expression
+              object: (invocation_expression
+                function: (lambda_expression
+                  parameters: (parameter_list)
+                  body: (block
+                    (return_statement
+                      (integer_literal))))
+                arguments: (argument_list))
+              member: (identifier))))
+        (call_statement
+          (invocation_expression
+            function: (member_access_expression
+              object: (invocation_expression
+                function: (lambda_expression
+                  parameters: (parameter_list
+                    (parameter
+                      name: (identifier)
+                      type: (primitive_type)))
+                  body: (block
+                    (return_statement
+                      (identifier))))
+                arguments: (argument_list
+                  (integer_literal)))
+              member: (identifier))
+            arguments: (argument_list
+              (identifier))))
+        (local_declaration
+          modifiers: (modifiers
+            (modifier))
+          declarator: (variable_declarator
+            name: (identifier)
+            value: (lambda_expression
+              parameters: (parameter_list)
+              body: (block
+                (return_statement
+                  (integer_literal))))))))))
+
+========================================================================
 Interpolated strings
 ========================================================================
 
