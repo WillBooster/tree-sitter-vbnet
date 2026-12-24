@@ -14,7 +14,7 @@ See `script/generate` for profile inputs and temporary output paths.
 ## Refresh example results
 
 Run `script/parse-examples` after changing the grammar, examples, or clone pins, and review changes to `script/known-failures.txt` before committing.
-The script checks out only the `.vb` files of dotnet/samples, dotnet/docs, the Visual Basic compiler and workspace sources of dotnet/roslyn, and selected directories of DanWBR/dwsim and files of xieguigang/sciBASIC into `examples/`; its checkouts are disposable, so keep local work elsewhere.
+The script checks out only the `.vb` files of dotnet/samples, dotnet/docs, the Visual Basic compiler and workspace sources of dotnet/roslyn, and selected directories of DanWBR/dwsim and files of xieguigang/sciBASIC and MLBAMGames/MLBAMGames into `examples/`; its checkouts are disposable, so keep local work elsewhere.
 
 The tracked `examples/*.vb` files are verbatim MIT-licensed snapshots taken by upstream (see [NOTICE](../NOTICE)) from Microsoft's
 [dotnet/samples](https://github.com/dotnet/samples) at commit `3810558800760fc39282cc939bac645735514209`,
