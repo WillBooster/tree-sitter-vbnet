@@ -64,9 +64,13 @@
     "named": true,
     "fields": {
       "event": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -234,9 +238,13 @@
         ]
       },
       "handler": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -483,9 +491,13 @@
         ]
       },
       "value": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "Group",
             "named": false
@@ -1091,9 +1103,13 @@
     "named": true,
     "fields": {
       "left": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -1283,9 +1299,13 @@
         ]
       },
       "right": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -1720,9 +1740,13 @@
     "named": true,
     "fields": {
       "left": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -1992,9 +2016,13 @@
         ]
       },
       "right": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -2504,9 +2532,13 @@
     "named": true,
     "fields": {
       "high": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -2674,9 +2706,13 @@
         ]
       },
       "low": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -2874,9 +2910,13 @@
         ]
       },
       "value": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -3122,9 +3162,13 @@
         ]
       },
       "value": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -3308,9 +3352,13 @@
         ]
       },
       "filter": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -3656,9 +3704,13 @@
     "named": true,
     "fields": {
       "fallback": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -3826,9 +3878,13 @@
         ]
       },
       "value": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -4267,9 +4323,13 @@
         ]
       },
       "value": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -4763,9 +4823,13 @@
         ]
       },
       "object": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -4932,6 +4996,10 @@
         "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -5145,9 +5213,13 @@
         ]
       },
       "condition": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -5425,9 +5497,13 @@
         ]
       },
       "value": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -6211,9 +6287,13 @@
         ]
       },
       "value": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -6413,9 +6493,13 @@
         ]
       },
       "collection": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -6821,9 +6905,13 @@
         ]
       },
       "end": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -6991,9 +7079,13 @@
         ]
       },
       "start": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -7161,9 +7253,13 @@
         ]
       },
       "step": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -7668,6 +7764,10 @@
         "required": false,
         "types": [
           {
+            "type": "!",
+            "named": false
+          },
+          {
             "type": ",",
             "named": false
           },
@@ -7841,6 +7941,10 @@
         "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": ",",
             "named": false
@@ -8076,9 +8180,13 @@
         ]
       },
       "condition": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -8581,9 +8689,13 @@
         ]
       },
       "value": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -8782,9 +8894,13 @@
         ]
       },
       "function": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -8961,9 +9077,13 @@
     "named": true,
     "fields": {
       "left": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -9107,9 +9227,13 @@
         ]
       },
       "right": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -9275,9 +9399,13 @@
     "named": true,
     "fields": {
       "body": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "add_handler_statement",
             "named": true
@@ -9605,6 +9733,10 @@
         "required": true,
         "types": [
           {
+            "type": "!",
+            "named": false
+          },
+          {
             "type": "anonymous_object_creation_expression",
             "named": true
           },
@@ -9822,9 +9954,13 @@
         ]
       },
       "object": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -10365,9 +10501,13 @@
     "named": true,
     "fields": {
       "value": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -10551,9 +10691,13 @@
         ]
       },
       "value": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -11383,9 +11527,13 @@
         ]
       },
       "default": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -12107,6 +12255,10 @@
         "required": false,
         "types": [
           {
+            "type": "!",
+            "named": false
+          },
+          {
             "type": "anonymous_object_creation_expression",
             "named": true
           },
@@ -12384,6 +12536,10 @@
         "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -12680,9 +12836,13 @@
     "named": true,
     "fields": {
       "high": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -12850,9 +13010,13 @@
         ]
       },
       "low": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -13026,9 +13190,13 @@
     "named": true,
     "fields": {
       "collection": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -13425,9 +13593,13 @@
     "named": true,
     "fields": {
       "event": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -13595,9 +13767,13 @@
         ]
       },
       "handler": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -14141,9 +14317,13 @@
     "named": true,
     "fields": {
       "value": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -14341,9 +14521,13 @@
         ]
       },
       "condition": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -14718,9 +14902,13 @@
         ]
       },
       "lock": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -14894,9 +15082,13 @@
     "named": true,
     "fields": {
       "alternative": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -15064,9 +15256,13 @@
         ]
       },
       "condition": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -15234,9 +15430,13 @@
         ]
       },
       "consequence": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -15958,9 +16158,13 @@
         ]
       },
       "value": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -16197,9 +16401,13 @@
     "named": true,
     "fields": {
       "operand": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -16415,9 +16623,13 @@
         ]
       },
       "resource": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -16656,6 +16868,10 @@
         "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -17014,9 +17230,13 @@
         ]
       },
       "condition": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -17200,9 +17420,13 @@
         ]
       },
       "object": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -17438,9 +17662,13 @@
         ]
       },
       "object": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true
@@ -17701,9 +17929,13 @@
     "named": true,
     "fields": {
       "value": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "!",
+            "named": false
+          },
           {
             "type": "anonymous_object_creation_expression",
             "named": true

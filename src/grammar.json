@@ -7661,6 +7661,19 @@
           "name": "identifier"
         },
         {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "identifier"
+            },
+            {
+              "type": "STRING",
+              "value": "!"
+            }
+          ]
+        },
+        {
           "type": "CHOICE",
           "members": [
             {
@@ -7961,6 +7974,18 @@
                 }
               ]
             }
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "!"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
           }
         ]
       }
@@ -7995,8 +8020,16 @@
             "type": "FIELD",
             "name": "key",
             "content": {
-              "type": "SYMBOL",
-              "name": "identifier"
+              "type": "ALIAS",
+              "content": {
+                "type": "IMMEDIATE_TOKEN",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[\\p{L}\\p{Nl}_][\\p{L}\\p{Nl}\\p{Nd}\\p{Mn}\\p{Mc}\\p{Pc}\\p{Cf}]*[$%&#@＄％＆＃＠]?|\\[[^\\]\\r\\n]+\\]"
+                }
+              },
+              "named": true,
+              "value": "identifier"
             }
           }
         ]
@@ -8123,6 +8156,18 @@
                 }
               ]
             }
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "!"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
           }
         ]
       }
@@ -8149,8 +8194,16 @@
             "type": "FIELD",
             "name": "key",
             "content": {
-              "type": "SYMBOL",
-              "name": "identifier"
+              "type": "ALIAS",
+              "content": {
+                "type": "IMMEDIATE_TOKEN",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[\\p{L}\\p{Nl}_][\\p{L}\\p{Nl}\\p{Nd}\\p{Mn}\\p{Mc}\\p{Pc}\\p{Cf}]*[$%&#@＄％＆＃＠]?|\\[[^\\]\\r\\n]+\\]"
+                }
+              },
+              "named": true,
+              "value": "identifier"
             }
           }
         ]
@@ -12533,6 +12586,15 @@
     [
       "label_statement",
       "_primary_expression"
+    ],
+    [
+      "_primary_expression"
+    ],
+    [
+      "member_access_expression"
+    ],
+    [
+      "_ordered_query_member"
     ],
     [
       "order_by_clause",

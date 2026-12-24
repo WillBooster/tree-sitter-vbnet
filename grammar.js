@@ -111,6 +111,9 @@ export default grammar({
   conflicts: ($) => [
     [$._declared_name, $._primary_expression],
     [$.label_statement, $._primary_expression],
+    [$._primary_expression],
+    [$.member_access_expression],
+    [$._ordered_query_member],
     [$.order_by_clause, $._terminal_order_by],
   ],
 

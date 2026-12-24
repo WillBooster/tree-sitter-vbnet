@@ -1,6 +1,9 @@
 // Identifiers, comments, and literals.
 import { keyword_token, vb_comma } from './helpers.js';
 
+export const IDENTIFIER =
+  /[\p{L}\p{Nl}_][\p{L}\p{Nl}\p{Nd}\p{Mn}\p{Mc}\p{Pc}\p{Cf}]*[$%&#@＄％＆＃＠]?|\[[^\]\r\n]+\]/;
+
 const NARROW_QUOTES = '"\\u201C\\u201D';
 const NARROW_QUOTE = `[${NARROW_QUOTES}]`;
 const QUOTES = `${NARROW_QUOTES}\\uFF02`;
@@ -107,9 +110,9 @@ export default {
   //
   // A plain name with an optional type character other than `!` (`Left$`,
   // `count&`), or a bracketed name that may spell a keyword (`[Date]`). A `!`
-  // after a name is left to dictionary access: the compiler reads it as a type
-  // character only when no name follows, which a token cannot look ahead for.
-  // Declared names take it in `_declared_name` instead.
-  identifier: (_) =>
-    /[\p{L}\p{Nl}_][\p{L}\p{Nl}\p{Nd}\p{Mn}\p{Mc}\p{Pc}\p{Cf}]*[$%&#@＄％＆＃＠]?|\[[^\]\r\n]+\]/,
+  // after a name is a separate token: the compiler reads it as a type character
+  // only when no name follows, which a token cannot look ahead for. Declared
+  // names take it in `_declared_name`, and `_primary_expression` takes it when
+  // no key follows, as `dictionary_access_expression` needs one.
+  identifier: (_) => IDENTIFIER,
 };
