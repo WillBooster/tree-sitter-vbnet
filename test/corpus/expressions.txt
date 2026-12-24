@@ -479,6 +479,58 @@ End Module
                       (identifier))))))))))))
 
 ========================================================================
+Single-line Sub lambdas ending with a keyword statement
+========================================================================
+
+Module M
+    Sub Run()
+        Dim f = Sub() Return
+        AddHandler b.Click, Sub(s, e) End
+        items.ForEach(Sub(i) Stop)
+    End Sub
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (method_declaration
+      name: (identifier)
+      parameters: (parameter_list)
+      body: (block
+        (local_declaration
+          modifiers: (modifiers
+            (modifier))
+          declarator: (variable_declarator
+            name: (identifier)
+            value: (lambda_expression
+              parameters: (parameter_list)
+              body: (return_statement))))
+        (add_handler_statement
+          event: (member_access_expression
+            object: (identifier)
+            member: (identifier))
+          handler: (lambda_expression
+            parameters: (parameter_list
+              (parameter
+                name: (identifier))
+              (parameter
+                name: (identifier)))
+            body: (end_statement)))
+        (expression_statement
+          (invocation_expression
+            function: (member_access_expression
+              object: (identifier)
+              member: (identifier))
+            arguments: (argument_list
+              (lambda_expression
+                parameters: (parameter_list
+                  (parameter
+                    name: (identifier)))
+                body: (stop_statement)))))))))
+
+========================================================================
 Multi-line lambdas
 ========================================================================
 
