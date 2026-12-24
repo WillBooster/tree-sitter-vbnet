@@ -7974,6 +7974,18 @@
                 }
               ]
             }
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "!"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
           }
         ]
       }
@@ -8144,6 +8156,18 @@
                 }
               ]
             }
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "!"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
           }
         ]
       }
@@ -12565,6 +12589,12 @@
     ],
     [
       "_primary_expression"
+    ],
+    [
+      "member_access_expression"
+    ],
+    [
+      "_ordered_query_member"
     ],
     [
       "order_by_clause",

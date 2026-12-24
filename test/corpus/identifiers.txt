@@ -303,6 +303,10 @@ Module M
         c = d!
         If x > e! Then
         End If
+        Me.r! = p.d! + a.b!Key
+        With q
+            v = .d! + !k
+        End With
     End Sub
 End Module
 
@@ -355,7 +359,30 @@ End Module
         (if_statement
           condition: (binary_expression
             left: (identifier)
-            right: (identifier)))))))
+            right: (identifier)))
+        (assignment_statement
+          left: (member_access_expression
+            object: (me)
+            member: (identifier))
+          right: (binary_expression
+            left: (member_access_expression
+              object: (identifier)
+              member: (identifier))
+            right: (dictionary_access_expression
+              object: (member_access_expression
+                object: (identifier)
+                member: (identifier))
+              key: (identifier))))
+        (with_statement
+          object: (identifier)
+          body: (block
+            (assignment_statement
+              left: (identifier)
+              right: (binary_expression
+                left: (member_access_expression
+                  member: (identifier))
+                right: (dictionary_access_expression
+                  key: (identifier))))))))))
 
 ========================================================================
 Keywords in any letter case

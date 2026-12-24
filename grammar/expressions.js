@@ -448,6 +448,8 @@ function member_access($, object) {
     object,
     choice('.', '?.'),
     field('member', choice($.identifier, $.generic_name)),
+    // `Me.r!`, a member name with the Single type character.
+    optional('!'),
   ));
 }
 

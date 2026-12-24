@@ -84,6 +84,7 @@ clone scibasic https://github.com/xieguigang/sciBASIC 4485801b2f7ae55c9bee335e96
   '/Data_science/Mathematica/Math/Math/Spline/CubicSpline/CubicSpline.vb' \
   '/Data_science/Visualization/DataPlot/Canvas/XAxis.vb' \
   '/gr/Microsoft.VisualBasic.Imaging/Drawing2D/Colors/Designer.vb' \
+  '/gr/network-visualization/Visualizer/Styling/Expression/Numeric/UnifyNumber.vb' \
   '/Data_science/Visualization/DataPlot/Canvas/PointData.vb' \
   '/gr/Microsoft.VisualBasic.Imaging/Drawing2D/Shadow.vb' \
   '/gr/Microsoft.VisualBasic.Imaging/Drawing3D/Camera.vb' \
