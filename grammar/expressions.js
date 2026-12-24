@@ -172,7 +172,7 @@ export default {
     prec.right(
       seq(
         kw('New'),
-        field('type', choice($.primitive_type, $._type_name)),
+        field('type', $._non_array_type),
         // `New T(9)() {}` builds a jagged array.
         repeat(field('arguments', $.argument_list)),
         optional(

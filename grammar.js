@@ -100,7 +100,6 @@ export default grammar({
     $._block_item,
     $._literal,
     $._tuple_element,
-    $._non_array_type,
     $._type_constraint,
     $._label_name,
     $._xml_content,
