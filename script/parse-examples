@@ -63,7 +63,8 @@ clone dwsim https://github.com/DanWBR/dwsim 1abf72d1b6b41d3e9a8cc770d3cc4e8fc76e
   '/DWSIM.FlowsheetSolver/**/*.vb' '!/DWSIM.FlowsheetSolver/My Project/' \
   '/DWSIM.SharedClasses/BaseClass/**/*.vb' '/DWSIM.SharedClasses/Flowsheet/**/*.vb' \
   '/DWSIM.SharedClasses/SimulationCharts/**/*.vb' '/DWSIM.Thermodynamics/BaseClasses/**/*.vb' \
-  '/DWSIM.Thermodynamics/PropertyPackages/**/*.vb' '!/DWSIM.Thermodynamics/PropertyPackages/Models/**'
+  '/DWSIM.Thermodynamics/PropertyPackages/**/*.vb' '!/DWSIM.Thermodynamics/PropertyPackages/Models/**' \
+  '/DWSIM.Thermodynamics.AdvancedEOS.GERG2008/Base.vb'
 
 # GPL-3.0; numeric and drawing code with type characters on names and in expressions, typed query range variables,
 # contextual keywords as names, nullable and tuple types in object creation, and invoked multi-line lambdas

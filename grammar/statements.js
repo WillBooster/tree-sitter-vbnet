@@ -192,7 +192,10 @@ export default {
       ),
     ),
 
-  _single_line_block: ($) => prec.right(sep1($._simple_statement, ':')),
+  // A statement after each `:` is optional, so the line break after a
+  // trailing `:` ends the statement, as in `If a Then F() :`.
+  _single_line_block: ($) =>
+    prec.right(seq($._simple_statement, repeat(seq(':', optional($._simple_statement))))),
 
   _single_line_else_clause: ($) =>
     prec.right(seq(kw('Else'), field('body', alias($._single_line_block, $.block)))),
