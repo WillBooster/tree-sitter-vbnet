@@ -42,7 +42,7 @@
     "start": "script/tree-sitter playground",
     "test": "bun wb test",
     "test/ci": "bun wb test-on-ci",
-    "test/ci-setup": "playwright install --with-deps chromium",
+    "test/ci-setup": "playwright install chromium",
     "typecheck": "bun wb typecheck",
     "verify": "bun wb verify",
     "verify-full": "bun wb verify --full"
