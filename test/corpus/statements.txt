@@ -311,6 +311,46 @@ End Module
                   (identifier))))))))))
 
 ========================================================================
+Single-line If ending with a colon
+========================================================================
+
+Module M
+    Sub S()
+        For i = 1 To 2
+            If a Then GoTo Done :
+            G()
+        Next
+Done:
+    End Sub
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (method_declaration
+      name: (identifier)
+      parameters: (parameter_list)
+      body: (block
+        (for_statement
+          variable: (identifier)
+          start: (integer_literal)
+          end: (integer_literal)
+          body: (block
+            (single_line_if_statement
+              condition: (identifier)
+              body: (block
+                (goto_statement
+                  label: (identifier))))
+            (expression_statement
+              (invocation_expression
+                function: (identifier)
+                arguments: (argument_list)))))
+        (label_statement
+          label: (identifier))))))
+
+========================================================================
 Select Case
 ========================================================================
 
