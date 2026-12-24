@@ -93,6 +93,7 @@ Module M
     Sub Run()
         s$ = Left$(t, 1)
         n% = 2
+        Dim total& = n% + price@ * rate#
     End Sub
 End Module
 
@@ -119,7 +120,17 @@ End Module
               (integer_literal))))
         (assignment_statement
           left: (identifier)
-          right: (integer_literal))))))
+          right: (integer_literal))
+        (local_declaration
+          modifiers: (modifiers
+            (modifier))
+          declarator: (variable_declarator
+            name: (identifier)
+            value: (binary_expression
+              left: (identifier)
+              right: (binary_expression
+                left: (identifier)
+                right: (identifier)))))))))
 
 ========================================================================
 Query keywords as variable names

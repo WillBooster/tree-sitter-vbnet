@@ -12378,7 +12378,7 @@
     },
     "identifier": {
       "type": "PATTERN",
-      "value": "[\\p{L}\\p{Nl}_][\\p{L}\\p{Nl}\\p{Nd}\\p{Mn}\\p{Mc}\\p{Pc}\\p{Cf}]*[$%]?|\\[[^\\]\\r\\n]+\\]"
+      "value": "[\\p{L}\\p{Nl}_][\\p{L}\\p{Nl}\\p{Nd}\\p{Mn}\\p{Mc}\\p{Pc}\\p{Cf}]*[$%&#@＄％＆＃＠]?|\\[[^\\]\\r\\n]+\\]"
     }
   },
   "extras": [
