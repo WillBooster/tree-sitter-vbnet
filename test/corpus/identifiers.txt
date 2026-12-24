@@ -133,6 +133,76 @@ End Module
                 right: (identifier)))))))))
 
 ========================================================================
+The ! type character on declared names
+========================================================================
+
+Class Point
+    Public Property X! = 1
+    ReadOnly r!
+    Sub New(x!, Optional y! = 0)
+        Dim scale! = x * y, z!
+        For t! = 0 To 1 Step 0.5!
+        Next
+    End Sub
+    Shared Function FromTuple(t As (X!, Y!)) As Point
+    End Function
+End Class
+
+------------------------------------------------------------------------
+
+(source_file
+  (class_block
+    name: (identifier)
+    (property_declaration
+      modifiers: (modifiers
+        (modifier))
+      name: (identifier)
+      value: (integer_literal))
+    (field_declaration
+      modifiers: (modifiers
+        (modifier))
+      declarator: (variable_declarator
+        name: (identifier)))
+    (constructor_declaration
+      parameters: (parameter_list
+        (parameter
+          name: (identifier))
+        (parameter
+          modifiers: (modifiers
+            (modifier))
+          name: (identifier)
+          default: (integer_literal)))
+      body: (block
+        (local_declaration
+          modifiers: (modifiers
+            (modifier))
+          declarator: (variable_declarator
+            name: (identifier)
+            value: (binary_expression
+              left: (identifier)
+              right: (identifier)))
+          declarator: (variable_declarator
+            name: (identifier)))
+        (for_statement
+          variable: (identifier)
+          start: (integer_literal)
+          end: (integer_literal)
+          step: (floating_literal))))
+    (method_declaration
+      modifiers: (modifiers
+        (modifier))
+      name: (identifier)
+      parameters: (parameter_list
+        (parameter
+          name: (identifier)
+          type: (tuple_type
+            (tuple_element
+              name: (identifier))
+            (tuple_element
+              name: (identifier)))))
+      return_type: (identifier))))
+
+========================================================================
 Query keywords as variable names
 ========================================================================
 

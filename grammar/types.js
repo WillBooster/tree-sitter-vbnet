@@ -13,6 +13,7 @@ export default {
     choice(
       field('type', $._type),
       seq(field('name', $.identifier), kw('As'), field('type', $._type)),
+      seq(field('name', $.identifier), token.immediate('!')),
     ),
 
   // A possibly qualified, possibly generic name.

@@ -2424,7 +2424,7 @@
           "name": "name",
           "content": {
             "type": "SYMBOL",
-            "name": "identifier"
+            "name": "_declared_name"
           }
         },
         {
@@ -2665,7 +2665,7 @@
           "name": "name",
           "content": {
             "type": "SYMBOL",
-            "name": "identifier"
+            "name": "_declared_name"
           }
         },
         {
@@ -2839,7 +2839,7 @@
           "name": "name",
           "content": {
             "type": "SYMBOL",
-            "name": "identifier"
+            "name": "_declared_name"
           }
         },
         {
@@ -3951,6 +3951,30 @@
         }
       ]
     },
+    "_declared_name": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "identifier"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "IMMEDIATE_TOKEN",
+              "content": {
+                "type": "STRING",
+                "value": "!"
+              }
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        }
+      ]
+    },
     "parameter_list": {
       "type": "SEQ",
       "members": [
@@ -4054,7 +4078,7 @@
           "name": "name",
           "content": {
             "type": "SYMBOL",
-            "name": "identifier"
+            "name": "_declared_name"
           }
         },
         {
@@ -4438,7 +4462,7 @@
               "name": "name",
               "content": {
                 "type": "SYMBOL",
-                "name": "identifier"
+                "name": "_declared_name"
               }
             },
             {
@@ -6839,7 +6863,7 @@
           "name": "variable",
           "content": {
             "type": "SYMBOL",
-            "name": "identifier"
+            "name": "_declared_name"
           }
         },
         {
@@ -11145,6 +11169,26 @@
               }
             }
           ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "name",
+              "content": {
+                "type": "SYMBOL",
+                "name": "identifier"
+              }
+            },
+            {
+              "type": "IMMEDIATE_TOKEN",
+              "content": {
+                "type": "STRING",
+                "value": "!"
+              }
+            }
+          ]
         }
       ]
     },
@@ -12409,7 +12453,7 @@
   ],
   "conflicts": [
     [
-      "variable_declarator",
+      "_declared_name",
       "_primary_expression"
     ],
     [
