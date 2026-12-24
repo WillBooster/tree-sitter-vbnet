@@ -11150,15 +11150,24 @@
       "members": [
         {
           "type": "SYMBOL",
+          "name": "_unmodified_type"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "nullable_type"
+        }
+      ]
+    },
+    "_unmodified_type": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
           "name": "primitive_type"
         },
         {
           "type": "SYMBOL",
           "name": "_type_name"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "nullable_type"
         },
         {
           "type": "SYMBOL",
@@ -11443,34 +11452,25 @@
       ]
     },
     "nullable_type": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "FIELD",
-          "name": "type",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "primitive_type"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "_type_name"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "tuple_type"
-              }
-            ]
+      "type": "PREC",
+      "value": 1,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "type",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_unmodified_type"
+            }
+          },
+          {
+            "type": "STRING",
+            "value": "?"
           }
-        },
-        {
-          "type": "STRING",
-          "value": "?"
-        }
-      ]
+        ]
+      }
     },
     "primitive_type": {
       "type": "PATTERN",
@@ -12644,7 +12644,6 @@
     "_block_item",
     "_literal",
     "_tuple_element",
-    "_non_array_type",
     "_type_constraint",
     "_label_name",
     "_xml_content",

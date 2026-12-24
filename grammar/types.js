@@ -4,7 +4,9 @@ import { keyword_token, kw, kws, open_paren_of } from './helpers.js';
 export default {
   _type: ($) => choice($._non_array_type, $.array_type),
 
-  _non_array_type: ($) => choice($.primitive_type, $._type_name, $.nullable_type, $.tuple_type),
+  _non_array_type: ($) => choice($._unmodified_type, $.nullable_type),
+
+  _unmodified_type: ($) => choice($.primitive_type, $._type_name, $.tuple_type),
 
   // `(Integer, String)` or `(Count As Integer, Name As String)`.
   tuple_type: ($) => seq('(', $.tuple_element, repeat1(seq(',', $.tuple_element)), ')'),
@@ -41,8 +43,7 @@ export default {
 
   array_rank_specifier: (_) => seq('(', repeat(','), ')'),
 
-  nullable_type: ($) =>
-    seq(field('type', choice($.primitive_type, $._type_name, $.tuple_type)), '?'),
+  nullable_type: ($) => prec(1, seq(field('type', $._unmodified_type), '?')),
 
   primitive_type: (_) =>
     keyword_token(
