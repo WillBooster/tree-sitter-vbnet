@@ -65,11 +65,15 @@ clone dwsim https://github.com/DanWBR/dwsim 1abf72d1b6b41d3e9a8cc770d3cc4e8fc76e
   '/DWSIM.SharedClasses/SimulationCharts/**/*.vb' '/DWSIM.Thermodynamics/BaseClasses/**/*.vb' \
   '/DWSIM.Thermodynamics/PropertyPackages/**/*.vb' '!/DWSIM.Thermodynamics/PropertyPackages/Models/**'
 
-# GPL-3.0; numeric and drawing code with type characters on names and typed query range variables
+# GPL-3.0; numeric and drawing code with type characters on names, typed query range variables, and contextual
+# keywords as names
 clone scibasic https://github.com/xieguigang/sciBASIC 4485801b2f7ae55c9bee335e96e3d0dd1e9726ff \
   '/Data_science/Mathematica/Math/Math.Statistics/HypothesisTesting/FisherTest.vb' \
   '/Data_science/Mathematica/Math/Math.Statistics/HypothesisTesting/NullHypothesis.vb' \
   '/Data_science/Mathematica/SignalProcessing/SignalProcessing/PeakFinding/Implement.vb' \
+  '/Data_science/Graph/Analysis/PageRank/WeightedPRGraph.vb' \
+  '/Microsoft.VisualBasic.Core/src/ApplicationServices/Parallel/Threads/LQuerySchedule/Models.vb' \
+  '/Microsoft.VisualBasic.Core/src/CommandLine/CLI/PipelineProcess.vb' \
   '/Data_science/Mathematica/Math/Math/HashMaps/JenkinsHash.vb' \
   '/Data_science/Mathematica/Math/Math/Spline/CentripetalCatmullRomSpline.vb' \
   '/Data_science/Visualization/DataPlot/Canvas/PointData.vb' \
