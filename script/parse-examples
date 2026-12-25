@@ -68,7 +68,15 @@ clone dwsim https://github.com/DanWBR/dwsim 1abf72d1b6b41d3e9a8cc770d3cc4e8fc76e
   '/DWSIM.SharedClasses/BaseClass/**/*.vb' '/DWSIM.SharedClasses/Flowsheet/**/*.vb' \
   '/DWSIM.SharedClasses/SimulationCharts/**/*.vb' '/DWSIM.Thermodynamics/BaseClasses/**/*.vb' \
   '/DWSIM.Thermodynamics/PropertyPackages/**/*.vb' '!/DWSIM.Thermodynamics/PropertyPackages/Models/**' \
-  '/DWSIM.Thermodynamics.AdvancedEOS.GERG2008/Base.vb'
+  '/DWSIM.Thermodynamics.AdvancedEOS.GERG2008/Base.vb' \
+  '/DWSIM.UnitOperations/EditingForms/EditingForm_Valve.vb' \
+  '/DWSIM.UnitOperations/EditingForms/EditingForm_ReliefValve.vb' \
+  '/DWSIM.UnitOperations/EditingForms/EditingForm_Vessel.vb' \
+  '/DWSIM.Thermodynamics/EditingForms/MaterialStream/MaterialStreamEditor.vb'
+
+# MIT; single-line `Sub` lambdas whose body is an `If`
+clone staxrip https://github.com/staxrip/staxrip 2283bfd0a892542feecdbb813b1fcda144f7d610 \
+  '/Source/Forms/AudioForm.vb' '/Source/Forms/CommandLineForm.vb' '/Source/Forms/MainForm_ShowOptions.vb'
 
 # GPL-3.0; numeric and drawing code with type characters on names and in expressions, typed query range variables,
 # contextual keywords as names, nullable and tuple types in object creation, and invoked multi-line lambdas
@@ -98,7 +106,8 @@ clone scibasic https://github.com/xieguigang/sciBASIC 4485801b2f7ae55c9bee335e96
   '/Data_science/Visualization/DataPlot/Canvas/PointData.vb' \
   '/gr/Microsoft.VisualBasic.Imaging/Drawing2D/Shadow.vb' \
   '/gr/Microsoft.VisualBasic.Imaging/Drawing3D/Camera.vb' \
-  '/Microsoft.VisualBasic.Core/src/ComponentModel/Ranges/RangeModel/DoubleRange.vb'
+  '/Microsoft.VisualBasic.Core/src/ComponentModel/Ranges/RangeModel/DoubleRange.vb' \
+  '/mime/application%rtf/Omml/XML.vb'
 
 files=$(mktemp)
 output=$(mktemp)

@@ -51,6 +51,8 @@ enum TokenType {
   ZERO_WIDTH_SPACE,
   XML_COMMENT_TEXT,
   XML_INSTRUCTION_TEXT,
+  LAMBDA_START,
+  LAMBDA_END,
 };
 
 #define WORD_MAX 16
@@ -77,6 +79,9 @@ typedef struct {
   // VB trivia after the root can end an XML document. Remember that boundary
   // across tokens so later markup cannot attach to the completed document.
   bool literal_ended;
+  // One bit for each open single-line `Sub` lambda, the innermost lowest: set when its body is an `If`, which a `:` or
+  // an `Else` continues instead of ending. Only the innermost eight are kept.
+  uint8_t if_lambdas;
 } Scanner;
 
 void *tree_sitter_vbnet_external_scanner_create(void) { return ts_calloc(1, sizeof(Scanner)); }
@@ -85,11 +90,9 @@ unsigned tree_sitter_vbnet_external_scanner_serialize(void *payload, char *buffe
   Scanner *scanner = payload;
   unsigned state = scanner->directive_follows | scanner->false_so_far << 1 |
                    (unsigned)scanner->inactive_branch_follows << 2 | scanner->literal_ended << 4;
-  if (state == 0) {
-    return 0;
-  }
   buffer[0] = (char)state;
-  return 1;
+  buffer[1] = (char)scanner->if_lambdas;
+  return buffer[1] ? 2 : buffer[0] ? 1 : 0;
 }
 void tree_sitter_vbnet_external_scanner_deserialize(void *payload, const char *buffer,
                                                      unsigned length) {
@@ -99,6 +102,7 @@ void tree_sitter_vbnet_external_scanner_deserialize(void *payload, const char *b
   scanner->false_so_far = state & 2;
   scanner->inactive_branch_follows = (Branch)(state >> 2 & 3);
   scanner->literal_ended = state & 16;
+  scanner->if_lambdas = length > 1 ? (uint8_t)buffer[1] : 0;
 }
 
 static inline void skip(TSLexer *lexer) { lexer->advance(lexer, true); }
@@ -658,6 +662,7 @@ static bool next_line_starts_accessor(TSLexer *lexer, Probe *probe, bool in_attr
 }
 
 static bool consume_word(TSLexer *lexer, const char *expected);
+static bool scan_comment_to_line_end(TSLexer *lexer);
 
 static bool skip_blank_lines(TSLexer *lexer) {
   bool xml_space = true;
@@ -697,8 +702,52 @@ static bool scan_query_line(TSLexer *lexer, bool indented, bool *needs_token) {
   return read_word(lexer, word) && line_continues_query(lexer, word);
 }
 
+// Ends the body of a single-line `Sub` lambda at `end`, before the space that precedes what ends it.
+static bool finish_lambda(TSLexer *lexer, Scanner *scanner, const TSLexerCheckpoint *end) {
+  lexer->mark_end_at(lexer, end);
+  scanner->if_lambdas >>= 1;
+  lexer->result_symbol = LAMBDA_END;
+  return true;
+}
+
+// Whether the character at the lexer can begin what ends the body of a single-line `Sub` lambda on its line.
+static bool may_end_lambda(TSLexer *lexer) {
+  int32_t c = lexer->lookahead;
+  return lexer->eof(lexer) || c == ')' || c == ',' || c == '}' || c == '%' || c == ':' || is_comment_start(c) ||
+         (c | 0x20) == 'e' || (c | 0x20) == 'r';
+}
+
+static bool scan_lambda_end(TSLexer *lexer, Scanner *scanner, const TSLexerCheckpoint *end) {
+  int32_t c = lexer->lookahead;
+  bool is_if = scanner->if_lambdas & 1;
+  char word[WORD_MAX + 1];
+  bool ends = true;
+  if (c == '%') {
+    consume(lexer);
+    ends = lexer->lookahead == '>';
+  } else if (c == ':') {
+    ends = !is_if;
+  } else if ((c | 0x20) == 'e' || (c | 0x20) == 'r') {
+    ends = read_word(lexer, word) && (word_is(word, "rem") || (!is_if && word_is(word, "else")));
+  }
+  return ends && finish_lambda(lexer, scanner, end);
+}
+
+// An empty token before the body of a single-line `Sub` lambda, which records whether that body is an `If`.
+static bool start_lambda(TSLexer *lexer, Scanner *scanner) {
+  char word[WORD_MAX + 1];
+  lexer->mark_end(lexer);
+  bool is_word = read_word(lexer, word);
+  if (is_word && word_is(word, "rem")) {
+    return scan_comment_to_line_end(lexer);
+  }
+  scanner->if_lambdas = (uint8_t)(scanner->if_lambdas << 1 | (is_word && word_is(word, "if")));
+  lexer->result_symbol = LAMBDA_START;
+  return true;
+}
+
 static bool scan_line_break(TSLexer *lexer, Scanner *scanner, const bool *valid_symbols,
-                            bool error_recovery, bool xml_space) {
+                            bool error_recovery, bool xml_space, const TSLexerCheckpoint *start) {
   advance_line_break(lexer, false);
   lexer->mark_end(lexer);
   bool accessor = valid_symbols[ACCESSOR_NEWLINE];
@@ -742,6 +791,9 @@ static bool scan_line_break(TSLexer *lexer, Scanner *scanner, const bool *valid_
       return true;
     }
     return false;
+  }
+  if (valid_symbols[LAMBDA_END]) {
+    return finish_lambda(lexer, scanner, start);
   }
   if (!valid_symbols[NEWLINE]) {
     return false;
@@ -1340,7 +1392,12 @@ static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols)
     }
   }
 
-  bool newline_valid = valid_symbols[NEWLINE] || valid_symbols[ACCESSOR_NEWLINE];
+  bool lambda_may_end = valid_symbols[LAMBDA_END] && !error_recovery;
+  TSLexerCheckpoint start;
+  if (lambda_may_end) {
+    lexer->get_checkpoint(lexer, &start);
+  }
+  bool newline_valid = valid_symbols[NEWLINE] || valid_symbols[ACCESSOR_NEWLINE] || lambda_may_end;
   // Whether only whitespace lies between the start of the line and the
   // current position: known once a line break is skipped or when the previous
   // token noted a directive, and otherwise (at the start of the file) worked
@@ -1365,7 +1422,7 @@ static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols)
     } else if (is_line_break(c)) {
       xml_space = xml_space && is_xml_space(c);
       if (newline_valid || error_recovery) {
-        return scan_line_break(lexer, scanner, valid_symbols, error_recovery, xml_space);
+        return scan_line_break(lexer, scanner, valid_symbols, error_recovery, xml_space, &start);
       }
       advance_line_break(lexer, true);
       skipped_line_break = true;
@@ -1374,6 +1431,10 @@ static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols)
     } else {
       break;
     }
+  }
+
+  if (lambda_may_end && may_end_lambda(lexer)) {
+    return scan_lambda_end(lexer, scanner, &start);
   }
 
   if (lexer->eof(lexer)) {
@@ -1405,6 +1466,10 @@ static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols)
   if (c == '_' && valid_symbols[LINE_CONTINUATION] && skipped_spaces > 0 && continuation_space) {
     return read_explicit_continuation_prefix(lexer) &&
         finish_explicit_continuation(lexer, scanner, valid_symbols);
+  }
+
+  if (valid_symbols[LAMBDA_START] && !error_recovery) {
+    return start_lambda(lexer, scanner);
   }
 
   if ((c | 0x20) == 'r' && valid_symbols[COMMENT]) {

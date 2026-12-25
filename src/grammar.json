@@ -9789,12 +9789,20 @@
                 }
               },
               {
+                "type": "SYMBOL",
+                "name": "_lambda_start"
+              },
+              {
                 "type": "FIELD",
                 "name": "body",
                 "content": {
                   "type": "SYMBOL",
-                  "name": "_lambda_statement"
+                  "name": "_simple_statement"
                 }
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_lambda_end"
               }
             ]
           }
@@ -9970,65 +9978,6 @@
           }
         ]
       }
-    },
-    "_lambda_statement": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "assignment_statement"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "expression_statement"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "call_statement"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "throw_statement"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "raise_event_statement"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "add_handler_statement"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "remove_handler_statement"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_sub_lambda_return"
-          },
-          "named": true,
-          "value": "return_statement"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "stop_statement"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "end_statement"
-        }
-      ]
-    },
-    "_sub_lambda_return": {
-      "type": "ALIAS",
-      "content": {
-        "type": "STRING",
-        "value": "RETURN"
-      },
-      "named": false,
-      "value": "Return"
     },
     "query_expression": {
       "type": "PREC_RIGHT",
@@ -12729,6 +12678,14 @@
     {
       "type": "SYMBOL",
       "name": "_xml_instruction_text"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_lambda_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_lambda_end"
     }
   ],
   "inline": [

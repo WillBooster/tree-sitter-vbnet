@@ -9459,6 +9459,10 @@
             "named": true
           },
           {
+            "type": "continue_statement",
+            "named": true
+          },
+          {
             "type": "conversion_expression",
             "named": true
           },
@@ -9472,6 +9476,14 @@
           },
           {
             "type": "end_statement",
+            "named": true
+          },
+          {
+            "type": "erase_statement",
+            "named": true
+          },
+          {
+            "type": "exit_statement",
             "named": true
           },
           {
@@ -9495,6 +9507,10 @@
             "named": true
           },
           {
+            "type": "goto_statement",
+            "named": true
+          },
+          {
             "type": "identifier",
             "named": true
           },
@@ -9512,6 +9528,10 @@
           },
           {
             "type": "lambda_expression",
+            "named": true
+          },
+          {
+            "type": "local_declaration",
             "named": true
           },
           {
@@ -9543,6 +9563,10 @@
             "named": true
           },
           {
+            "type": "on_error_statement",
+            "named": true
+          },
+          {
             "type": "parenthesized_expression",
             "named": true
           },
@@ -9559,11 +9583,23 @@
             "named": true
           },
           {
+            "type": "redim_statement",
+            "named": true
+          },
+          {
             "type": "remove_handler_statement",
             "named": true
           },
           {
+            "type": "resume_statement",
+            "named": true
+          },
+          {
             "type": "return_statement",
+            "named": true
+          },
+          {
+            "type": "single_line_if_statement",
             "named": true
           },
           {
@@ -9616,6 +9652,10 @@
           },
           {
             "type": "xml_processing_instruction",
+            "named": true
+          },
+          {
+            "type": "yield_statement",
             "named": true
           }
         ]
