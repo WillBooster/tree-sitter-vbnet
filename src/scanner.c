@@ -1612,7 +1612,8 @@ bool tree_sitter_vbnet_external_scanner_scan(void *payload, TSLexer *lexer,
     scanner->literal_ended = false;
   }
   if (found && lexer->result_symbol == MEMBER_END) {
-    // The end of a member also closes the lambdas that an error left open.
+    // The `End` of a multi-line lambda closes its entry. That of any other member drops the entries of lambdas that an
+    // error left open.
     scanner->lambdas = innermost_lambda(scanner) == BLOCK_LAMBDA ? scanner->lambdas >> LAMBDA_BITS : 0;
   }
   return found;
