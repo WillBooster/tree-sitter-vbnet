@@ -732,13 +732,6 @@ static bool scan_lambda_end(TSLexer *lexer, Scanner *scanner, const TSLexerCheck
   return ends && finish_lambda(lexer, scanner, end);
 }
 
-// An empty token before the body of a single-line `Sub` lambda, which records whether that body is an `If`.
-static bool start_lambda(TSLexer *lexer, Scanner *scanner, bool is_if) {
-  scanner->if_lambdas = (uint8_t)(scanner->if_lambdas << 1 | is_if);
-  lexer->result_symbol = LAMBDA_START;
-  return true;
-}
-
 static bool scan_line_break(TSLexer *lexer, Scanner *scanner, const bool *valid_symbols,
                             bool error_recovery, bool xml_space, const TSLexerCheckpoint *start) {
   advance_line_break(lexer, false);
@@ -1246,6 +1239,24 @@ static bool scan_comment_to_line_end(TSLexer *lexer) {
   return true;
 }
 
+// An empty token before the body of a single-line `Sub` lambda, which records whether that body is an `If`, unless a
+// line continuation or a comment comes first.
+static bool scan_lambda_start(TSLexer *lexer, Scanner *scanner, const bool *valid_symbols, bool may_continue_line) {
+  char word[WORD_MAX + 1] = "";
+  lexer->mark_end(lexer);
+  if (!may_continue_line) {
+    read_word(lexer, word);
+  } else if (read_explicit_continuation_prefix(lexer)) {
+    return finish_explicit_continuation(lexer, scanner, valid_symbols);
+  }
+  if (word_is(word, "rem")) {
+    return scan_comment_to_line_end(lexer);
+  }
+  scanner->if_lambdas = (uint8_t)(scanner->if_lambdas << 1 | word_is(word, "if"));
+  lexer->result_symbol = LAMBDA_START;
+  return true;
+}
+
 // `REM` as a whole word starts a comment; `Remove` is an identifier.
 static bool scan_rem_comment(TSLexer *lexer) {
   char word[WORD_MAX + 1];
@@ -1456,24 +1467,14 @@ static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols)
     return scan_comment_to_line_end(lexer);
   }
 
-  bool lambda_starts = valid_symbols[LAMBDA_START] && !error_recovery;
-  if (lambda_starts) {
-    lexer->mark_end(lexer);
+  bool may_continue_line = c == '_' && valid_symbols[LINE_CONTINUATION] && skipped_spaces > 0 && continuation_space;
+  if (valid_symbols[LAMBDA_START] && !error_recovery) {
+    return scan_lambda_start(lexer, scanner, valid_symbols, may_continue_line);
   }
 
-  if (c == '_' && valid_symbols[LINE_CONTINUATION] && skipped_spaces > 0 && continuation_space) {
-    if (read_explicit_continuation_prefix(lexer)) {
-      return finish_explicit_continuation(lexer, scanner, valid_symbols);
-    }
-    return lambda_starts && start_lambda(lexer, scanner, false);
-  }
-
-  if (lambda_starts) {
-    char word[WORD_MAX + 1];
-    if (!read_word(lexer, word)) {
-      return start_lambda(lexer, scanner, false);
-    }
-    return word_is(word, "rem") ? scan_comment_to_line_end(lexer) : start_lambda(lexer, scanner, word_is(word, "if"));
+  if (may_continue_line) {
+    return read_explicit_continuation_prefix(lexer) &&
+        finish_explicit_continuation(lexer, scanner, valid_symbols);
   }
 
   if ((c | 0x20) == 'r' && valid_symbols[COMMENT]) {
