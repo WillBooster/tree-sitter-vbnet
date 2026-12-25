@@ -335,7 +335,8 @@ export default {
     seq(
       kw('Using'),
       choice(
-        comma_sep1(field('declarator', choice($.variable_declarator, alias($._keyword_named_variable, $.variable_declarator)))),
+        comma_sep1(field('declarator', $.variable_declarator)),
+        field('declarator', alias($._keyword_named_variable, $.variable_declarator)),
         field('resource', $._expression),
       ),
       $._terminator,
@@ -351,14 +352,8 @@ export default {
       seq(
         field('name', keyword_names($, 'From', 'Aggregate', 'Async', 'Iterator')),
         choice(
-          seq(
-            kw('As'),
-            choice(
-              seq(field('type', $._type), '=', field('value', $._expression)),
-              field('value', $.object_creation_expression),
-            ),
-          ),
-          seq('=', field('value', $._expression)),
+          seq(kw('As'), field('value', $.object_creation_expression)),
+          seq(optional(seq(kw('As'), field('type', $._type))), '=', field('value', $._expression)),
         ),
       ),
     ),

@@ -107,7 +107,8 @@ clone scibasic https://github.com/xieguigang/sciBASIC 4485801b2f7ae55c9bee335e96
   '/gr/Microsoft.VisualBasic.Imaging/Drawing2D/Shadow.vb' \
   '/gr/Microsoft.VisualBasic.Imaging/Drawing3D/Camera.vb' \
   '/Microsoft.VisualBasic.Core/src/ComponentModel/Ranges/RangeModel/DoubleRange.vb' \
-  '/mime/application%rtf/Omml/XML.vb'
+  '/mime/application%rtf/Omml/XML.vb' \
+  '/Data/BinaryData/DataStorage/Tabular/FrameReader.vb'
 
 files=$(mktemp)
 output=$(mktemp)

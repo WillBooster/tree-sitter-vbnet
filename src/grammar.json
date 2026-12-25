@@ -7472,22 +7472,8 @@
                   "type": "FIELD",
                   "name": "declarator",
                   "content": {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "SYMBOL",
-                        "name": "variable_declarator"
-                      },
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_keyword_named_variable"
-                        },
-                        "named": true,
-                        "value": "variable_declarator"
-                      }
-                    ]
+                    "type": "SYMBOL",
+                    "name": "variable_declarator"
                   }
                 },
                 {
@@ -7503,28 +7489,27 @@
                         "type": "FIELD",
                         "name": "declarator",
                         "content": {
-                          "type": "CHOICE",
-                          "members": [
-                            {
-                              "type": "SYMBOL",
-                              "name": "variable_declarator"
-                            },
-                            {
-                              "type": "ALIAS",
-                              "content": {
-                                "type": "SYMBOL",
-                                "name": "_keyword_named_variable"
-                              },
-                              "named": true,
-                              "value": "variable_declarator"
-                            }
-                          ]
+                          "type": "SYMBOL",
+                          "name": "variable_declarator"
                         }
                       }
                     ]
                   }
                 }
               ]
+            },
+            {
+              "type": "FIELD",
+              "name": "declarator",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_keyword_named_variable"
+                },
+                "named": true,
+                "value": "variable_declarator"
+              }
             },
             {
               "type": "FIELD",
@@ -7653,11 +7638,33 @@
                     "value": "As"
                   },
                   {
+                    "type": "FIELD",
+                    "name": "value",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "object_creation_expression"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "SEQ",
+                "members": [
+                  {
                     "type": "CHOICE",
                     "members": [
                       {
                         "type": "SEQ",
                         "members": [
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "STRING",
+                              "value": "AS"
+                            },
+                            "named": false,
+                            "value": "As"
+                          },
                           {
                             "type": "FIELD",
                             "name": "type",
@@ -7665,36 +7672,14 @@
                               "type": "SYMBOL",
                               "name": "_type"
                             }
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "="
-                          },
-                          {
-                            "type": "FIELD",
-                            "name": "value",
-                            "content": {
-                              "type": "SYMBOL",
-                              "name": "_expression"
-                            }
                           }
                         ]
                       },
                       {
-                        "type": "FIELD",
-                        "name": "value",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "object_creation_expression"
-                        }
+                        "type": "BLANK"
                       }
                     ]
-                  }
-                ]
-              },
-              {
-                "type": "SEQ",
-                "members": [
+                  },
                   {
                     "type": "STRING",
                     "value": "="

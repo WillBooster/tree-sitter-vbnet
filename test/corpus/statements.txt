@@ -900,3 +900,39 @@ End Module
         (assignment_statement
           left: (identifier)
           right: (integer_literal))))))
+
+========================================================================
+Using variables named by contextual keywords
+========================================================================
+
+Module M
+    Sub Run()
+        Using iterator As New Reader(path)
+        End Using
+        Using async = Open()
+        End Using
+    End Sub
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (method_declaration
+      name: (identifier)
+      parameters: (parameter_list)
+      body: (block
+        (using_statement
+          declarator: (variable_declarator
+            name: (identifier)
+            value: (object_creation_expression
+              type: (identifier)
+              arguments: (argument_list
+                (identifier)))))
+        (using_statement
+          declarator: (variable_declarator
+            name: (identifier)
+            value: (invocation_expression
+              function: (identifier)
+              arguments: (argument_list))))))))
