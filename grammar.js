@@ -96,9 +96,10 @@ export default grammar({
     // states of any other instead of its own in each expression context.
     $._lambda_start,
     $._lambda_newline,
-    // `From` and `Aggregate` where a range variable follows. Anywhere else the
-    // words are identifiers. As keywords that also name variables, they would
-    // repeat most of the parse states of queries.
+    // `From` and `Aggregate` where a range variable follows, which starts a
+    // query clause. Generated keywords for these would conflict with variables
+    // of the same names and repeat most of the parse states of queries. The
+    // `From` before a collection initializer is a generated keyword.
     $._query_from,
     $._query_aggregate,
   ],
