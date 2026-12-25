@@ -29,7 +29,7 @@ name = "tree_sitter_vbnet"
 path = "bindings/rust/lib.rs"
 
 [dependencies]
-tree-sitter = { package = "willbooster-tree-sitter", version = "=53.0.0" }
+tree-sitter = { package = "willbooster-tree-sitter", version = "53.0.0" }
 tree-sitter-language = "0.1"
 unicode-general-category = "1"
 
