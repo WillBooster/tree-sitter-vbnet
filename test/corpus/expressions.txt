@@ -697,7 +697,8 @@ Single-line Sub lambdas with a declaration or a jump
 
 Module M
     Sub Run()
-        Dim handlers = {Sub() Dim x = 1, Sub() Exit Sub}
+        handler = Sub() Dim x = 1
+        handlers = {Sub() Exit Sub, Sub() Return}
         Dim f = Sub() q = From a In b
             Where a.C
             Select a
@@ -713,23 +714,25 @@ End Module
       name: (identifier)
       parameters: (parameter_list)
       body: (block
-        (local_declaration
-          modifiers: (modifiers
-            (modifier))
-          declarator: (variable_declarator
-            name: (identifier)
-            value: (collection_initializer
-              (lambda_expression
-                parameters: (parameter_list)
-                body: (local_declaration
-                  modifiers: (modifiers
-                    (modifier))
-                  declarator: (variable_declarator
-                    name: (identifier)
-                    value: (integer_literal))))
-              (lambda_expression
-                parameters: (parameter_list)
-                body: (exit_statement)))))
+        (assignment_statement
+          left: (identifier)
+          right: (lambda_expression
+            parameters: (parameter_list)
+            body: (local_declaration
+              modifiers: (modifiers
+                (modifier))
+              declarator: (variable_declarator
+                name: (identifier)
+                value: (integer_literal)))))
+        (assignment_statement
+          left: (identifier)
+          right: (collection_initializer
+            (lambda_expression
+              parameters: (parameter_list)
+              body: (exit_statement))
+            (lambda_expression
+              parameters: (parameter_list)
+              body: (return_statement))))
         (local_declaration
           modifiers: (modifiers
             (modifier))
