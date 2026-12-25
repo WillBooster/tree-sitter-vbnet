@@ -89,6 +89,12 @@ export default grammar({
     $._zero_width_space,
     $._xml_comment_text,
     $._xml_instruction_text,
+    // Empty tokens around the body of a single-line `Sub` lambda. Without the
+    // closing one, the parse states of the body would be repeated in each
+    // expression context. The opening one tells the scanner whether the body is
+    // an `If`, which a `:` or an `Else` continues.
+    $._lambda_start,
+    $._lambda_end,
   ],
 
   // Hidden rules that only group alternatives. Inlining them keeps a hidden

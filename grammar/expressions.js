@@ -275,7 +275,9 @@ export default {
           lambda_modifiers($),
           kw('Sub'),
           field('parameters', $.parameter_list),
-          field('body', $._lambda_statement),
+          $._lambda_start,
+          field('body', $._simple_statement),
+          $._lambda_end,
         ),
       ),
     ),
@@ -293,25 +295,6 @@ export default {
 
   _lambda_modifiers: ($) =>
     repeat1(choice(modifier_keyword($, 'Async'), modifier_keyword($, 'Iterator'))),
-
-  // The statements a single-line `Sub` lambda body takes. A narrower set
-  // than a full line: every statement allowed here is repeated in each
-  // expression context, which grows the parse table.
-  _lambda_statement: ($) =>
-    choice(
-      $.assignment_statement,
-      $.expression_statement,
-      $.call_statement,
-      $.throw_statement,
-      $.raise_event_statement,
-      $.add_handler_statement,
-      $.remove_handler_statement,
-      alias($._sub_lambda_return, $.return_statement),
-      $.stop_statement,
-      $.end_statement,
-    ),
-
-  _sub_lambda_return: (_) => kw('Return'),
 
   query_expression: ($) =>
     prec.right(PREC.query, seq(choice($.from_clause, $.aggregate_clause), following_clauses($))),

@@ -7500,6 +7500,19 @@
             },
             {
               "type": "FIELD",
+              "name": "declarator",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_keyword_named_variable"
+                },
+                "named": true,
+                "value": "variable_declarator"
+              }
+            },
+            {
+              "type": "FIELD",
               "name": "resource",
               "content": {
                 "type": "SYMBOL",
@@ -7557,6 +7570,134 @@
           ]
         }
       ]
+    },
+    "_keyword_named_variable": {
+      "type": "PREC",
+      "value": 1,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "name",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "STRING",
+                    "value": "FROM"
+                  },
+                  "named": true,
+                  "value": "identifier"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "STRING",
+                    "value": "AGGREGATE"
+                  },
+                  "named": true,
+                  "value": "identifier"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "STRING",
+                    "value": "ASYNC"
+                  },
+                  "named": true,
+                  "value": "identifier"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "STRING",
+                    "value": "ITERATOR"
+                  },
+                  "named": true,
+                  "value": "identifier"
+                }
+              ]
+            }
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "STRING",
+                      "value": "AS"
+                    },
+                    "named": false,
+                    "value": "As"
+                  },
+                  {
+                    "type": "FIELD",
+                    "name": "value",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "object_creation_expression"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "STRING",
+                              "value": "AS"
+                            },
+                            "named": false,
+                            "value": "As"
+                          },
+                          {
+                            "type": "FIELD",
+                            "name": "type",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_type"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "BLANK"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "="
+                  },
+                  {
+                    "type": "FIELD",
+                    "name": "value",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_expression"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "sync_lock_statement": {
       "type": "SEQ",
@@ -9789,12 +9930,20 @@
                 }
               },
               {
+                "type": "SYMBOL",
+                "name": "_lambda_start"
+              },
+              {
                 "type": "FIELD",
                 "name": "body",
                 "content": {
                   "type": "SYMBOL",
-                  "name": "_lambda_statement"
+                  "name": "_simple_statement"
                 }
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_lambda_end"
               }
             ]
           }
@@ -9970,65 +10119,6 @@
           }
         ]
       }
-    },
-    "_lambda_statement": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "assignment_statement"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "expression_statement"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "call_statement"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "throw_statement"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "raise_event_statement"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "add_handler_statement"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "remove_handler_statement"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_sub_lambda_return"
-          },
-          "named": true,
-          "value": "return_statement"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "stop_statement"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "end_statement"
-        }
-      ]
-    },
-    "_sub_lambda_return": {
-      "type": "ALIAS",
-      "content": {
-        "type": "STRING",
-        "value": "RETURN"
-      },
-      "named": false,
-      "value": "Return"
     },
     "query_expression": {
       "type": "PREC_RIGHT",
@@ -12729,6 +12819,14 @@
     {
       "type": "SYMBOL",
       "name": "_xml_instruction_text"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_lambda_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_lambda_end"
     }
   ],
   "inline": [

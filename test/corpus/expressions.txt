@@ -555,6 +555,206 @@ End Module
                       (identifier))))))))))))
 
 ========================================================================
+Single-line Sub lambdas with a single-line If
+========================================================================
+
+Module M
+    Sub Run()
+        AddHandler menu.Closed, Sub() If isOpen Then menu.Remove(t)
+        Dim f = Sub(x) If x Then Start() : Wait() Else Halt() ' note
+        items.ForEach(Sub(i) If i > 0 Then Add(Sub() _drop(i)) Else Skip(i), 1)
+    End Sub
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (method_declaration
+      name: (identifier)
+      parameters: (parameter_list)
+      body: (block
+        (add_handler_statement
+          event: (member_access_expression
+            object: (identifier)
+            member: (identifier))
+          handler: (lambda_expression
+            parameters: (parameter_list)
+            body: (single_line_if_statement
+              condition: (identifier)
+              body: (block
+                (expression_statement
+                  (invocation_expression
+                    function: (member_access_expression
+                      object: (identifier)
+                      member: (identifier))
+                    arguments: (argument_list
+                      (identifier))))))))
+        (local_declaration
+          modifiers: (modifiers
+            (modifier))
+          declarator: (variable_declarator
+            name: (identifier)
+            value: (lambda_expression
+              parameters: (parameter_list
+                (parameter
+                  name: (identifier)))
+              body: (single_line_if_statement
+                condition: (identifier)
+                body: (block
+                  (expression_statement
+                    (invocation_expression
+                      function: (identifier)
+                      arguments: (argument_list)))
+                  (expression_statement
+                    (invocation_expression
+                      function: (identifier)
+                      arguments: (argument_list))))
+                (else_clause
+                  body: (block
+                    (expression_statement
+                      (invocation_expression
+                        function: (identifier)
+                        arguments: (argument_list)))))))))
+        (comment)
+        (expression_statement
+          (invocation_expression
+            function: (member_access_expression
+              object: (identifier)
+              member: (identifier))
+            arguments: (argument_list
+              (lambda_expression
+                parameters: (parameter_list
+                  (parameter
+                    name: (identifier)))
+                body: (single_line_if_statement
+                  condition: (binary_expression
+                    left: (identifier)
+                    right: (integer_literal))
+                  body: (block
+                    (expression_statement
+                      (invocation_expression
+                        function: (identifier)
+                        arguments: (argument_list
+                          (lambda_expression
+                            parameters: (parameter_list)
+                            body: (expression_statement
+                              (invocation_expression
+                                function: (identifier)
+                                arguments: (argument_list
+                                  (identifier)))))))))
+                  (else_clause
+                    body: (block
+                      (expression_statement
+                        (invocation_expression
+                          function: (identifier)
+                          arguments: (argument_list
+                            (identifier))))))))
+              (integer_literal))))))))
+
+========================================================================
+A single-line Sub lambda before the Else of its line
+========================================================================
+
+Module M
+    Sub Run()
+        If ready Then f = Sub() Go() Else f = Sub() Return
+    End Sub
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (method_declaration
+      name: (identifier)
+      parameters: (parameter_list)
+      body: (block
+        (single_line_if_statement
+          condition: (identifier)
+          body: (block
+            (assignment_statement
+              left: (identifier)
+              right: (lambda_expression
+                parameters: (parameter_list)
+                body: (expression_statement
+                  (invocation_expression
+                    function: (identifier)
+                    arguments: (argument_list))))))
+          (else_clause
+            body: (block
+              (assignment_statement
+                left: (identifier)
+                right: (lambda_expression
+                  parameters: (parameter_list)
+                  body: (return_statement))))))))))
+
+========================================================================
+Single-line Sub lambdas with a declaration or a jump
+========================================================================
+
+Module M
+    Sub Run()
+        handler = Sub() Dim x = 1
+        handlers = {Sub() Exit Sub, Sub() Return}
+        Dim f = Sub() q = From a In b
+            Where a.C
+            Select a
+    End Sub
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (method_declaration
+      name: (identifier)
+      parameters: (parameter_list)
+      body: (block
+        (assignment_statement
+          left: (identifier)
+          right: (lambda_expression
+            parameters: (parameter_list)
+            body: (local_declaration
+              modifiers: (modifiers
+                (modifier))
+              declarator: (variable_declarator
+                name: (identifier)
+                value: (integer_literal)))))
+        (assignment_statement
+          left: (identifier)
+          right: (collection_initializer
+            (lambda_expression
+              parameters: (parameter_list)
+              body: (exit_statement))
+            (lambda_expression
+              parameters: (parameter_list)
+              body: (return_statement))))
+        (local_declaration
+          modifiers: (modifiers
+            (modifier))
+          declarator: (variable_declarator
+            name: (identifier)
+            value: (lambda_expression
+              parameters: (parameter_list)
+              body: (assignment_statement
+                left: (identifier)
+                right: (query_expression
+                  (from_clause
+                    (range_variable
+                      name: (identifier)
+                      collection: (identifier)))
+                  (where_clause
+                    (member_access_expression
+                      object: (identifier)
+                      member: (identifier)))
+                  (select_clause
+                    (identifier)))))))))))
+
+========================================================================
 Single-line Sub lambdas ending with a keyword statement
 ========================================================================
 

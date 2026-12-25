@@ -1,5 +1,5 @@
 // Statements inside method, accessor, and lambda bodies.
-import { comma_sep1, end_kw, keyword_token, kw, kws, modifier_keyword, sep1 } from './helpers.js';
+import { comma_sep1, end_kw, keyword_names, keyword_token, kw, kws, modifier_keyword, sep1 } from './helpers.js';
 
 // `Case < x` leaves out `Is`. Where a `Case` value may follow, `<` could
 // also open an XML literal, so the operators that start with `<` are their
@@ -336,11 +336,26 @@ export default {
       kw('Using'),
       choice(
         comma_sep1(field('declarator', $.variable_declarator)),
+        field('declarator', alias($._keyword_named_variable, $.variable_declarator)),
         field('resource', $._expression),
       ),
       $._terminator,
       body($),
       end_kw($, 'Using'),
+    ),
+
+  // `Using iterator As New T()`: a word that can also begin the resource
+  // expression is a keyword here.
+  _keyword_named_variable: ($) =>
+    prec(
+      1,
+      seq(
+        field('name', keyword_names($, 'From', 'Aggregate', 'Async', 'Iterator')),
+        choice(
+          seq(kw('As'), field('value', $.object_creation_expression)),
+          seq(optional(seq(kw('As'), field('type', $._type))), '=', field('value', $._expression)),
+        ),
+      ),
     ),
 
   sync_lock_statement: ($) =>
