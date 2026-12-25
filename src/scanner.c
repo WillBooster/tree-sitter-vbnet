@@ -52,7 +52,9 @@ enum TokenType {
   XML_COMMENT_TEXT,
   XML_INSTRUCTION_TEXT,
   LAMBDA_START,
-  LAMBDA_END,
+  LAMBDA_NEWLINE,
+  QUERY_FROM,
+  QUERY_AGGREGATE,
 };
 
 #define WORD_MAX 16
@@ -67,6 +69,18 @@ typedef enum {
   LATER_BRANCH,
 } Branch;
 
+// A lambda whose body is open.
+typedef enum {
+  NO_LAMBDA,
+  // A single-line `Sub` lambda.
+  LINE_LAMBDA,
+  // One whose body is an `If`, which a `:` or an `Else` continues instead of ending.
+  LINE_IF_LAMBDA,
+  // A multi-line lambda inside a single-line one. Its statements end as they do elsewhere.
+  BLOCK_LAMBDA,
+} Lambda;
+#define LAMBDA_BITS 2
+
 typedef struct {
   // Preserve directive eligibility across trivia. get_column counts only LF,
   // while VB also recognizes other physical line breaks.
@@ -79,9 +93,9 @@ typedef struct {
   // VB trivia after the root can end an XML document. Remember that boundary
   // across tokens so later markup cannot attach to the completed document.
   bool literal_ended;
-  // One bit for each open single-line `Sub` lambda, the innermost lowest: set when its body is an `If`, which a `:` or
-  // an `Else` continues instead of ending. Only the innermost eight are kept.
-  uint8_t if_lambdas;
+  // The open lambdas from the outermost single-line one inwards, two bits each, the innermost lowest. Only the
+  // innermost sixteen are kept.
+  uint32_t lambdas;
 } Scanner;
 
 void *tree_sitter_vbnet_external_scanner_create(void) { return ts_calloc(1, sizeof(Scanner)); }
@@ -91,8 +105,12 @@ unsigned tree_sitter_vbnet_external_scanner_serialize(void *payload, char *buffe
   unsigned state = scanner->directive_follows | scanner->false_so_far << 1 |
                    (unsigned)scanner->inactive_branch_follows << 2 | scanner->literal_ended << 4;
   buffer[0] = (char)state;
-  buffer[1] = (char)scanner->if_lambdas;
-  return buffer[1] ? 2 : buffer[0] ? 1 : 0;
+  unsigned length = state != 0;
+  for (uint32_t lambdas = scanner->lambdas; lambdas; lambdas >>= 8) {
+    length = length ? length : 1;
+    buffer[length++] = (char)lambdas;
+  }
+  return length;
 }
 void tree_sitter_vbnet_external_scanner_deserialize(void *payload, const char *buffer,
                                                      unsigned length) {
@@ -102,7 +120,10 @@ void tree_sitter_vbnet_external_scanner_deserialize(void *payload, const char *b
   scanner->false_so_far = state & 2;
   scanner->inactive_branch_follows = (Branch)(state >> 2 & 3);
   scanner->literal_ended = state & 16;
-  scanner->if_lambdas = length > 1 ? (uint8_t)buffer[1] : 0;
+  scanner->lambdas = 0;
+  for (unsigned i = length; i > 1; i--) {
+    scanner->lambdas = scanner->lambdas << 8 | (unsigned char)buffer[i - 1];
+  }
 }
 
 static inline void skip(TSLexer *lexer) { lexer->advance(lexer, true); }
@@ -698,14 +719,33 @@ static bool scan_query_line(TSLexer *lexer, bool indented, bool *needs_token) {
     indented = skip_continuation_indent(lexer, &xml_space, needs_token);
   }
   char word[WORD_MAX + 1];
-  return read_word(lexer, word) && line_continues_query(lexer, word);
+  if (!read_word(lexer, word)) {
+    return false;
+  }
+  // The scanner reads these words, so it needs a token to get to them.
+  *needs_token = *needs_token || word_is(word, "from") || word_is(word, "aggregate");
+  return line_continues_query(lexer, word);
 }
 
-// Ends the body of a single-line `Sub` lambda at `end`, before the space that precedes what ends it.
+static inline Lambda innermost_lambda(const Scanner *scanner) {
+  return (Lambda)(scanner->lambdas & ((1 << LAMBDA_BITS) - 1));
+}
+
+static inline void open_lambda(Scanner *scanner, Lambda lambda) {
+  scanner->lambdas = scanner->lambdas << LAMBDA_BITS | lambda;
+}
+
+static inline bool in_line_lambda(const Scanner *scanner) {
+  Lambda lambda = innermost_lambda(scanner);
+  return lambda == LINE_LAMBDA || lambda == LINE_IF_LAMBDA;
+}
+
+// Ends the statement that is the body of a single-line `Sub` lambda with an empty token at `end`, before the space that
+// precedes what ends it.
 static bool finish_lambda(TSLexer *lexer, Scanner *scanner, const TSLexerCheckpoint *end) {
   lexer->mark_end_at(lexer, end);
-  scanner->if_lambdas >>= 1;
-  lexer->result_symbol = LAMBDA_END;
+  scanner->lambdas >>= LAMBDA_BITS;
+  lexer->result_symbol = NEWLINE;
   return true;
 }
 
@@ -713,12 +753,12 @@ static bool finish_lambda(TSLexer *lexer, Scanner *scanner, const TSLexerCheckpo
 static bool may_end_lambda(TSLexer *lexer) {
   int32_t c = lexer->lookahead;
   return lexer->eof(lexer) || c == ')' || c == ',' || c == '}' || c == '%' || c == ':' || is_comment_start(c) ||
-         (c | 0x20) == 'e' || (c | 0x20) == 'r';
+         (c | 0x20) == 'e' || (c | 0x20) == 'i' || (c | 0x20) == 'r';
 }
 
 static bool scan_lambda_end(TSLexer *lexer, Scanner *scanner, const TSLexerCheckpoint *end) {
   int32_t c = lexer->lookahead;
-  bool is_if = scanner->if_lambdas & 1;
+  bool is_if = innermost_lambda(scanner) == LINE_IF_LAMBDA;
   char word[WORD_MAX + 1];
   bool ends = true;
   if (c == '%') {
@@ -726,8 +766,9 @@ static bool scan_lambda_end(TSLexer *lexer, Scanner *scanner, const TSLexerCheck
     ends = lexer->lookahead == '>';
   } else if (c == ':') {
     ends = !is_if;
-  } else if ((c | 0x20) == 'e' || (c | 0x20) == 'r') {
-    ends = read_word(lexer, word) && (word_is(word, "rem") || (!is_if && word_is(word, "else")));
+  } else if (is_ascii_letter(c)) {
+    ends = read_word(lexer, word) &&
+           (word_is(word, "rem") || word_is(word, "implements") || (!is_if && word_is(word, "else")));
   }
   return ends && finish_lambda(lexer, scanner, end);
 }
@@ -755,7 +796,17 @@ static bool scan_line_break(TSLexer *lexer, Scanner *scanner, const bool *valid_
     }
   }
   if (error_recovery) {
+    while (in_line_lambda(scanner)) {
+      scanner->lambdas >>= LAMBDA_BITS;
+    }
     lexer->result_symbol = NEWLINE;
+    return true;
+  }
+  if (valid_symbols[LAMBDA_NEWLINE]) {
+    if (scanner->lambdas) {
+      open_lambda(scanner, BLOCK_LAMBDA);
+    }
+    lexer->result_symbol = LAMBDA_NEWLINE;
     return true;
   }
   if (misc_follows && valid_symbols[XML_MISC_FOLLOWS] && !scanner->literal_ended) {
@@ -778,11 +829,11 @@ static bool scan_line_break(TSLexer *lexer, Scanner *scanner, const bool *valid_
     }
     return false;
   }
-  if (valid_symbols[LAMBDA_END]) {
-    return finish_lambda(lexer, scanner, start);
-  }
   if (!valid_symbols[NEWLINE]) {
     return false;
+  }
+  if (in_line_lambda(scanner)) {
+    return finish_lambda(lexer, scanner, start);
   }
   lexer->result_symbol = NEWLINE;
   return true;
@@ -1252,7 +1303,7 @@ static bool scan_lambda_start(TSLexer *lexer, Scanner *scanner, const bool *vali
   if (word_is(word, "rem")) {
     return scan_comment_to_line_end(lexer);
   }
-  scanner->if_lambdas = (uint8_t)(scanner->if_lambdas << 1 | word_is(word, "if"));
+  open_lambda(scanner, word_is(word, "if") ? LINE_IF_LAMBDA : LINE_LAMBDA);
   lexer->result_symbol = LAMBDA_START;
   return true;
 }
@@ -1356,6 +1407,50 @@ static bool scan_zero_width_space(TSLexer *lexer, Scanner *scanner, const bool *
   return true;
 }
 
+// Moves past the space, line breaks, and line continuations between two tokens of a query.
+static void skip_query_space(TSLexer *lexer) {
+  for (;;) {
+    if (is_horizontal_space(lexer->lookahead) || is_line_break(lexer->lookahead)) {
+      consume(lexer);
+    } else if (lexer->lookahead != '_' || !read_explicit_continuation_prefix(lexer)) {
+      return;
+    }
+  }
+}
+
+// `From` or `Aggregate` when a range variable, `<name> In` or `<name> As`, follows it.
+static bool scan_query_start(TSLexer *lexer) {
+  char word[WORD_MAX + 1];
+  if (!read_word(lexer, word)) {
+    return false;
+  }
+  if (word_is(word, "from")) {
+    lexer->result_symbol = QUERY_FROM;
+  } else if (word_is(word, "aggregate")) {
+    lexer->result_symbol = QUERY_AGGREGATE;
+  } else {
+    return false;
+  }
+  lexer->mark_end(lexer);
+  skip_query_space(lexer);
+  bool escaped = lexer->lookahead == '[';
+  if (escaped) {
+    consume(lexer);
+  }
+  if (!is_identifier_char(lexer->lookahead)) {
+    return false;
+  }
+  while (is_identifier_char(lexer->lookahead)) {
+    consume(lexer);
+  }
+  int32_t c = lexer->lookahead;
+  if (escaped ? c == ']' : c == '$' || c == '%' || c == '&' || c == '#' || c == '@' || c == '!') {
+    consume(lexer);
+  }
+  skip_query_space(lexer);
+  return read_word(lexer, word) && (word_is(word, "in") || word_is(word, "as"));
+}
+
 static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols) {
   Scanner *scanner = payload;
   bool error_recovery = valid_symbols[ERROR_SENTINEL];
@@ -1396,12 +1491,12 @@ static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols)
     }
   }
 
-  bool lambda_may_end = valid_symbols[LAMBDA_END] && !error_recovery;
+  bool lambda_may_end = valid_symbols[NEWLINE] && !error_recovery && in_line_lambda(scanner);
   TSLexerCheckpoint start;
   if (lambda_may_end) {
     lexer->get_checkpoint(lexer, &start);
   }
-  bool newline_valid = valid_symbols[NEWLINE] || valid_symbols[ACCESSOR_NEWLINE] || lambda_may_end;
+  bool newline_valid = valid_symbols[NEWLINE] || valid_symbols[ACCESSOR_NEWLINE] || valid_symbols[LAMBDA_NEWLINE];
   // Whether only whitespace lies between the start of the line and the
   // current position: known once a line break is skipped or when the previous
   // token noted a directive, and otherwise (at the start of the file) worked
@@ -1501,6 +1596,10 @@ static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols)
     return scan_open_paren_of(lexer);
   }
 
+  if (((c | 0x20) == 'f' || (c | 0x20) == 'a') && (valid_symbols[QUERY_FROM] || valid_symbols[QUERY_AGGREGATE])) {
+    return scan_query_start(lexer);
+  }
+
   return false;
 }
 
@@ -1511,6 +1610,11 @@ bool tree_sitter_vbnet_external_scanner_scan(void *payload, TSLexer *lexer,
   // A token read anywhere but after a root leaves any earlier literal behind.
   if (found && !is_after_root(valid_symbols)) {
     scanner->literal_ended = false;
+  }
+  if (found && lexer->result_symbol == MEMBER_END) {
+    // The `End` of a multi-line lambda closes its entry. That of any other member drops the entries of lambdas that an
+    // error left open.
+    scanner->lambdas = innermost_lambda(scanner) == BLOCK_LAMBDA ? scanner->lambdas >> LAMBDA_BITS : 0;
   }
   return found;
 }

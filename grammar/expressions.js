@@ -46,8 +46,8 @@ export default {
       $.identifier,
       // `x!`, a name with the Single type character, when no key follows.
       seq($.identifier, '!'),
-      // Query keywords are not reserved: `From` alone names a variable.
-      keyword_names($, 'From', 'Aggregate', 'Async', 'Iterator'),
+      // These words are not reserved: `Async` alone names a variable.
+      keyword_names($, 'Async', 'Iterator'),
       $.me,
       $.my_base,
       $.my_class,
@@ -125,7 +125,7 @@ export default {
 
   named_argument: ($) =>
     seq(
-      field('name', choice($.identifier, keyword_names($, 'From', 'Aggregate', 'Async', 'Iterator'))),
+      field('name', choice($.identifier, keyword_names($, 'Async', 'Iterator'))),
       ':=',
       field('value', $._expression),
     ),
@@ -277,7 +277,7 @@ export default {
           field('parameters', $.parameter_list),
           $._lambda_start,
           field('body', $._simple_statement),
-          $._lambda_end,
+          $._newline,
         ),
       ),
     ),
@@ -288,10 +288,11 @@ export default {
       kws('Function', 'Sub'),
       field('parameters', $.parameter_list),
       optional(seq(kw('As'), field('return_type', $._type))),
-      $._newline,
-      optional(field('body', $.block)),
-      end_kw($, 'Function', 'Sub'),
+      $._lambda_block,
     ),
+
+  _lambda_block: ($) =>
+    seq($._lambda_newline, optional(field('body', $.block)), end_kw($, 'Function', 'Sub')),
 
   _lambda_modifiers: ($) =>
     repeat1(choice(modifier_keyword($, 'Async'), modifier_keyword($, 'Iterator'))),
@@ -314,11 +315,11 @@ export default {
       $.partition_clause,
     ),
 
-  from_clause: ($) => prec.right(seq(kw('From'), query_list($.range_variable))),
+  from_clause: ($) => prec.right(seq(alias($._query_from, 'From'), query_list($.range_variable))),
 
   aggregate_clause: ($) =>
     prec.right(
-      seq(kw('Aggregate'), query_list($.range_variable), following_clauses($), $.into_clause),
+      seq(alias($._query_aggregate, 'Aggregate'), query_list($.range_variable), following_clauses($), $.into_clause),
     ),
 
   range_variable: ($) =>

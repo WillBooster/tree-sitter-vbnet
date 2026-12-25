@@ -28,7 +28,7 @@ export function keyword_token(...words) {
   return new RegExp(words.join('|'), 'i');
 }
 
-// `identifier` leaves for keywords that also name variables, such as `From`.
+// `identifier` leaves for keywords that also name variables, such as `Async`.
 // Aliasing `kws(...)` instead would wrap the alias of each word and drop the
 // node from the tree.
 export function keyword_names($, ...words) {

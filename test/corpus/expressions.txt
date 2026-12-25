@@ -1485,3 +1485,77 @@ End Module
                         (identifier))))
                   (argument_list
                     (integer_literal)))))))))))
+
+========================================================================
+Single-line lambdas before Implements and around a multi-line one, and query starts
+========================================================================
+
+Class C
+  Property P = Sub() F() Implements I.P
+
+  Sub M()
+    a = From x% In b
+    c = From
+      [from] In d
+      Select from
+    G(Sub() H(Sub()
+        J()
+      End Sub), 1)
+  End Sub
+End Class
+
+---
+
+(source_file
+  (class_block
+    name: (identifier)
+    (property_declaration
+      name: (identifier)
+      value: (lambda_expression
+        parameters: (parameter_list)
+        body: (expression_statement
+          (invocation_expression
+            function: (identifier)
+            arguments: (argument_list))))
+      implements: (implements_clause
+        (qualified_name
+          qualifier: (identifier)
+          name: (identifier))))
+    (method_declaration
+      name: (identifier)
+      parameters: (parameter_list)
+      body: (block
+        (assignment_statement
+          left: (identifier)
+          right: (query_expression
+            (from_clause
+              (range_variable
+                name: (identifier)
+                collection: (identifier)))))
+        (assignment_statement
+          left: (identifier)
+          right: (query_expression
+            (from_clause
+              (range_variable
+                name: (identifier)
+                collection: (identifier)))
+            (select_clause
+              (identifier))))
+        (expression_statement
+          (invocation_expression
+            function: (identifier)
+            arguments: (argument_list
+              (lambda_expression
+                parameters: (parameter_list)
+                body: (expression_statement
+                  (invocation_expression
+                    function: (identifier)
+                    arguments: (argument_list
+                      (lambda_expression
+                        parameters: (parameter_list)
+                        body: (block
+                          (expression_statement
+                            (invocation_expression
+                              function: (identifier)
+                              arguments: (argument_list)))))))))
+              (integer_literal))))))))
