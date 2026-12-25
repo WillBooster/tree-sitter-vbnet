@@ -89,12 +89,18 @@ export default grammar({
     $._zero_width_space,
     $._xml_comment_text,
     $._xml_instruction_text,
-    // Empty tokens around the body of a single-line `Sub` lambda. Without the
-    // closing one, the parse states of the body would be repeated in each
-    // expression context. The opening one tells the scanner whether the body is
-    // an `If`, which a `:` or an `Else` continues.
+    // The empty token before the body of a single-line `Sub` lambda, and the
+    // line break before that of a multi-line lambda. They tell the scanner in
+    // which kind of lambda a statement is. It ends the one in a single-line
+    // lambda with an empty `_newline`, so that the statement has the parse
+    // states of any other instead of its own in each expression context.
     $._lambda_start,
-    $._lambda_end,
+    $._lambda_newline,
+    // `From` and `Aggregate` where a range variable follows. Anywhere else the
+    // words are identifiers. As keywords that also name variables, they would
+    // repeat most of the parse states of queries.
+    $._query_from,
+    $._query_aggregate,
   ],
 
   // Hidden rules that only group alternatives. Inlining them keeps a hidden

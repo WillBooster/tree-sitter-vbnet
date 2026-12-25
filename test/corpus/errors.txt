@@ -520,8 +520,8 @@ Module M
 
 (ERROR
   (identifier)
-  (identifier)
-  (parameter_list)
+  name: (identifier)
+  parameters: (parameter_list)
   (block
     (local_declaration
       modifiers: (modifiers

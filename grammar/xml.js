@@ -38,15 +38,18 @@ export default {
       '<',
       field('name', choice($.xml_name, $.xml_embedded_expression)),
       repeat($._xml_attribute),
-      choice(
-        '/>',
-        seq(
-          '>',
-          repeat($._xml_content),
-          '</',
-          optional(field('end_name', $.xml_name)),
-          '>',
-        ),
+      $._xml_element_rest,
+    ),
+
+  _xml_element_rest: ($) =>
+    choice(
+      '/>',
+      seq(
+        '>',
+        repeat($._xml_content),
+        '</',
+        optional(field('end_name', $.xml_name)),
+        '>',
       ),
     ),
 
@@ -79,17 +82,20 @@ export default {
       PREC.postfix,
       seq(
         optional(field('object', choice($._primary_expression, $._ordered_query_postfix_target))),
+        $._xml_axis,
+      ),
+    ),
+
+  _xml_axis: ($) =>
+    choice(
+      seq(field('axis', choice('.', '...')), '<', field('name', $.xml_name), '>'),
+      seq(
+        field('axis', '.@'),
         choice(
-          seq(field('axis', choice('.', '...')), '<', field('name', $.xml_name), '>'),
-          seq(
-            field('axis', '.@'),
-            choice(
-              field('name', alias($.identifier, $.xml_name)),
-              // `.@prefix:name`, written without spaces.
-              field('name', alias(token.immediate(PREFIXED_NAME), $.xml_name)),
-              seq('<', field('name', $.xml_name), '>'),
-            ),
-          ),
+          field('name', alias($.identifier, $.xml_name)),
+          // `.@prefix:name`, written without spaces.
+          field('name', alias(token.immediate(PREFIXED_NAME), $.xml_name)),
+          seq('<', field('name', $.xml_name), '>'),
         ),
       ),
     ),

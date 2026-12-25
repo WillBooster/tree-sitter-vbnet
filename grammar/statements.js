@@ -350,7 +350,7 @@ export default {
     prec(
       1,
       seq(
-        field('name', keyword_names($, 'From', 'Aggregate', 'Async', 'Iterator')),
+        field('name', keyword_names($, 'Async', 'Iterator')),
         choice(
           seq(kw('As'), field('value', $.object_creation_expression)),
           seq(optional(seq(kw('As'), field('type', $._type))), '=', field('value', $._expression)),

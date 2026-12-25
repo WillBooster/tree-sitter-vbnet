@@ -7,27 +7,11 @@ function members($, item) {
   return repeat(choice(seq(item, $._terminator), ':'));
 }
 
-// The leading attributes and modifiers every declaration accepts.
-function prefix($) {
-  return [repeat(field('attributes', $.attribute_list)), optional(field('modifiers', $.modifiers))];
-}
-
 // The attributes and modifiers of a `MustOverride` signature.
 function signature_prefix($) {
   return [
     repeat(field('attributes', $.attribute_list)),
     field('modifiers', alias($._signature_modifiers, $.modifiers)),
-  ];
-}
-
-// The `As` clause and the `Handles`/`Implements` tails of a method header.
-function method_tail($) {
-  return [
-    optional(field('type_parameters', $.type_parameter_list)),
-    optional(field('parameters', $.parameter_list)),
-    optional($._return_type),
-    optional(field('handles', $.handles_clause)),
-    optional(field('implements', $.implements_clause)),
   ];
 }
 
@@ -110,7 +94,7 @@ export default {
 
   enum_block: ($) =>
     seq(
-      ...prefix($),
+      optional($._declaration_prefix),
       kw('Enum'),
       field('name', $.identifier),
       optional(seq(kw('As'), field('type', $._type))),
@@ -154,6 +138,13 @@ export default {
 
   inherits_statement: ($) => seq(kw('Inherits'), comma_sep1($._type)),
   implements_statement: ($) => seq(kw('Implements'), comma_sep1($._type)),
+
+  // The leading attributes and modifiers every declaration accepts.
+  _declaration_prefix: ($) =>
+    choice(
+      seq(repeat1(field('attributes', $.attribute_list)), optional(field('modifiers', $.modifiers))),
+      field('modifiers', $.modifiers),
+    ),
 
   modifiers: ($) => repeat1($._declaration_modifier),
 
@@ -203,30 +194,42 @@ export default {
 
   method_declaration: ($) =>
     seq(
-      ...prefix($),
-      kws('Sub', 'Function'),
-      field('name', $.identifier),
-      ...method_tail($),
+      optional($._declaration_prefix),
+      $._method_header,
       $._terminator,
       optional(field('body', $.block)),
       end_kw($, 'Sub', 'Function'),
     ),
 
-  // A `MustOverride` method, which has no body.
-  method_signature: ($) =>
+  // Hidden rules hold the parts of a declaration that follow optional ones. A
+  // rule that lists them all itself has separate parse states for each
+  // combination of the parts present before.
+  _method_header: ($) =>
     seq(
-      ...signature_prefix($),
       kws('Sub', 'Function'),
       field('name', $.identifier),
-      ...method_tail($),
+      optional(field('type_parameters', $.type_parameter_list)),
+      optional(field('parameters', $.parameter_list)),
+      optional($._return_type),
+      optional($._method_clauses),
     ),
 
+  _method_clauses: ($) =>
+    choice(
+      seq(field('handles', $.handles_clause), optional(field('implements', $.implements_clause))),
+      field('implements', $.implements_clause),
+    ),
+
+  // A `MustOverride` method, which has no body.
+  method_signature: ($) =>
+    seq(...signature_prefix($), $._method_header),
+
   interface_method: ($) =>
-    seq(...prefix($), kws('Sub', 'Function'), field('name', $.identifier), ...method_tail($)),
+    seq(optional($._declaration_prefix), $._method_header),
 
   constructor_declaration: ($) =>
     seq(
-      ...prefix($),
+      optional($._declaration_prefix),
       kw('Sub'),
       field('name', kw('New')),
       optional(field('parameters', $.parameter_list)),
@@ -237,7 +240,7 @@ export default {
 
   operator_declaration: ($) =>
     seq(
-      ...prefix($),
+      optional($._declaration_prefix),
       kw('Operator'),
       field(
         'operator',
@@ -269,18 +272,50 @@ export default {
 
   property_declaration: ($) =>
     seq(
-      ...property_header($),
-      optional(seq($._accessor_newline, members($, $.accessor_declaration), end_kw($, 'Property'))),
+      optional($._declaration_prefix),
+      choice(
+        seq(
+          $._property_header,
+          optional(seq($._accessor_newline, members($, $.accessor_declaration), end_kw($, 'Property'))),
+        ),
+        $._initialized_property,
+      ),
     ),
 
-  // A `MustOverride` property, which has no accessors.
-  property_signature: ($) => seq(...signature_prefix($), ...property_header_rest($)),
+  _property_header: ($) =>
+    seq(
+      $._property_name,
+      optional(seq(kw('As'), repeat(field('attributes', $.attribute_list)), field('type', $._type))),
+      optional(field('implements', $.implements_clause)),
+    ),
 
-  interface_property: ($) => seq(...property_header($)),
+  // Apart from the header above: a property with a value has no accessors, so
+  // the value needs no parse states of its own for the line break before them.
+  _initialized_property: ($) =>
+    seq(
+      $._property_name,
+      choice(
+        seq(
+          optional(seq(kw('As'), repeat(field('attributes', $.attribute_list)), field('type', $._type))),
+          '=',
+          field('value', $._expression),
+        ),
+        seq(kw('As'), field('value', $.object_creation_expression)),
+      ),
+      optional(field('implements', $.implements_clause)),
+    ),
+
+  _property_name: ($) =>
+    seq(kw('Property'), field('name', $._declared_name), optional(field('parameters', $.parameter_list))),
+
+  // A `MustOverride` property, which has no accessors.
+  property_signature: ($) => seq(...signature_prefix($), $._property_header),
+
+  interface_property: ($) => seq(optional($._declaration_prefix), $._property_header),
 
   accessor_declaration: ($) =>
     seq(
-      ...prefix($),
+      optional($._declaration_prefix),
       field('kind', kws('Get', 'Set')),
       optional(field('parameters', $.parameter_list)),
       $._terminator,
@@ -290,7 +325,7 @@ export default {
 
   event_declaration: ($) =>
     seq(
-      ...prefix($),
+      optional($._declaration_prefix),
       kw('Event'),
       field('name', $.identifier),
       optional(
@@ -301,7 +336,7 @@ export default {
 
   custom_event_declaration: ($) =>
     seq(
-      ...prefix($),
+      optional($._declaration_prefix),
       kw('Custom'),
       kw('Event'),
       field('name', $.identifier),
@@ -325,7 +360,7 @@ export default {
 
   delegate_declaration: ($) =>
     seq(
-      ...prefix($),
+      optional($._declaration_prefix),
       kw('Delegate'),
       kws('Sub', 'Function'),
       field('name', $.identifier),
@@ -336,7 +371,7 @@ export default {
 
   declare_declaration: ($) =>
     seq(
-      ...prefix($),
+      optional($._declaration_prefix),
       kw('Declare'),
       optional(field('charset', kws('Ansi', 'Unicode', 'Auto'))),
       kws('Sub', 'Function'),
@@ -373,6 +408,11 @@ export default {
     seq(
       repeat(field('attributes', $.attribute_list)),
       optional(field('modifiers', alias($._parameter_modifiers, $.modifiers))),
+      $._parameter_declarator,
+    ),
+
+  _parameter_declarator: ($) =>
+    seq(
       field('name', $._declared_name),
       repeat($.array_rank_specifier),
       optional('?'),
@@ -434,7 +474,7 @@ export default {
 
 function type_block($, keyword, member) {
   return seq(
-    ...prefix($),
+    optional($._declaration_prefix),
     kw(keyword),
     field('name', $.identifier),
     optional(field('type_parameters', $.type_parameter_list)),
@@ -442,24 +482,4 @@ function type_block($, keyword, member) {
     members($, member),
     end_kw($, keyword),
   );
-}
-
-function property_header($) {
-  return [...prefix($), ...property_header_rest($)];
-}
-
-function property_header_rest($) {
-  return [
-    kw('Property'),
-    field('name', $._declared_name),
-    optional(field('parameters', $.parameter_list)),
-    optional(
-      choice(
-        seq(kw('As'), repeat(field('attributes', $.attribute_list)), field('type', $._type)),
-        seq(kw('As'), field('value', $.object_creation_expression)),
-      ),
-    ),
-    optional(seq('=', field('value', $._expression))),
-    optional(field('implements', $.implements_clause)),
-  ];
 }
