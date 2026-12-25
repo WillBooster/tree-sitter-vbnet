@@ -562,7 +562,7 @@ Module M
     Sub Run()
         AddHandler menu.Closed, Sub() If isOpen Then menu.Remove(t)
         Dim f = Sub(x) If x Then Start() : Wait() Else Halt() ' note
-        items.ForEach(Sub(i) If i > 0 Then Add(Sub() Drop(i)) Else Skip(i), 1)
+        items.ForEach(Sub(i) If i > 0 Then Add(Sub() _drop(i)) Else Skip(i), 1)
     End Sub
 End Module
 
