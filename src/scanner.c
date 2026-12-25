@@ -753,7 +753,7 @@ static bool finish_lambda(TSLexer *lexer, Scanner *scanner, const TSLexerCheckpo
 static bool may_end_lambda(TSLexer *lexer) {
   int32_t c = lexer->lookahead;
   return lexer->eof(lexer) || c == ')' || c == ',' || c == '}' || c == '%' || c == ':' || is_comment_start(c) ||
-         (c | 0x20) == 'e' || (c | 0x20) == 'r';
+         (c | 0x20) == 'e' || (c | 0x20) == 'i' || (c | 0x20) == 'r';
 }
 
 static bool scan_lambda_end(TSLexer *lexer, Scanner *scanner, const TSLexerCheckpoint *end) {
@@ -766,8 +766,9 @@ static bool scan_lambda_end(TSLexer *lexer, Scanner *scanner, const TSLexerCheck
     ends = lexer->lookahead == '>';
   } else if (c == ':') {
     ends = !is_if;
-  } else if ((c | 0x20) == 'e' || (c | 0x20) == 'r') {
-    ends = read_word(lexer, word) && (word_is(word, "rem") || (!is_if && word_is(word, "else")));
+  } else if (is_ascii_letter(c)) {
+    ends = read_word(lexer, word) &&
+           (word_is(word, "rem") || word_is(word, "implements") || (!is_if && word_is(word, "else")));
   }
   return ends && finish_lambda(lexer, scanner, end);
 }
@@ -1432,17 +1433,18 @@ static bool scan_query_start(TSLexer *lexer) {
   }
   lexer->mark_end(lexer);
   skip_query_space(lexer);
-  if (lexer->lookahead == '[') {
+  bool escaped = lexer->lookahead == '[';
+  if (escaped) {
     consume(lexer);
   }
   if (!is_identifier_char(lexer->lookahead)) {
     return false;
   }
-  while (is_identifier_char(lexer->lookahead) || lexer->lookahead == ']') {
+  while (is_identifier_char(lexer->lookahead)) {
     consume(lexer);
   }
-  switch (lexer->lookahead) {
-  case '%': case '&': case '@': case '!': case '#': case '$':
+  int32_t c = lexer->lookahead;
+  if (escaped ? c == ']' : c == '$' || c == '%' || c == '&' || c == '#' || c == '@' || c == '!') {
     consume(lexer);
   }
   skip_query_space(lexer);
