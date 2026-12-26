@@ -11189,15 +11189,28 @@
           "name": "_xml_cdata_start"
         },
         {
-          "type": "REPEAT",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_xml_cdata_line"
-          }
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_xml_cdata_text"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         },
         {
-          "type": "SYMBOL",
-          "name": "_xml_cdata_end"
+          "type": "ALIAS",
+          "content": {
+            "type": "IMMEDIATE_TOKEN",
+            "content": {
+              "type": "PATTERN",
+              "value": "\\]\\]+>"
+            }
+          },
+          "named": false,
+          "value": "]]>"
         }
       ]
     },
@@ -12254,11 +12267,7 @@
     },
     {
       "type": "SYMBOL",
-      "name": "_xml_cdata_line"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_xml_cdata_end"
+      "name": "_xml_cdata_text"
     },
     {
       "type": "SYMBOL",

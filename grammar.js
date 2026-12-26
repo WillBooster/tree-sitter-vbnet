@@ -88,11 +88,7 @@ export default grammar({
     $._error_sentinel,
     $._zero_width_space,
     $._xml_comment_text,
-    // The lines of a CDATA section, so that error recovery does not read
-    // to the end of the file at each of a run of unterminated sections, and its
-    // last line, through the `]]>` or to the end of the file.
-    $._xml_cdata_line,
-    $._xml_cdata_end,
+    $._xml_cdata_text,
     $._xml_instruction_text,
     // The empty token before the body of a single-line `Sub` lambda, and the
     // line break before that of a multi-line lambda. They tell the scanner in

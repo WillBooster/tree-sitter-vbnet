@@ -28,7 +28,14 @@ export default {
 
   xml_comment: ($) => seq($._xml_comment_start, optional($._xml_comment_text), token.immediate('-->')),
 
-  xml_cdata: ($) => seq($._xml_cdata_start, repeat($._xml_cdata_line), $._xml_cdata_end),
+  // Any `]` directly before the `]]>` are read with it: the scanner cannot end
+  // the text two characters back.
+  xml_cdata: ($) =>
+    seq(
+      $._xml_cdata_start,
+      optional($._xml_cdata_text),
+      alias(token.immediate(/\]\]+>/), ']]>'),
+    ),
 
   xml_processing_instruction: ($) =>
     seq($._xml_processing_instruction_start, optional($._xml_instruction_text), token.immediate('?>')),

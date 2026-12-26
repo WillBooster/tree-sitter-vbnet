@@ -50,8 +50,7 @@ enum TokenType {
   ERROR_SENTINEL,
   ZERO_WIDTH_SPACE,
   XML_COMMENT_TEXT,
-  XML_CDATA_LINE,
-  XML_CDATA_END,
+  XML_CDATA_TEXT,
   XML_INSTRUCTION_TEXT,
   LAMBDA_START,
   LAMBDA_NEWLINE,
@@ -380,6 +379,7 @@ static void read_inactive_line(TSLexer *lexer, bool mark) {
 //
 // A branch with no end runs to the end of the file. Parsing its lines instead
 // would mean reading that far at each directive of a run of them.
+// code-gauge-allow functionCognitiveComplexity -- The nesting depth decides what each kind of line does to the branch.
 static void read_inactive_branch(TSLexer *lexer, Branch branch, bool mark,
                                  char word[WORD_MAX + 1]) {
   unsigned depth = 0;
@@ -660,7 +660,8 @@ static bool scan_lambda_end(TSLexer *lexer, Scanner *scanner, const TSLexerCheck
   return ends && finish_lambda(lexer, scanner, end);
 }
 
-// code-gauge-allow functionCognitiveComplexity, functionNcss -- What a line break ends is decided by one lookahead over the following lines.
+// code-gauge-allow functionCognitiveComplexity -- What a line break ends is decided by one lookahead over the lines after it.
+// code-gauge-allow functionNcss -- What a line break ends is decided by one lookahead over the lines after it.
 static bool scan_line_break(TSLexer *lexer, Scanner *scanner, const bool *valid_symbols,
                             bool error_recovery, bool xml_space, const TSLexerCheckpoint *start) {
   advance_line_break(lexer, false);
@@ -967,46 +968,41 @@ static bool scan_xml_attribute_value(TSLexer *lexer) {
   return true;
 }
 
-// A line of a CDATA section, or its last one.
-static bool scan_xml_cdata(TSLexer *lexer) {
-  unsigned closing_brackets = 0;
-  lexer->result_symbol = XML_CDATA_END;
-  while (!lexer->eof(lexer)) {
-    int32_t c = lexer->lookahead;
-    consume(lexer);
-    if (c == '>' && closing_brackets >= 2) {
-      break;
-    }
-    if (is_line_break(c)) {
-      lexer->result_symbol = XML_CDATA_LINE;
-      break;
-    }
-    closing_brackets = c == ']' ? closing_brackets + 1 : 0;
-  }
-  lexer->mark_end(lexer);
-  return true;
-}
+static bool closes_xml_markup(TSLexer *lexer, enum TokenType symbol, int32_t closer);
 
+// The text of a comment, CDATA section, or processing instruction, up to its
+// `-->`, `]]>`, or `?>`, or to the end of the file if it has none.
 static bool scan_xml_markup_text(TSLexer *lexer, enum TokenType symbol) {
-  int32_t prefix = symbol == XML_COMMENT_TEXT ? '-' : '?';
-  int32_t close = symbol == XML_COMMENT_TEXT ? '-' : '>';
+  int32_t closer = symbol == XML_COMMENT_TEXT ? '-' : symbol == XML_CDATA_TEXT ? ']' : '?';
   bool has_content = false;
+  lexer->result_symbol = symbol;
   while (!lexer->eof(lexer)) {
-    if (lexer->lookahead == prefix) {
+    if (lexer->lookahead != closer) {
+      consume(lexer);
+    } else {
       lexer->mark_end(lexer);
       consume(lexer);
-      if (lexer->lookahead == close) {
-        lexer->result_symbol = symbol;
+      if (closes_xml_markup(lexer, symbol, closer)) {
         return has_content;
       }
-    } else {
-      consume(lexer);
     }
     has_content = true;
   }
   lexer->mark_end(lexer);
-  lexer->result_symbol = symbol;
   return has_content;
+}
+
+// After the first character of what may be a `-->`, `]]>`, or `?>`. In a
+// comment, `--` can only be that of its `-->`.
+static bool closes_xml_markup(TSLexer *lexer, enum TokenType symbol, int32_t closer) {
+  bool repeated = lexer->lookahead == closer;
+  if (symbol == XML_COMMENT_TEXT) {
+    return repeated;
+  }
+  while (symbol == XML_CDATA_TEXT && lexer->lookahead == closer) {
+    consume(lexer);
+  }
+  return lexer->lookahead == '>' && (repeated || symbol == XML_INSTRUCTION_TEXT);
 }
 
 // Consumes `expected`, returning false at the first character that differs.
@@ -1372,8 +1368,8 @@ static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols)
     if (valid_symbols[XML_COMMENT_TEXT]) {
       return scan_xml_markup_text(lexer, XML_COMMENT_TEXT);
     }
-    if (valid_symbols[XML_CDATA_END]) {
-      return scan_xml_cdata(lexer);
+    if (valid_symbols[XML_CDATA_TEXT]) {
+      return scan_xml_markup_text(lexer, XML_CDATA_TEXT);
     }
     if (valid_symbols[XML_INSTRUCTION_TEXT]) {
       return scan_xml_markup_text(lexer, XML_INSTRUCTION_TEXT);
