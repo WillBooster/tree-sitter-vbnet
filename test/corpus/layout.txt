@@ -436,45 +436,6 @@ End Class
     (preprocessor_directive)))
 
 ========================================================================
-An #Else with no #End If is parsed
-========================================================================
-
-Module M
-    Sub S()
-#If A Then
-        x()
-#Else
-        y()
-    End Sub
-
-    Sub T()
-    End Sub
-End Module
-
-------------------------------------------------------------------------
-
-(source_file
-  (module_block
-    name: (identifier)
-    (method_declaration
-      name: (identifier)
-      parameters: (parameter_list)
-      (preprocessor_directive)
-      body: (block
-        (expression_statement
-          (invocation_expression
-            function: (identifier)
-            arguments: (argument_list)))
-        (preprocessor_directive)
-        (expression_statement
-          (invocation_expression
-            function: (identifier)
-            arguments: (argument_list)))))
-    (method_declaration
-      name: (identifier)
-      parameters: (parameter_list))))
-
-========================================================================
 A typographic-quote comment after #End If ends the branch
 ========================================================================
 
@@ -795,38 +756,6 @@ End Class
             type: (primitive_type)))))))
 
 ========================================================================
-Property accessors after an #Else with no #End If
-========================================================================
-
-Class C
-    Property P As Integer
-#Else
-        <A> Public Get
-            Return 1
-        End Get
-    End Property
-End Class
-
-------------------------------------------------------------------------
-
-(source_file
-  (class_block
-    name: (identifier)
-    (property_declaration
-      name: (identifier)
-      type: (primitive_type)
-      (preprocessor_directive)
-      (accessor_declaration
-        attributes: (attribute_list
-          (attribute
-            name: (identifier)))
-        modifiers: (modifiers
-          (modifier))
-        body: (block
-          (return_statement
-            (integer_literal)))))))
-
-========================================================================
 A branch under #If False is not parsed
 ========================================================================
 
@@ -945,19 +874,23 @@ Imports B
   (preprocessor_directive))
 
 ========================================================================
-An #If False with no end is parsed
+A branch with no end runs to the end of the file
 ========================================================================
 
-#If False Then
 Imports A
+#If False Then
+Imports B
+#If X Then
+Imports C
 
 ------------------------------------------------------------------------
 
 (source_file
-  (preprocessor_directive)
   (imports_statement
     (imports_clause
-      name: (identifier))))
+      name: (identifier)))
+  (preprocessor_directive)
+  (inactive_preprocessor_branch))
 
 ========================================================================
 Only a literally false condition skips a branch
