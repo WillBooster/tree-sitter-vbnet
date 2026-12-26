@@ -28,8 +28,8 @@ export default {
 
   xml_comment: ($) => seq($._xml_comment_start, optional($._xml_comment_text), token.immediate('-->')),
 
-  // Any `]` directly before the `]]>` are read with it: the scanner cannot end
-  // the text two characters back.
+  // The closing token takes any `]` directly before the `]]>`, which spares the
+  // scanner checkpoints for the last two brackets of a run.
   xml_cdata: ($) =>
     seq(
       $._xml_cdata_start,
