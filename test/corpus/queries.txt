@@ -153,7 +153,7 @@ End Module
                   object: (identifier)
                   member: (identifier))
                 (into_clause
-                  (aggregation
+                  (named_projection
                     name: (identifier)
                     value: (invocation_expression
                       function: (identifier)
@@ -161,10 +161,9 @@ End Module
                         (member_access_expression
                           object: (identifier)
                           member: (identifier)))))
-                  (aggregation
-                    (invocation_expression
-                      function: (identifier)
-                      arguments: (argument_list))))))))
+                  (invocation_expression
+                    function: (identifier)
+                    arguments: (argument_list)))))))
         (local_declaration
           modifiers: (modifiers
             (modifier))
@@ -176,13 +175,12 @@ End Module
                   name: (identifier)
                   collection: (identifier))
                 (into_clause
-                  (aggregation
-                    (invocation_expression
-                      function: (identifier)
-                      arguments: (argument_list
-                        (member_access_expression
-                          object: (identifier)
-                          member: (identifier))))))))))
+                  (invocation_expression
+                    function: (identifier)
+                    arguments: (argument_list
+                      (member_access_expression
+                        object: (identifier)
+                        member: (identifier)))))))))
         (local_declaration
           modifiers: (modifiers
             (modifier))
@@ -476,3 +474,83 @@ End Module
                 value: (identifier))
               (select_clause
                 (identifier)))))))))
+
+========================================================================
+Named projections
+========================================================================
+
+Module M
+    Sub Run()
+        x = From p In parts Select Cost = p.Price * p.Count, p.Name
+        x = From p In parts Group Size = p.Count By Kind = p.Kind, p.Shop Into Group
+        x = New Part With {.Cost = a * b, .Same = c = d}
+    End Sub
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (method_declaration
+      name: (identifier)
+      parameters: (parameter_list)
+      body: (block
+        (assignment_statement
+          left: (identifier)
+          right: (query_expression
+            (from_clause
+              (range_variable
+                name: (identifier)
+                collection: (identifier)))
+            (select_clause
+              (named_projection
+                name: (identifier)
+                value: (binary_expression
+                  left: (member_access_expression
+                    object: (identifier)
+                    member: (identifier))
+                  right: (member_access_expression
+                    object: (identifier)
+                    member: (identifier))))
+              (member_access_expression
+                object: (identifier)
+                member: (identifier)))))
+        (assignment_statement
+          left: (identifier)
+          right: (query_expression
+            (from_clause
+              (range_variable
+                name: (identifier)
+                collection: (identifier)))
+            (group_by_clause
+              items: (named_projection
+                name: (identifier)
+                value: (member_access_expression
+                  object: (identifier)
+                  member: (identifier)))
+              keys: (named_projection
+                name: (identifier)
+                value: (member_access_expression
+                  object: (identifier)
+                  member: (identifier)))
+              keys: (member_access_expression
+                object: (identifier)
+                member: (identifier))
+              (into_clause
+                (identifier)))))
+        (assignment_statement
+          left: (identifier)
+          right: (object_creation_expression
+            type: (identifier)
+            initializer: (object_initializer
+              (field_initializer
+                name: (identifier)
+                value: (binary_expression
+                  left: (identifier)
+                  right: (identifier)))
+              (field_initializer
+                name: (identifier)
+                value: (binary_expression
+                  left: (identifier)
+                  right: (identifier))))))))))

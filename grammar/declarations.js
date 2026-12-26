@@ -189,7 +189,18 @@ export default {
     seq(
       repeat(field('attributes', $.attribute_list)),
       field('modifiers', $.modifiers),
-      comma_sep1(field('declarator', $.variable_declarator)),
+      choice(
+        comma_sep1(field('declarator', $.variable_declarator)),
+        field('declarator', alias($._custom_field, $.variable_declarator)),
+      ),
+    ),
+
+  // A field named `Custom`, which is a keyword where a member starts.
+  _custom_field: ($) =>
+    seq(
+      field('name', keyword_names($, 'Custom')),
+      optional(seq(kw('As'), field('type', $._type))),
+      optional(seq('=', field('value', $._expression))),
     ),
 
   method_declaration: ($) =>

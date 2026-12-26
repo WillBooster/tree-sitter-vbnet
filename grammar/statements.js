@@ -48,10 +48,14 @@ export default {
 
   _block_item: ($) => choice(seq($._statement, $._terminator), $.label_statement, ':'),
 
-  _statement: ($) =>
+  _statement: ($) => choice($._line_statement, $.if_statement),
+
+  // Statements that can follow `Then` or `Else` in a single-line `If`. The
+  // blocks among them have their parts separated by colons, as in
+  // `If a Then Try : F() : Catch : End Try`.
+  _line_statement: ($) =>
     choice(
       $._simple_statement,
-      $.if_statement,
       $.select_statement,
       $.for_statement,
       $.for_each_statement,
@@ -63,8 +67,8 @@ export default {
       $.sync_lock_statement,
     ),
 
-  // Statements that fit on one line, and so can follow `Then` in a
-  // single-line `If` or form the body of a single-line `Sub` lambda.
+  // Statements that fit on one line, and so can form the body of a single-line
+  // `Sub` lambda.
   _simple_statement: ($) =>
     choice(
       $.local_declaration,
@@ -140,7 +144,7 @@ export default {
   goto_statement: ($) => seq(kw('GoTo'), field('label', $._label_name)),
 
   // `Name:` at the start of a line is a label, not a call ended by a colon.
-  label_statement: ($) => prec.dynamic(1, seq(field('label', $.identifier), ':')),
+  label_statement: ($) => prec.dynamic(1, seq(field('label', $._label_name), ':')),
 
   _label_name: ($) => choice($.identifier, $.integer_literal),
 
@@ -195,7 +199,7 @@ export default {
   // A statement after each `:` is optional, so the line break after a
   // trailing `:` ends the statement, as in `If a Then F() :`.
   _single_line_block: ($) =>
-    prec.right(seq($._simple_statement, repeat(seq(':', optional($._simple_statement))))),
+    prec.right(seq($._line_statement, repeat(seq(':', optional($._line_statement))))),
 
   _single_line_else_clause: ($) =>
     prec.right(seq(kw('Else'), field('body', alias($._single_line_block, $.block)))),
@@ -212,16 +216,21 @@ export default {
       end_kw($, 'If'),
     ),
 
+  // Precedence over an `Else` with a nested `If` on its line.
   elseif_clause: ($) =>
-    seq(
-      choice(kw('ElseIf'), seq(kw('Else'), kw('If'))),
-      field('condition', $._expression),
-      optional(kw('Then')),
-      $._terminator,
-      body($),
+    prec(
+      1,
+      seq(
+        choice(kw('ElseIf'), seq(kw('Else'), kw('If'))),
+        field('condition', $._expression),
+        optional(kw('Then')),
+        $._terminator,
+        body($),
+      ),
     ),
 
-  else_clause: ($) => seq(kw('Else'), $._terminator, body($)),
+  // The body can start on the line of the `Else`.
+  else_clause: ($) => seq(kw('Else'), optional($._newline), body($)),
 
   select_statement: ($) =>
     seq(
@@ -287,7 +296,7 @@ export default {
   _shared_next_for_each: ($) => seq(...for_each_header($), $._shared_next_end),
 
   _loop_variable: ($) =>
-    seq(field('variable', $._declared_name), optional(seq(kw('As'), field('type', $._type)))),
+    seq(field('variable', $._primary_expression), optional(seq(kw('As'), field('type', $._type)))),
 
   _next: ($) => prec.right(seq(kw('Next'), optional($._expression))),
 

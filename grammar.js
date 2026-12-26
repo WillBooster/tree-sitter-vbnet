@@ -111,6 +111,8 @@ export default grammar({
   inline: ($) => [
     $._statement,
     $._simple_statement,
+    $._line_statement,
+    $._projection,
     $._block_item,
     $._literal,
     $._tuple_element,
@@ -123,6 +125,8 @@ export default grammar({
   ],
 
   conflicts: ($) => [
+    // `Public Custom Event E As T` and `Public Custom As String`.
+    [$._declaration_prefix, $.field_declaration],
     [$._declared_name, $._primary_expression],
     [$.label_statement, $._primary_expression],
     [$._primary_expression],

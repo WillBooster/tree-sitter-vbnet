@@ -43,10 +43,8 @@ End Module
                 (integer_literal))
               initializer: (object_initializer
                 (field_initializer
-                  value: (binary_expression
-                    left: (member_access_expression
-                      member: (identifier))
-                    right: (string_literal)))))))
+                  name: (identifier)
+                  value: (string_literal))))))
         (local_declaration
           modifiers: (modifiers
             (modifier))
@@ -936,3 +934,152 @@ End Module
             value: (invocation_expression
               function: (identifier)
               arguments: (argument_list))))))))
+
+========================================================================
+Else with a statement on its line
+========================================================================
+
+Module M
+    Sub Run()
+        If ready Then
+            Start()
+        ElseIf waiting Then
+            Wait()
+        Else Try
+                Halt()
+            Finally
+            End Try
+        End If
+    End Sub
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (method_declaration
+      name: (identifier)
+      parameters: (parameter_list)
+      body: (block
+        (if_statement
+          condition: (identifier)
+          body: (block
+            (expression_statement
+              (invocation_expression
+                function: (identifier)
+                arguments: (argument_list))))
+          (elseif_clause
+            condition: (identifier)
+            body: (block
+              (expression_statement
+                (invocation_expression
+                  function: (identifier)
+                  arguments: (argument_list)))))
+          (else_clause
+            body: (block
+              (try_statement
+                body: (block
+                  (expression_statement
+                    (invocation_expression
+                      function: (identifier)
+                      arguments: (argument_list))))
+                (finally_clause)))))))))
+
+========================================================================
+Blocks in a single-line If
+========================================================================
+
+Module M
+    Sub Run()
+        If ready Then Try : Start() : Catch : End Try
+        If ready Then Start() Else For Each p In parts : p.Halt() : Next
+    End Sub
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (method_declaration
+      name: (identifier)
+      parameters: (parameter_list)
+      body: (block
+        (single_line_if_statement
+          condition: (identifier)
+          body: (block
+            (try_statement
+              body: (block
+                (expression_statement
+                  (invocation_expression
+                    function: (identifier)
+                    arguments: (argument_list))))
+              (catch_clause))))
+        (single_line_if_statement
+          condition: (identifier)
+          body: (block
+            (expression_statement
+              (invocation_expression
+                function: (identifier)
+                arguments: (argument_list))))
+          (else_clause
+            body: (block
+              (for_each_statement
+                variable: (identifier)
+                collection: (identifier)
+                body: (block
+                  (expression_statement
+                    (invocation_expression
+                      function: (member_access_expression
+                        object: (identifier)
+                        member: (identifier))
+                      arguments: (argument_list))))))))))))
+
+========================================================================
+Loop variables that are members, and numeric labels
+========================================================================
+
+Module M
+    Sub Run()
+        For Me.level = 1 To 0 Step -0.1
+20:         Draw()
+        Next
+        For Each slots(0) In parts
+        Next
+        GoTo 20
+    End Sub
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (method_declaration
+      name: (identifier)
+      parameters: (parameter_list)
+      body: (block
+        (for_statement
+          variable: (member_access_expression
+            object: (me)
+            member: (identifier))
+          start: (integer_literal)
+          end: (integer_literal)
+          step: (unary_expression
+            operand: (floating_literal))
+          body: (block
+            (label_statement
+              label: (integer_literal))
+            (expression_statement
+              (invocation_expression
+                function: (identifier)
+                arguments: (argument_list)))))
+        (for_each_statement
+          variable: (invocation_expression
+            function: (identifier)
+            arguments: (argument_list
+              (integer_literal)))
+          collection: (identifier))
+        (goto_statement
+          label: (integer_literal))))))
