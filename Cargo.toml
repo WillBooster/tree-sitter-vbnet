@@ -29,7 +29,7 @@ name = "tree_sitter_vbnet"
 path = "bindings/rust/lib.rs"
 
 [dependencies]
-tree-sitter = { package = "willbooster-tree-sitter", version = ">=56.0.0, <58.0.0" }
+tree-sitter = { package = "willbooster-tree-sitter", version = ">=56.0.0, <59.0.0" }
 tree-sitter-language = "0.1"
 unicode-general-category = "1"
 
@@ -47,4 +47,8 @@ web = ["dep:js-sys", "dep:serde", "dep:serde-wasm-bindgen", "dep:wasm-bindgen"]
 js-sys = { version = "0.3", optional = true }
 serde = { version = "1", features = ["derive"], optional = true }
 serde-wasm-bindgen = { version = "0.6", optional = true }
-wasm-bindgen = { version = "=0.2.129", optional = true }
+wasm-bindgen = { version = "0.2.129", optional = true }
+
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dev-dependencies]
+# The CLI in mise.toml must read the same binding schema after a lockfile refresh.
+wasm-bindgen = "=0.2.129"

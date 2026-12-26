@@ -95,7 +95,8 @@ terminator), its condition (absent for `#Else`), its body, and whether the build
 alternative or closing directive, and nested bodies overlap their parents. Before compiling a selected build, copy each
 range in `definitions` (the active `#Const` directives) from the original source back into a copy of the masked code.
 
-The npm package includes an optional WebAssembly module built from the same Rust selector. In a browser, serve its Wasm
+The Rust `web` feature exports `projectVbnet` through wasm-bindgen so multiple grammars can share a module.
+The npm package exposes the selector as `project` in its configuration module. In a browser, serve its Wasm
 next to the JavaScript module or supply its URL to the initializer. In Node.js, initialize it with the bytes:
 
 ```js
@@ -203,14 +204,12 @@ When extending the source grammar, use `grammar.js`, the modules under `grammar/
 Their external tokens and serialized scanner state must match.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-vbnet) and on
-[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter/57.0.1), the full-parse runtime this package is tested and
-fuzzed with.
-ABI `0x57420016` rejects upstream's `tree-sitter` crate and pre-`56.0.0` WillBooster runtimes.
-The configuration API exposes `SourceView` from `willbooster-tree-sitter` 56.x or 57.x. Use the same version in your application.
-If your project already depends on one of these versions, keep it and skip the first command:
+[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) in the range `>=56.0.0, <59.0.0`.
+The configuration API exposes the runtime's `SourceView`, so your application and all its grammars must share a runtime version.
+Skip the first command when the project already depends on a version in this range.
 
 ```sh
-cargo add willbooster-tree-sitter@57.0.1 --rename tree-sitter
+cargo add 'willbooster-tree-sitter@>=56.0.0, <59.0.0' --rename tree-sitter
 cargo add willbooster-tree-sitter-vbnet --rename tree-sitter-vbnet
 ```
 
