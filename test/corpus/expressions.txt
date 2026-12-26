@@ -227,15 +227,11 @@ End Module
             type: (identifier)
             initializer: (object_initializer
               (field_initializer
-                value: (binary_expression
-                  left: (member_access_expression
-                    member: (identifier))
-                  right: (string_literal)))
+                name: (identifier)
+                value: (string_literal))
               (field_initializer
-                value: (binary_expression
-                  left: (member_access_expression
-                    member: (identifier))
-                  right: (integer_literal))))))
+                name: (identifier)
+                value: (integer_literal)))))
         (assignment_statement
           left: (identifier)
           right: (object_creation_expression
@@ -252,15 +248,11 @@ End Module
           right: (anonymous_object_creation_expression
             initializer: (object_initializer
               (field_initializer
-                value: (binary_expression
-                  left: (member_access_expression
-                    member: (identifier))
-                  right: (integer_literal)))
+                name: (identifier)
+                value: (integer_literal))
               (field_initializer
-                value: (binary_expression
-                  left: (member_access_expression
-                    member: (identifier))
-                  right: (string_literal))))))
+                name: (identifier)
+                value: (string_literal)))))
         (assignment_statement
           left: (identifier)
           right: (object_creation_expression
@@ -1299,10 +1291,9 @@ End Module
                   object: (identifier)
                   member: (identifier)))
               (into_clause
-                (aggregation
-                  (invocation_expression
-                    function: (identifier)
-                    arguments: (argument_list)))))
+                (invocation_expression
+                  function: (identifier)
+                  arguments: (argument_list))))
             (select_clause
               (identifier))))))))
 

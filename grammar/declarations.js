@@ -456,7 +456,8 @@ export default {
       1,
       prec.right(
         seq(
-          field('name', $._declared_name),
+          // `Custom` is a keyword where a member starts.
+          field('name', choice($._declared_name, keyword_names($, 'Custom'))),
           // `a()`, `a(,)`, and `a(9)` all read as an argument list here.
           repeat(field('bounds', $.argument_list)),
           optional('?'),

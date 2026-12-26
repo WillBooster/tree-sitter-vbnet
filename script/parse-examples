@@ -68,8 +68,10 @@ clone dwsim https://github.com/DanWBR/dwsim 1abf72d1b6b41d3e9a8cc770d3cc4e8fc76e
   '/DWSIM.SharedClasses/BaseClass/**/*.vb' '/DWSIM.SharedClasses/Flowsheet/**/*.vb' \
   '/DWSIM.SharedClasses/SimulationCharts/**/*.vb' '/DWSIM.Thermodynamics/BaseClasses/**/*.vb' \
   '/DWSIM.Thermodynamics/PropertyPackages/**/*.vb' '!/DWSIM.Thermodynamics/PropertyPackages/Models/**' \
-  '/DWSIM.Thermodynamics.AdvancedEOS.GERG2008/Base.vb' \
+  '/DWSIM.Thermodynamics.AdvancedEOS.GERG2008/Base.vb' '/DWSIM.Math/Broyden.vb' \
+  '/DWSIM.FlowsheetBase/FlowsheetBase.vb' \
   '/DWSIM.UnitOperations/EditingForms/EditingForm_Valve.vb' \
+  '/DWSIM.UnitOperations/EditingForms/EditingForm_ReactorCSTR.vb' \
   '/DWSIM.UnitOperations/EditingForms/EditingForm_ReliefValve.vb' \
   '/DWSIM.UnitOperations/EditingForms/EditingForm_Vessel.vb' \
   '/DWSIM.Thermodynamics/EditingForms/MaterialStream/MaterialStreamEditor.vb'
@@ -77,6 +79,22 @@ clone dwsim https://github.com/DanWBR/dwsim 1abf72d1b6b41d3e9a8cc770d3cc4e8fc76e
 # MIT; single-line `Sub` lambdas whose body is an `If`
 clone staxrip https://github.com/staxrip/staxrip 2283bfd0a892542feecdbb813b1fcda144f7d610 \
   '/Source/Forms/AudioForm.vb' '/Source/Forms/CommandLineForm.vb' '/Source/Forms/MainForm_ShowOptions.vb'
+
+# MIT; an `Else` with a statement on its line
+clone grbl-panel https://github.com/gerritv/Grbl-Panel 07874bb965bb5f5fc213e97e42cd8382b7cc819f \
+  '/Grbl-Panel/GrblGcodeView.vb'
+
+# GPL-3.0; a member as a loop variable
+clone dismtools https://github.com/CodingWonders/DISMTools f39986afa5cf78b0f5c55ad433713c00194260c3 \
+  '/Panels/Startup/SplashScreen.vb'
+
+# GPL-3.0; a field named `Custom`
+clone ferrumpix https://github.com/Bitpainter75/FerrumPix 5e3338ed0f519305bc781259ad43960f3f21c3b3 \
+  '/Services/ExtensionService.vb'
+
+# MIT; a field named `custom` with `As New`
+clone mdstudio https://github.com/tender0223/MdStudio c1505f85a70b07d67b5697af6a20c13939cf354e \
+  '/src/native/TemplateForm.vb'
 
 # GPL-3.0; numeric and drawing code with type characters on names and in expressions, typed query range variables,
 # contextual keywords as names, nullable and tuple types in object creation, and invoked multi-line lambdas

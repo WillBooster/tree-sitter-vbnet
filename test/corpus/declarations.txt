@@ -1004,3 +1004,67 @@ End Class
               (parameter
                 name: (identifier)))
             body: (identifier)))))))
+
+========================================================================
+Fields named Custom
+========================================================================
+
+Class C
+    Public Const Custom As String = "custom"
+    Private Custom
+    Private Custom As New Style, Other() As Style
+    Private Custom(3) As Style?
+    Public Custom Event Moved As EventHandler
+        AddHandler(value As EventHandler)
+        End AddHandler
+    End Event
+End Class
+
+------------------------------------------------------------------------
+
+(source_file
+  (class_block
+    name: (identifier)
+    (field_declaration
+      modifiers: (modifiers
+        (modifier)
+        (modifier))
+      declarator: (variable_declarator
+        name: (identifier)
+        type: (primitive_type)
+        value: (string_literal)))
+    (field_declaration
+      modifiers: (modifiers
+        (modifier))
+      declarator: (variable_declarator
+        name: (identifier)))
+    (field_declaration
+      modifiers: (modifiers
+        (modifier))
+      declarator: (variable_declarator
+        name: (identifier)
+        value: (object_creation_expression
+          type: (identifier)))
+      declarator: (variable_declarator
+        name: (identifier)
+        bounds: (argument_list)
+        type: (identifier)))
+    (field_declaration
+      modifiers: (modifiers
+        (modifier))
+      declarator: (variable_declarator
+        name: (identifier)
+        bounds: (argument_list
+          (integer_literal))
+        type: (nullable_type
+          type: (identifier))))
+    (custom_event_declaration
+      modifiers: (modifiers
+        (modifier))
+      name: (identifier)
+      type: (identifier)
+      (event_accessor_declaration
+        parameters: (parameter_list
+          (parameter
+            name: (identifier)
+            type: (identifier)))))))

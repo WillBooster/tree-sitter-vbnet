@@ -205,8 +205,7 @@ export default {
       seq(
         optional(kw('Key')),
         '.',
-        field('name', $.identifier),
-        '=',
+        $._value_name,
         field('value', $._expression),
       ),
       seq(optional(kw('Key')), field('value', $._expression)),
@@ -334,7 +333,15 @@ export default {
 
   where_clause: ($) => seq(kw('Where'), $._expression),
 
-  select_clause: ($) => prec.right(seq(kw('Select'), query_list($._expression))),
+  select_clause: ($) => prec.right(seq(kw('Select'), query_list($._projection))),
+
+  _projection: ($) => choice($.named_projection, $._expression),
+
+  named_projection: ($) => seq($._value_name, field('value', $._expression)),
+
+  // The name in `Select Total = a + b` or `With {.Total = a + b}`, rather than
+  // the left operand of a comparison.
+  _value_name: ($) => prec(PREC.postfix + 1, seq(field('name', $.identifier), '=')),
 
   distinct_clause: (_) => keyword_token('Distinct'),
 
@@ -372,9 +379,9 @@ export default {
   group_by_clause: ($) =>
     seq(
       kw('Group'),
-      optional(field('items', query_list($._expression))),
+      optional(field('items', query_list($._projection))),
       kw('By'),
-      field('keys', query_list($._expression)),
+      field('keys', query_list($._projection)),
       $.into_clause,
     ),
 
@@ -389,18 +396,7 @@ export default {
   group_join_clause: ($) =>
     seq(kw('Group'), kw('Join'), $.range_variable, ...join_on($), $.into_clause),
 
-  into_clause: ($) => prec.right(seq(kw('Into'), query_list($.aggregation))),
-
-  // `Into Total = Sum(x)` names the aggregate rather than comparing.
-  aggregation: ($) =>
-    choice(
-      prec(
-        PREC.postfix + 1,
-        seq(field('name', $.identifier), '=', field('value', choice(kw('Group'), $._expression))),
-      ),
-      kw('Group'),
-      $._expression,
-    ),
+  into_clause: ($) => prec.right(seq(kw('Into'), query_list($._projection))),
 
   let_clause: ($) =>
     prec.right(
