@@ -24,7 +24,6 @@ export default grammar({
     $.preprocessor_directive,
     $.inactive_preprocessor_branch,
     $._line_continuation,
-    $._zero_width_space,
   ],
 
   // Order is the scanner's TokenType enum in src/scanner.c.
@@ -75,10 +74,6 @@ export default grammar({
     $._xml_processing_instruction_start,
     // The `<?xml ...?>` that opens an XML document literal.
     $.xml_declaration,
-    // Never produced: valid only where a comment or processing instruction can
-    // follow a document literal's root element, which tells the scanner that a
-    // line break before one continues the literal.
-    $._xml_misc_follows,
     // The lines of a branch that is not parsed: one under a literally false
     // condition, up to the next `#ElseIf`, `#Else`, or `#End If`, or those
     // after the parsed branch, up to `#End If`.
@@ -86,7 +81,6 @@ export default grammar({
     // Never used by a rule: it is only valid while the parser is recovering
     // from an error, which is how the scanner detects that.
     $._error_sentinel,
-    $._zero_width_space,
     $._xml_comment_text,
     $._xml_cdata_text,
     $._xml_instruction_text,
@@ -131,8 +125,6 @@ export default grammar({
     [$.label_statement, $._primary_expression],
     [$._primary_expression],
     [$.member_access_expression],
-    [$._ordered_query_member],
-    [$.order_by_clause, $._terminal_order_by],
   ],
 
   rules: {

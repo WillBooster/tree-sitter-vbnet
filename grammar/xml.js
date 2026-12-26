@@ -15,15 +15,14 @@ const NAME = /[\p{L}\p{Nl}_][\p{L}\p{Nl}\p{Nd}\p{Mn}\p{Mc}\p{Pc}\p{Cf}]*/.source
 const PREFIXED_NAME = new RegExp(`${NAME}:${NAME}`);
 
 export default {
-  // `<?xml ...?>`, any comments and processing instructions, the root element,
-  // which can be computed, and any comments and processing instructions after
-  // it, on its line or on the lines that follow.
+  // The compiler also accepts comments and processing instructions after the
+  // root element. Reading them takes scanner state, and a search of public code
+  // found them only in the compiler's own tests.
   xml_document: ($) =>
     seq(
       $.xml_declaration,
       repeat(choice($.xml_comment, $.xml_processing_instruction)),
       field('root', choice($.xml_element, $.xml_embedded_expression)),
-      repeat(choice($._xml_misc_follows, $.xml_comment, $.xml_processing_instruction)),
     ),
 
   xml_comment: ($) => seq($._xml_comment_start, optional($._xml_comment_text), token.immediate('-->')),
@@ -90,7 +89,7 @@ export default {
     prec(
       PREC.postfix,
       seq(
-        optional(field('object', choice($._primary_expression, $._ordered_query_postfix_target))),
+        optional(field('object', $._primary_expression)),
         $._xml_axis,
       ),
     ),

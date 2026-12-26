@@ -4571,10 +4571,6 @@
             "named": true
           },
           {
-            "type": "query_expression",
-            "named": true
-          },
-          {
             "type": "string_literal",
             "named": true
           },
@@ -9090,10 +9086,6 @@
             "named": true
           },
           {
-            "type": "query_expression",
-            "named": true
-          },
-          {
             "type": "string_literal",
             "named": true
           },
@@ -10191,10 +10183,6 @@
           },
           {
             "type": "primitive_type",
-            "named": true
-          },
-          {
-            "type": "query_expression",
             "named": true
           },
           {
@@ -17919,10 +17907,6 @@
           },
           {
             "type": "primitive_type",
-            "named": true
-          },
-          {
-            "type": "query_expression",
             "named": true
           },
           {

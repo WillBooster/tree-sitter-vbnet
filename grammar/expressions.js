@@ -1,6 +1,6 @@
 // Expressions, lambdas, and query expressions.
 import { IDENTIFIER } from './literals.js';
-import { comma_sep1, end_kw, keyword_names, keyword_token, kw, kws, modifier_keyword, PREC, sep1, vb_comma } from './helpers.js';
+import { comma_sep1, end_kw, keyword_names, keyword_token, kw, kws, modifier_keyword, PREC } from './helpers.js';
 
 function binary($, precedence, operators, associativity = prec.left) {
   return associativity(
@@ -75,7 +75,6 @@ export default {
       $.xml_cdata,
       $.xml_processing_instruction,
       $.xml_axis_expression,
-      $._ordered_query_postfix,
     ),
 
   // Nodes around a keyword rather than `keyword_token` leaves: when the
@@ -100,23 +99,6 @@ export default {
   // `End Function()`.
   invocation_expression: ($) =>
     invocation($, choice($._primary_expression, alias($._multi_line_lambda, $.lambda_expression))),
-
-  _ordered_query_postfix: ($) =>
-    choice(
-      alias($._ordered_query_member, $.member_access_expression),
-      alias($._ordered_query_dictionary, $.dictionary_access_expression),
-      alias($._ordered_query_invocation, $.invocation_expression),
-    ),
-
-  _ordered_query_postfix_target: ($) =>
-    alias($._query_ending_with_ordering_direction, $.query_expression),
-
-  _ordered_query_member: ($) => member_access($, field('object', $._ordered_query_postfix_target)),
-
-  _ordered_query_dictionary: ($) =>
-    dictionary_access($, field('object', $._ordered_query_postfix_target)),
-
-  _ordered_query_invocation: ($) => invocation($, $._ordered_query_postfix_target),
 
   argument_list: ($) =>
     seq('(', optional($._argument), repeat(seq(',', optional($._argument))), ')'),
@@ -314,11 +296,11 @@ export default {
       $.partition_clause,
     ),
 
-  from_clause: ($) => prec.right(seq(alias($._query_from, 'From'), query_list($.range_variable))),
+  from_clause: ($) => prec.right(seq(alias($._query_from, 'From'), comma_sep1($.range_variable))),
 
   aggregate_clause: ($) =>
     prec.right(
-      seq(alias($._query_aggregate, 'Aggregate'), query_list($.range_variable), following_clauses($), $.into_clause),
+      seq(alias($._query_aggregate, 'Aggregate'), comma_sep1($.range_variable), following_clauses($), $.into_clause),
     ),
 
   range_variable: ($) =>
@@ -333,7 +315,7 @@ export default {
 
   where_clause: ($) => seq(kw('Where'), $._expression),
 
-  select_clause: ($) => prec.right(seq(kw('Select'), query_list($._projection))),
+  select_clause: ($) => prec.right(seq(kw('Select'), comma_sep1($._projection))),
 
   _projection: ($) => choice($.named_projection, $._expression),
 
@@ -350,7 +332,7 @@ export default {
       kw('Order'),
       kw('By'),
       $.ordering,
-      repeat(seq(vb_comma(), $.ordering)),
+      repeat(seq(',', $.ordering)),
     )),
 
   ordering: ($) => prec.right(seq($._expression, optional($._ordering_direction))),
@@ -358,30 +340,12 @@ export default {
   _ordering_direction: ($) =>
     field('direction', kws('Ascending', 'Descending')),
 
-  _query_ending_with_ordering_direction: ($) =>
-    prec.right(PREC.query, seq(
-      choice($.from_clause, $.aggregate_clause),
-      following_clauses($),
-      optional($._query_clause_follows),
-      alias($._terminal_order_by, $.order_by_clause),
-    )),
-
-  _terminal_order_by: ($) =>
-    prec.right(seq(
-      kw('Order'),
-      kw('By'),
-      repeat(seq($.ordering, vb_comma())),
-      alias($._terminal_ordering, $.ordering),
-    )),
-
-  _terminal_ordering: ($) => seq($._expression, $._ordering_direction),
-
   group_by_clause: ($) =>
     seq(
       kw('Group'),
-      optional(field('items', query_list($._projection))),
+      optional(field('items', comma_sep1($._projection))),
       kw('By'),
-      field('keys', query_list($._projection)),
+      field('keys', comma_sep1($._projection)),
       $.into_clause,
     ),
 
@@ -396,23 +360,19 @@ export default {
   group_join_clause: ($) =>
     seq(kw('Group'), kw('Join'), $.range_variable, ...join_on($), $.into_clause),
 
-  into_clause: ($) => prec.right(seq(kw('Into'), query_list($._projection))),
+  into_clause: ($) => prec.right(seq(kw('Into'), comma_sep1($._projection))),
 
   let_clause: ($) =>
     prec.right(
       seq(
         kw('Let'),
-        query_list(seq($._query_variable, '=', field('value', $._expression))),
+        comma_sep1(seq($._query_variable, '=', field('value', $._expression))),
       ),
     ),
 
   partition_clause: ($) =>
     seq(field('kind', kws('Skip', 'Take')), optional(kw('While')), $._expression),
 };
-
-function query_list(item) {
-  return sep1(item, vb_comma());
-}
 
 function lambda_modifiers($) {
   return optional(field('modifiers', alias($._lambda_modifiers, $.modifiers)));

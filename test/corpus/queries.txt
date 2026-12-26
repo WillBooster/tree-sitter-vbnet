@@ -214,7 +214,7 @@ Module M
 #If False Then
     inactive
 #End If
-    ​Select x
+    Select x
 End Module
 
 ------------------------------------------------------------------------
@@ -229,7 +229,7 @@ A query clause cannot resume after a comment line
 Module M
     Dim q = From x In {1}
     ' comment
-    ​Select x
+    Select x
 End Module
 
 ------------------------------------------------------------------------
@@ -259,7 +259,7 @@ Module M
 
         distinct()
         Dim f = From x In xs
-        ​Where (x > 0)
+        Where (x > 0)
         Where -x < 0
         Select .Name
     End Sub
@@ -427,7 +427,7 @@ An explicit continuation cannot resume a query after a REM line
 Module M
     Dim value = From x In {1} _
         Rem comment
-        ​Select x
+        Select x
 End Module
 
 ------------------------------------------------------------------------

@@ -22,7 +22,7 @@ test('preserves the complete XML declaration and document source ranges', async 
   const parser = new Parser();
   parser.setLanguage(await Language.load(fileURLToPath(new URL('../../tree-sitter-vbnet.wasm', import.meta.url))));
   const tree = parser.parse(`Module M
-Dim value = $"｛${document}｝"
+Dim value = $"{${document}}"
 End Module
 `);
   try {
