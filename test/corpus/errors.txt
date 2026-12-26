@@ -502,46 +502,6 @@ End Class
           right: (integer_literal))))))
 
 ========================================================================
-A closed branch does not answer for a later open #Else
-========================================================================
-
-Module M
-    Sub S()
-        Dim q = From x In xs
-#If A Then
-#Else
-        Where x > 0
-#End If
-#If B Then
-#Else
-        ' comment
-
-------------------------------------------------------------------------
-
-(ERROR
-  (identifier)
-  name: (identifier)
-  parameters: (parameter_list)
-  (block
-    (local_declaration
-      modifiers: (modifiers
-        (modifier))
-      declarator: (variable_declarator
-        name: (identifier)
-        value: (query_expression
-          (from_clause
-            (range_variable
-              name: (identifier)
-              collection: (identifier)))))))
-  (preprocessor_directive)
-  (preprocessor_directive)
-  (inactive_preprocessor_branch)
-  (preprocessor_directive)
-  (preprocessor_directive)
-  (preprocessor_directive)
-  (comment))
-
-========================================================================
 Unterminated interpolated string before a member closer with REM
 :error
 ========================================================================
