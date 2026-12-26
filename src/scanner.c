@@ -836,7 +836,7 @@ static bool scan_interpolation_format(TSLexer *lexer) {
         return has_content && !trailing_space;
       }
     }
-    // Roslyn's interpolation format whitespace is tab and Unicode Zs.
+    // A format cannot end in whitespace, as in the compiler.
     trailing_space = is_continuation_space(character);
     consume(lexer);
     has_content = true;
