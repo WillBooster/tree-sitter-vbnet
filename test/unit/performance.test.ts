@@ -4,8 +4,6 @@ import path from 'node:path';
 import { Language, Parser } from '@willbooster/web-tree-sitter';
 import { expect, test } from 'vitest';
 
-import { generationInputMtime } from '../helpers/generationInputs.js';
-
 const Root = path.join(import.meta.dirname, '../..');
 // The Wasm build is the one the package ships.
 const WasmPath = path.join(Root, 'tree-sitter-vbnet.wasm');
@@ -16,12 +14,17 @@ parser.setLanguage(await Language.load(WasmPath));
 // The tests load the existing Wasm build, so a stale one would hide an edit that makes error recovery slower than linear.
 test('uses a Wasm build built from the current parser', () => {
   const grammarModules = fs.readdirSync(path.join(Root, 'grammar')).map((name) => path.join('grammar', name));
-  const sources = ['grammar.js', ...grammarModules, 'src/parser.c', 'src/scanner.c', 'src/tree_sitter/parser.h'].map(
-    (name) => fs.statSync(path.join(Root, name)).mtimeMs
-  );
+  const sources = [
+    'grammar.js',
+    ...grammarModules,
+    'tree-sitter.json',
+    'src/parser.c',
+    'src/scanner.c',
+    'src/tree_sitter/parser.h',
+  ].map((name) => fs.statSync(path.join(Root, name)).mtimeMs);
   expect(
-    Math.max(generationInputMtime(Root), ...sources) > fs.statSync(WasmPath).mtimeMs,
-    'generation inputs or src/ changed after the Wasm build was built; run `bun run build/ci`'
+    Math.max(...sources) > fs.statSync(WasmPath).mtimeMs,
+    'the grammar or src/ changed after the Wasm build was built; run `bun run build/ci`'
   ).toBe(false);
 });
 

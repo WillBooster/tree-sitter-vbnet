@@ -21,7 +21,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run test/ci-setup
       - run: bun run build/ci
-      # Release builds regenerate src/ from all script/generate inputs. Detect committed output drift here,
+      # Release builds regenerate src/. Detect committed output drift here,
       # including new untracked generated files, which git diff would otherwise miss.
       - run: git add --intent-to-add -- src/ && git diff --exit-code -- src/
       - run: bun run test/ci

@@ -7,9 +7,7 @@ Keep the Web runtime in `package.json` at the same version; `test/unit/runtimeVe
 The first CLI invocation downloads a matching release binary or builds it with Cargo; the source build needs the CMake pinned in `mise.toml`.
 
 The grammar is split into `grammar.js` and the rule modules under `grammar/`, which are ES modules (`package.json` sets `"type": "module"`).
-After changing the runtime version, grammar, scanner, `tree-sitter.json`, a corpus case, or a tracked example, run `bun run build/ci` and commit the generated `src/` files.
-Stage added or removed examples with `git add -A examples` before generation: `script/generate` trains only on the Git-tracked example list.
-See `script/generate` for profile inputs and temporary output paths.
+After changing the runtime version, grammar, scanner, or `tree-sitter.json`, run `bun run build/ci` and commit the generated `src/` files.
 
 ## Refresh example results
 
@@ -20,7 +18,7 @@ The tracked `examples/*.vb` files are verbatim MIT-licensed snapshots taken by u
 [dotnet/samples](https://github.com/dotnet/samples) at commit `3810558800760fc39282cc939bac645735514209`,
 [dotnet/docs](https://github.com/dotnet/docs) at commit `7460ede22123a70603267df744ddb66aaca69f5e`, and
 [dotnet/roslyn](https://github.com/dotnet/roslyn) at commit `93fbfb031e738adf2cfbdf95a5421e7f865f9efd`.
-Refresh these training inputs independently of the clone pins in `script/parse-examples` so changing a test checkout does not change profile training.
+They are independent of the clone pins in `script/parse-examples`.
 
 | Example                    | Source                                                                                                        | Constructs                                                                                                                                              |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
