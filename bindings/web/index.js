@@ -1,6 +1,6 @@
 import init, { initSync as initialize } from './bindings.js';
 
-export { project } from './bindings.js';
+export { projectVbnet as project } from './bindings.js';
 
 // wasm-bindgen reads options only on a cache miss and checks constructors in its own realm.
 export function initSync(options) {

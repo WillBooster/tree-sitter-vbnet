@@ -21,7 +21,7 @@ struct Projection<'a> {
     byte_offsets: Uint32Array,
 }
 
-#[wasm_bindgen]
+#[wasm_bindgen(js_name = projectVbnet)]
 pub fn project(source: JsString, definitions: Option<Vec<String>>) -> Result<JsValue, JsError> {
     let names = definitions
         .as_ref()

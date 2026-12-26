@@ -9,6 +9,14 @@ The first CLI invocation downloads a matching release binary or builds it with C
 The grammar is split into `grammar.js` and the rule modules under `grammar/`, which are ES modules (`package.json` sets `"type": "module"`).
 After changing the runtime version, grammar, scanner, or `tree-sitter.json`, run `bun run build/ci` and commit the generated `src/` files.
 
+When updating the generator, check the ABI in `src/parser.c` against the minimum supported runtimes.
+Use a separate Cargo project with a path dependency on this grammar and an exact dependency on the minimum
+`willbooster-tree-sitter` release. Load the language and parse a configuration's `SourceView`.
+Also load the generated Wasm with the minimum `@willbooster/web-tree-sitter` peer.
+When the ABI changes, set both minimums to the first compatible releases and update the Rust ABI assertion.
+Update the `wasm-bindgen` target dev dependency and the CLI in `mise.toml` together.
+Check that `Cargo.lock` selects the CLI version before building the configuration module.
+
 ## Refresh example results
 
 Run `script/parse-examples` after changing the grammar, examples, or clone pins, and review changes to `script/known-failures.txt` before committing.
