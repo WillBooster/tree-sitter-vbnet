@@ -263,38 +263,16 @@ export default {
 
   for_each_statement: ($) => seq(...for_each_header($), $._loop_end),
 
-  // A loop is closed by its own `Next`, or it ends with a nested loop whose
-  // `Next j, i` closes it too.
-  _loop_end: ($) => choice(seq(body($), $._next), $._shared_next_end),
-
-  // Statements ending in a nested loop, then this loop's variable on that
-  // loop's `Next` line.
-  _shared_next_end: ($) =>
-    seq(field('body', alias($._shared_next_block, $.block)), ',', $._expression),
-
-  // The nested loop either owns the `Next` line, naming its variable there, or
-  // is itself closed by a loop nested one level further in. Neither is followed
-  // by a terminator.
-  _shared_next_block: ($) =>
-    seq(
-      repeat($._block_item),
-      choice(
-        alias($._named_next_for, $.for_statement),
-        alias($._named_next_for_each, $.for_each_statement),
-        alias($._shared_next_for, $.for_statement),
-        alias($._shared_next_for_each, $.for_each_statement),
-      ),
+  // A loop is closed by its own `Next`, or by the `Next j, i` of a loop that
+  // ends its body: no terminator follows that loop, but this one's variable.
+  _loop_end: ($) =>
+    choice(
+      seq(body($), $._next),
+      seq(field('body', alias($._shared_next_block, $.block)), ',', $._expression),
     ),
 
-  _named_next_for: ($) => seq(...for_header($), body($), $._named_next),
-
-  _named_next_for_each: ($) => seq(...for_each_header($), body($), $._named_next),
-
-  _named_next: ($) => seq(kw('Next'), $._expression),
-
-  _shared_next_for: ($) => seq(...for_header($), $._shared_next_end),
-
-  _shared_next_for_each: ($) => seq(...for_each_header($), $._shared_next_end),
+  _shared_next_block: ($) =>
+    seq(repeat($._block_item), choice($.for_statement, $.for_each_statement)),
 
   _loop_variable: ($) =>
     seq(field('variable', $._primary_expression), optional(seq(kw('As'), field('type', $._type)))),

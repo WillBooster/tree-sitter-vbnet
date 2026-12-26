@@ -6,10 +6,6 @@ export function comma_sep1(rule) {
   return sep1(rule, ',');
 }
 
-export function vb_comma() {
-  return choice(',', alias('，', ','));
-}
-
 export function kw(word) {
   return alias(word.toUpperCase(), word);
 }

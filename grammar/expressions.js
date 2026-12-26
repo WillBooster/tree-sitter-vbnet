@@ -1,6 +1,6 @@
 // Expressions, lambdas, and query expressions.
 import { IDENTIFIER } from './literals.js';
-import { comma_sep1, end_kw, keyword_names, keyword_token, kw, kws, modifier_keyword, PREC, sep1, vb_comma } from './helpers.js';
+import { comma_sep1, end_kw, keyword_names, keyword_token, kw, kws, modifier_keyword, PREC, sep1 } from './helpers.js';
 
 function binary($, precedence, operators, associativity = prec.left) {
   return associativity(
@@ -75,7 +75,6 @@ export default {
       $.xml_cdata,
       $.xml_processing_instruction,
       $.xml_axis_expression,
-      $._ordered_query_postfix,
     ),
 
   // Nodes around a keyword rather than `keyword_token` leaves: when the
@@ -100,23 +99,6 @@ export default {
   // `End Function()`.
   invocation_expression: ($) =>
     invocation($, choice($._primary_expression, alias($._multi_line_lambda, $.lambda_expression))),
-
-  _ordered_query_postfix: ($) =>
-    choice(
-      alias($._ordered_query_member, $.member_access_expression),
-      alias($._ordered_query_dictionary, $.dictionary_access_expression),
-      alias($._ordered_query_invocation, $.invocation_expression),
-    ),
-
-  _ordered_query_postfix_target: ($) =>
-    alias($._query_ending_with_ordering_direction, $.query_expression),
-
-  _ordered_query_member: ($) => member_access($, field('object', $._ordered_query_postfix_target)),
-
-  _ordered_query_dictionary: ($) =>
-    dictionary_access($, field('object', $._ordered_query_postfix_target)),
-
-  _ordered_query_invocation: ($) => invocation($, $._ordered_query_postfix_target),
 
   argument_list: ($) =>
     seq('(', optional($._argument), repeat(seq(',', optional($._argument))), ')'),
@@ -350,31 +332,13 @@ export default {
       kw('Order'),
       kw('By'),
       $.ordering,
-      repeat(seq(vb_comma(), $.ordering)),
+      repeat(seq(',', $.ordering)),
     )),
 
   ordering: ($) => prec.right(seq($._expression, optional($._ordering_direction))),
 
   _ordering_direction: ($) =>
     field('direction', kws('Ascending', 'Descending')),
-
-  _query_ending_with_ordering_direction: ($) =>
-    prec.right(PREC.query, seq(
-      choice($.from_clause, $.aggregate_clause),
-      following_clauses($),
-      optional($._query_clause_follows),
-      alias($._terminal_order_by, $.order_by_clause),
-    )),
-
-  _terminal_order_by: ($) =>
-    prec.right(seq(
-      kw('Order'),
-      kw('By'),
-      repeat(seq($.ordering, vb_comma())),
-      alias($._terminal_ordering, $.ordering),
-    )),
-
-  _terminal_ordering: ($) => seq($._expression, $._ordering_direction),
 
   group_by_clause: ($) =>
     seq(
@@ -411,7 +375,7 @@ export default {
 };
 
 function query_list(item) {
-  return sep1(item, vb_comma());
+  return sep1(item, ',');
 }
 
 function lambda_modifiers($) {

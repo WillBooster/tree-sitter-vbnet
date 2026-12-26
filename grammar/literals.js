@@ -1,17 +1,12 @@
 // Identifiers, comments, and literals.
-import { keyword_token, vb_comma } from './helpers.js';
+import { keyword_token } from './helpers.js';
 
 export const IDENTIFIER =
-  /[\p{L}\p{Nl}_][\p{L}\p{Nl}\p{Nd}\p{Mn}\p{Mc}\p{Pc}\p{Cf}]*[$%&#@＄％＆＃＠]?|\[[^\]\r\n]+\]/;
+  /[\p{L}\p{Nl}_][\p{L}\p{Nl}\p{Nd}\p{Mn}\p{Mc}\p{Pc}\p{Cf}]*[$%&#@]?|\[[^\]\r\n]+\]/;
 
-const NARROW_QUOTES = '"\\u201C\\u201D';
-const NARROW_QUOTE = `[${NARROW_QUOTES}]`;
-const QUOTES = `${NARROW_QUOTES}\\uFF02`;
+const QUOTES = '"\\u201C\\u201D';
 const QUOTE = `[${QUOTES}]`;
-const ESCAPED_QUOTE = `${QUOTE}${QUOTE}`;
-const STRING_BODY = `${QUOTE}(?:[^${QUOTES}]|${ESCAPED_QUOTE})*${QUOTE}`;
-const CHARACTER_BODY = `(?:[^${QUOTES}\\u{10000}-\\u{10FFFF}]|${ESCAPED_QUOTE})`;
-const NARROW_CHARACTER = `${NARROW_QUOTE}(?:[^${QUOTES}]|${NARROW_QUOTE}${NARROW_QUOTE})*${NARROW_QUOTE}[cC]`;
+const STRING = `${QUOTE}(?:[^${QUOTES}]|${QUOTE}${QUOTE})*${QUOTE}`;
 
 export default {
   _literal: ($) =>
@@ -30,12 +25,12 @@ export default {
     token(
       seq(
         choice(
-          /[&＆][hHｈＨ][0-9０-９a-fA-Fａ-ｆＡ-Ｆ_]*[0-9０-９a-fA-Fａ-ｆＡ-Ｆ]/,
-          /[&＆][oOｏＯ][0-7０-７_]*[0-7０-７]/,
-          /[&＆][bBｂＢ][01０１_]*[01０１]/,
-          /[0-9０-９](?:[0-9０-９_]*[0-9０-９])?/
+          /&[hH][0-9a-fA-F_]*[0-9a-fA-F]/,
+          /&[oO][0-7_]*[0-7]/,
+          /&[bB][01_]*[01]/,
+          /[0-9](?:[0-9_]*[0-9])?/,
         ),
-        optional(choice(/[uUｕＵ]?[sSｓＳiIｉＩlLｌＬ]/, '%', '％', '&', '＆')),
+        optional(choice(/[uU]?[sSiIlL]/, '%', '&')),
       ),
     ),
 
@@ -60,15 +55,10 @@ export default {
       ),
     ),
 
-  string_literal: (_) => token(new RegExp(STRING_BODY)),
+  string_literal: (_) => token(new RegExp(STRING)),
 
   character_literal: (_) =>
-    token(
-      choice(
-        new RegExp(NARROW_CHARACTER),
-        new RegExp(`${QUOTE}${CHARACTER_BODY}${QUOTE}[cC\\uFF43\\uFF23]`, 'u'),
-      ),
-    ),
+    token(new RegExp(`${STRING}[cC]`)),
 
   date_literal: (_) => token(/#[^#\r\n]*#/),
 
@@ -78,29 +68,29 @@ export default {
 
   interpolated_string_expression: ($) =>
     seq(
-      alias(token(new RegExp(`[$＄]${QUOTE}`)), '$"'),
+      alias(token(new RegExp(`[$]${QUOTE}`)), '$"'),
       repeat(choice($.interpolated_text, $.interpolation)),
       alias(token.immediate(new RegExp(QUOTE)), '"'),
     ),
 
   interpolation: ($) =>
     seq(
-      alias(token.immediate(choice('{', '｛')), '{'),
+      token.immediate('{'),
       field('value', $._expression),
       optional(seq(
-        vb_comma(),
+        ',',
         field('alignment', choice($.integer_literal, alias($._signed_interpolation_alignment, $.unary_expression))),
       )),
       optional(seq(
-        alias(choice(':', '：'), ':'),
+        ':',
         field('format', $.interpolation_format),
       )),
-      alias(choice('}', '｝'), '}')
+      '}',
     ),
 
   _signed_interpolation_alignment: ($) =>
     seq(
-      field('operator', choice('+', '-', alias('＋', '+'), alias('－', '-'))),
+      field('operator', choice('+', '-')),
       field('operand', $.integer_literal)
     ),
 
