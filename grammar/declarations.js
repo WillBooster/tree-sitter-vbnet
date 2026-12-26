@@ -189,18 +189,7 @@ export default {
     seq(
       repeat(field('attributes', $.attribute_list)),
       field('modifiers', $.modifiers),
-      choice(
-        comma_sep1(field('declarator', $.variable_declarator)),
-        field('declarator', alias($._custom_field, $.variable_declarator)),
-      ),
-    ),
-
-  // A field named `Custom`, which is a keyword where a member starts.
-  _custom_field: ($) =>
-    seq(
-      field('name', keyword_names($, 'Custom')),
-      optional(seq(kw('As'), field('type', $._type))),
-      optional(seq('=', field('value', $._expression))),
+      comma_sep1(field('declarator', $.variable_declarator)),
     ),
 
   method_declaration: ($) =>
@@ -467,7 +456,8 @@ export default {
       1,
       prec.right(
         seq(
-          field('name', $._declared_name),
+          // `Custom` is a keyword where a member starts.
+          field('name', choice($._declared_name, keyword_names($, 'Custom'))),
           // `a()`, `a(,)`, and `a(9)` all read as an argument list here.
           repeat(field('bounds', $.argument_list)),
           optional('?'),

@@ -92,6 +92,10 @@ clone dismtools https://github.com/CodingWonders/DISMTools f39986afa5cf78b0f5c55
 clone ferrumpix https://github.com/Bitpainter75/FerrumPix 5e3338ed0f519305bc781259ad43960f3f21c3b3 \
   '/Services/ExtensionService.vb'
 
+# MIT; a field named `custom` with `As New`
+clone mdstudio https://github.com/tender0223/MdStudio c1505f85a70b07d67b5697af6a20c13939cf354e \
+  '/src/native/TemplateForm.vb'
+
 # GPL-3.0; numeric and drawing code with type characters on names and in expressions, typed query range variables,
 # contextual keywords as names, nullable and tuple types in object creation, and invoked multi-line lambdas
 clone scibasic https://github.com/xieguigang/sciBASIC 4485801b2f7ae55c9bee335e96e3d0dd1e9726ff \
