@@ -34,17 +34,26 @@ test('recovers from an error on each line in linear time', { timeout: 60_000 }, 
   expectLinearErrorParse('$ a\n'.repeat(2000), '$ a\n'.repeat(20_000));
 });
 
-test('recovers from unterminated strings, XML literals, and blocks in linear time', { timeout: 60_000 }, () => {
-  for (const [opener, line] of [
-    ['Module M\n  Dim s = "\n', '  Dim x = 1\n'],
-    ['Module M\n  Dim s = $"\n', '  Dim x = {1}\n'],
-    ['Module M\n  Dim x = <root>\n', '  <child a="1">text</child>\n'],
-    ['Module M\n  Dim x = <!-- \n', '  text\n'],
-    ['Module M\n  Sub S()\n', '    If x Then\n'],
-  ] as const) {
-    expectLinearErrorParse(`${opener}${line.repeat(1000)}`, `${opener}${line.repeat(10_000)}`);
+test(
+  'recovers from unterminated strings, XML literals, blocks, and directives in linear time',
+  { timeout: 60_000 },
+  () => {
+    for (const [opener, line] of [
+      ['Module M\n  Dim s = "\n', '  Dim x = 1\n'],
+      ['Module M\n  Dim s = $"\n', '  Dim x = {1}\n'],
+      ['Module M\n  Dim x = <root>\n', '  <child a="1">text</child>\n'],
+      ['Module M\n  Dim x = <!-- \n', '  text\n'],
+      ['Module M\n  Sub S()\n', '    If x Then\n'],
+      ['Module M\n  Sub S()\n', '    x = <![CDATA[\n'],
+      ['Module M\n  Sub S()\n', '    x = <?xml version="1.0"?><![CDATA[\n'],
+      ['Module M\n', '#If False\n'],
+      ['Module M\n#If A\n', '#Else\n'],
+      ['Class C\n', '  Property P\n  <A\n'],
+    ] as const) {
+      expectLinearErrorParse(`${opener}${line.repeat(1000)}`, `${opener}${line.repeat(10_000)}`);
+    }
   }
-});
+);
 
 function expectLinearErrorParse(small: string, large: string): void {
   parseCpuTime(large);

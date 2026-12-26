@@ -65,13 +65,13 @@ export default grammar({
     $._query_clause_follows,
     // The parts of an XML literal, scanned here because they can start like an
     // identifier or contain `'`: a name in a tag, the text between tags, an
-    // attribute value in either kind of quote, and `<!-- -->`, `<![CDATA[ ]]>`,
-    // and `<? ?>`, in an element's content or as expressions.
+    // attribute value in either kind of quote, and the starts of `<!-- -->`,
+    // `<![CDATA[ ]]>`, and `<? ?>`, in an element's content or as expressions.
     $.xml_name,
     $.xml_text,
     $.xml_attribute_value,
     $._xml_comment_start,
-    $.xml_cdata,
+    $._xml_cdata_start,
     $._xml_processing_instruction_start,
     // The `<?xml ...?>` that opens an XML document literal.
     $.xml_declaration,
@@ -88,6 +88,7 @@ export default grammar({
     $._error_sentinel,
     $._zero_width_space,
     $._xml_comment_text,
+    $._xml_cdata_text,
     $._xml_instruction_text,
     // The empty token before the body of a single-line `Sub` lambda, and the
     // line break before that of a multi-line lambda. They tell the scanner in

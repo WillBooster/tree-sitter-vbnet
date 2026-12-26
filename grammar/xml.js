@@ -28,6 +28,15 @@ export default {
 
   xml_comment: ($) => seq($._xml_comment_start, optional($._xml_comment_text), token.immediate('-->')),
 
+  // The closing token takes any `]` directly before the `]]>`, which spares the
+  // scanner checkpoints for the last two brackets of a run.
+  xml_cdata: ($) =>
+    seq(
+      $._xml_cdata_start,
+      optional($._xml_cdata_text),
+      alias(token.immediate(/\]\]+>/), ']]>'),
+    ),
+
   xml_processing_instruction: ($) =>
     seq($._xml_processing_instruction_start, optional($._xml_instruction_text), token.immediate('?>')),
 

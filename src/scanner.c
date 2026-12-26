@@ -42,7 +42,7 @@ enum TokenType {
   XML_TEXT,
   XML_ATTRIBUTE_VALUE,
   XML_COMMENT_START,
-  XML_CDATA,
+  XML_CDATA_START,
   XML_PROCESSING_INSTRUCTION_START,
   XML_DECLARATION,
   XML_MISC_FOLLOWS,
@@ -50,6 +50,7 @@ enum TokenType {
   ERROR_SENTINEL,
   ZERO_WIDTH_SPACE,
   XML_COMMENT_TEXT,
+  XML_CDATA_TEXT,
   XML_INSTRUCTION_TEXT,
   LAMBDA_START,
   LAMBDA_NEWLINE,
@@ -87,8 +88,8 @@ typedef struct {
   bool directive_follows;
   // The branch that holds code and is the next token.
   Branch inactive_branch_follows;
-  // Set after a skipped false branch: the `#ElseIf` or `#Else` that ends it
-  // opens a branch that can be parsed. It lasts until that line.
+  // Set from the line that opens a false branch to the directive that ends it:
+  // an `#ElseIf` or `#Else` there opens a branch that can be parsed.
   bool false_so_far;
   // VB trivia after the root can end an XML document. Remember that boundary
   // across tokens so later markup cannot attach to the completed document.
@@ -272,35 +273,6 @@ static bool read_directive_word(TSLexer *lexer, char word[WORD_MAX + 1]) {
   return length > 0;
 }
 
-static bool line_starts_accessor(TSLexer *lexer, char word[WORD_MAX + 1]);
-
-// The answer for the first line of code after an `#Else` that has no `#End If`:
-// that code is parsed, but the lexer is at the end of the file by the time the
-// missing `#End If` is known, so the line is tested on the way.
-typedef struct {
-  // Set once the first line of code in the branch has been tested. `answer`
-  // means nothing without it.
-  bool tested;
-  // Set when the branch ran to the end of the file.
-  bool unterminated;
-  bool answer;
-  // The lookahead's own copy of the scanner's flag of the same name.
-  bool false_so_far;
-} Probe;
-
-// Tests the line at the lexer when it holds code: not a comment.
-static void probe_line(TSLexer *lexer, Probe *probe) {
-  char word[WORD_MAX + 1] = "";
-  if (is_comment_start(lexer->lookahead)) {
-    return;
-  }
-  if (read_word(lexer, word) && word_is(word, "rem")) {
-    return;
-  }
-  probe->tested = true;
-  probe->answer = line_starts_accessor(lexer, word);
-}
-
 static inline bool opens_later_branch(const char *word) {
   return word_is(word, "else") || word_is(word, "elseif");
 }
@@ -350,183 +322,117 @@ static bool read_false_condition(TSLexer *lexer) {
 // `#Else` was false, and is brought up to date.
 static Branch read_directive_rest(TSLexer *lexer, const char *word, bool *false_so_far) {
   Branch branch = PARSED_BRANCH;
-  if (word_is(word, "if")) {
-    *false_so_far = false;
-    if (read_false_condition(lexer)) {
-      branch = FALSE_BRANCH;
-    }
-  } else if (opens_later_branch(word)) {
+  bool conditional = word_is(word, "if");
+  if (opens_later_branch(word)) {
     if (!*false_so_far) {
       branch = LATER_BRANCH;
     } else {
-      *false_so_far = false;
-      bool conditional = word_is(word, "elseif");
+      conditional = word_is(word, "elseif");
       if (!conditional) {
         // `#Else If` is `#ElseIf`.
         char next[WORD_MAX + 1];
         skip_horizontal_space(lexer);
         conditional = read_directive_word(lexer, next) && word_is(next, "if");
       }
-      if (conditional && read_false_condition(lexer)) {
-        branch = FALSE_BRANCH;
-      }
     }
   }
+  if (conditional && read_false_condition(lexer)) {
+    branch = FALSE_BRANCH;
+  }
+  *false_so_far = branch == FALSE_BRANCH;
   advance_to_line_end(lexer, false);
   return branch;
 }
 
-// How the reading of a branch that is not parsed ended.
-typedef struct {
-  // Set when the directive line that ends the branch was found.
-  bool closed;
-  // Set when the branch holds more than whitespace.
-  bool content;
-  // The keyword of that line when it is an `#ElseIf` or `#Else` ending a false
-  // branch, with the lexer just past it; otherwise null.
-  const char *later;
-} BranchEnd;
+// Reads a `#` line's keyword into `word`, from the `#`. Returns whether the
+// line ends `branch`, which is not parsed: `#End If`, or for a false branch also
+// an `#ElseIf` or `#Else`. `word` is left empty after an `#End If`.
+static bool read_branch_end(TSLexer *lexer, Branch branch, char word[WORD_MAX + 1]) {
+  consume(lexer);
+  skip_horizontal_space(lexer);
+  read_directive_word(lexer, word);
+  if (word_is(word, "end")) {
+    skip_horizontal_space(lexer);
+    bool closes = read_directive_word(lexer, word) && word_is(word, "if");
+    word[0] = '\0';
+    return closes;
+  }
+  return branch == FALSE_BRANCH && opens_later_branch(word);
+}
 
-// Reads the lines of a branch that is not parsed, from the start of its first
-// line to the directive that ends it, which it stops on: `#End If`, or for a
-// false branch also an `#ElseIf` or `#Else`. A branch with no such line is not
-// skipped: while one is being typed, or after a mistyped closer, the code stays
-// parsed. `#If` blocks nested in the branch are read through. With `mark`, the
-// end of the token is marked after each character that is not whitespace. A
-// `probe` is given the first line of code that is parsed if the branch turns out
-// to have no end, and is told when that is so.
-static BranchEnd read_inactive_branch(TSLexer *lexer, Branch branch, bool mark, Probe *probe) {
+static void read_inactive_line(TSLexer *lexer, bool mark) {
+  while (!lexer->eof(lexer) && !is_line_break(lexer->lookahead)) {
+    bool space = is_horizontal_space(lexer->lookahead);
+    consume(lexer);
+    if (mark && !space) {
+      lexer->mark_end(lexer);
+    }
+  }
+}
+
+// Reads the lines of a branch that is not parsed, from the start of a line to
+// the directive that ends it or the end of the file. With `mark`, the end of the
+// token is marked after each character that is not whitespace. `#If` blocks
+// nested in the branch are read through. `word` receives the keyword of an
+// `#ElseIf` or `#Else` that ends the branch, with the lexer just past it, and is
+// otherwise empty.
+//
+// A branch with no end runs to the end of the file. Parsing its lines instead
+// would mean reading that far at each directive of a run of them.
+// code-gauge-allow functionCognitiveComplexity -- The nesting depth decides what each kind of line does to the branch.
+static void read_inactive_branch(TSLexer *lexer, Branch branch, bool mark,
+                                 char word[WORD_MAX + 1]) {
   unsigned depth = 0;
-  bool content = false;
-  // For the probe: the depth of the outermost nested `#If` whose current branch
-  // is not parsed, or zero; whether that is a false branch, which an `#ElseIf`
-  // or `#Else` can end; and whether a line had been tested when it began.
-  unsigned hidden = 0;
-  bool hidden_false = false;
-  bool tested_before = false;
   for (;;) {
     skip_horizontal_space(lexer);
-    if (lexer->eof(lexer)) {
-      break;
-    }
     if (lexer->lookahead == '#') {
-      consume(lexer);
-      skip_horizontal_space(lexer);
-      char word[WORD_MAX + 1];
-      if (read_directive_word(lexer, word)) {
-        if (word_is(word, "end")) {
-          skip_horizontal_space(lexer);
-          if (read_directive_word(lexer, word) && word_is(word, "if")) {
-            if (depth == 0) {
-              return (BranchEnd){.closed = true, .content = content};
-            }
-            // That branch is closed, so it is not parsed: what was tested in it
-            // does not count.
-            if (probe && depth == hidden) {
-              probe->tested = tested_before;
-              hidden = 0;
-            }
-            depth--;
-          }
-        } else if (depth == 0 && branch == FALSE_BRANCH && opens_later_branch(word)) {
-          return (BranchEnd){.closed = true,
-                             .content = content,
-                             .later = word_is(word, "else") ? "else" : "elseif"};
-        } else {
-          bool opens = word_is(word, "if");
-          if (opens) {
-            depth++;
-          }
-          if (probe && depth > 0 && (opens || opens_later_branch(word)) &&
-              (hidden == 0 || hidden == depth)) {
-            bool false_so_far = hidden == depth && hidden_false;
-            Branch nested = read_directive_rest(lexer, word, &false_so_far);
-            if (nested == PARSED_BRANCH) {
-              if (hidden == depth) {
-                probe->tested = tested_before;
-                hidden = 0;
-              }
-            } else {
-              if (hidden == 0) {
-                hidden = depth;
-                tested_before = probe->tested;
-              }
-              hidden_false = nested == FALSE_BRANCH;
-            }
-          }
+      if (read_branch_end(lexer, depth == 0 ? branch : LATER_BRANCH, word)) {
+        if (depth == 0) {
+          return;
         }
+        depth--;
+      } else if (word_is(word, "if")) {
+        depth++;
       }
-      content = true;
       if (mark) {
         lexer->mark_end(lexer);
       }
-    } else if (probe && !probe->tested && !is_line_break(lexer->lookahead)) {
-      probe_line(lexer, probe);
     }
-    while (!lexer->eof(lexer) && !is_line_break(lexer->lookahead)) {
-      bool space = is_horizontal_space(lexer->lookahead);
-      consume(lexer);
-      if (!space) {
-        content = true;
-        if (mark) {
-          lexer->mark_end(lexer);
-        }
-      }
-    }
+    read_inactive_line(lexer, mark);
     if (lexer->eof(lexer)) {
-      break;
+      word[0] = '\0';
+      return;
     }
     advance_line_break(lexer, false);
-  }
-  if (probe) {
-    probe->unterminated = true;
-  }
-  return (BranchEnd){.content = content};
-}
-
-// Passes the branches that are not parsed after a directive line that has been
-// read and opens `branch`, and the directive lines that end them. A branch with
-// no end is read to the end of the file, although it is parsed: lookahead
-// cannot go back, so `probe` holds the answer for it.
-static void pass_inactive_branches(TSLexer *lexer, Branch branch, bool *false_so_far,
-                                   Probe *probe) {
-  while (branch != PARSED_BRANCH && is_line_break(lexer->lookahead)) {
-    advance_line_break(lexer, false);
-    if (probe) {
-      probe->tested = false;
-    }
-    BranchEnd end = read_inactive_branch(lexer, branch, false, probe);
-    if (end.later) {
-      *false_so_far = true;
-      branch = read_directive_rest(lexer, end.later, false_so_far);
-    } else {
-      advance_to_line_end(lexer, false);
-      branch = PARSED_BRANCH;
-    }
   }
 }
 
 // Reads the keyword and the rest of a directive line, after its `#` and spaces,
-// and passes what it opens.
-static void pass_directive(TSLexer *lexer, bool *false_so_far, Probe *probe) {
+// then passes the branches it opens that are not parsed and the directive lines
+// that end them. Used only for lookahead.
+static void pass_directive(TSLexer *lexer, bool *false_so_far) {
   char word[WORD_MAX + 1];
   read_directive_word(lexer, word);
-  Branch branch = read_directive_rest(lexer, word, false_so_far);
-  pass_inactive_branches(lexer, branch, false_so_far, probe);
+  Branch branch;
+  while ((branch = read_directive_rest(lexer, word, false_so_far)) != PARSED_BRANCH) {
+    read_inactive_branch(lexer, branch, false, word);
+  }
 }
 
 // Looks past a token that ended with a line break for a directive at the start
 // of the new line. Used only for lookahead, so everything it reads is
 // discarded; it leaves a directive line consumed, with any branches it opens
-// that are not parsed, as `skip_to_next_word` would.
-static bool note_directive(TSLexer *lexer, Scanner *scanner, bool *false_so_far, Probe *probe) {
+// that are not parsed when `pass` is set, as `skip_to_next_word` would.
+static bool note_directive(TSLexer *lexer, Scanner *scanner, bool *false_so_far, bool pass) {
   if (lexer->lookahead != '#') {
     return true;
   }
   consume(lexer);
   skip_horizontal_space(lexer);
   scanner->directive_follows = is_ascii_letter(lexer->lookahead);
-  pass_directive(lexer, false_so_far, probe);
+  if (pass) {
+    pass_directive(lexer, false_so_far);
+  }
   return false;
 }
 
@@ -535,7 +441,7 @@ static bool note_directive(TSLexer *lexer, Scanner *scanner, bool *false_so_far,
 // `word`, which is left empty when that line starts with something else. Used
 // only for lookahead past the end of a token, so everything it reads is
 // discarded.
-static void skip_to_next_word(TSLexer *lexer, char word[WORD_MAX + 1], Probe *probe) {
+static void skip_to_next_word(TSLexer *lexer, char word[WORD_MAX + 1], bool *false_so_far) {
   for (;;) {
     skip_horizontal_space(lexer);
     int32_t c = lexer->lookahead;
@@ -558,7 +464,7 @@ static void skip_to_next_word(TSLexer *lexer, char word[WORD_MAX + 1], Probe *pr
       // Branches that are not parsed are passed with the line that opens them.
       consume(lexer);
       skip_horizontal_space(lexer);
-      pass_directive(lexer, &probe->false_so_far, probe);
+      pass_directive(lexer, false_so_far);
     } else if (is_comment_start(c)) {
       advance_to_line_end(lexer, false);
     } else if (read_word(lexer, word) && word_is(word, "rem")) {
@@ -621,65 +527,46 @@ static bool line_continues_query(TSLexer *lexer, char word[WORD_MAX + 1]) {
   return false;
 }
 
-// Passes an attribute block from its `<` through its `>`, over line breaks only
-// with `multiline`.
-static void pass_attribute_block(TSLexer *lexer, bool multiline) {
-  while (!lexer->eof(lexer) && lexer->lookahead != '>') {
-    if (lexer->lookahead == '"') {
-      consume(lexer);
+// Passes an attribute block, from its `<` or just past it, through its `>`.
+// Another `<` outside a string shows that the block has no end.
+static bool pass_attribute_block(TSLexer *lexer) {
+  if (lexer->lookahead == '<') {
+    consume(lexer);
+  }
+  while (!lexer->eof(lexer) && lexer->lookahead != '<') {
+    int32_t c = lexer->lookahead;
+    consume(lexer);
+    if (c == '>') {
+      return true;
+    }
+    if (c == '"') {
       while (!lexer->eof(lexer) && lexer->lookahead != '"' && !is_line_break(lexer->lookahead)) {
         consume(lexer);
       }
-    }
-    if (!is_line_break(lexer->lookahead)) {
       consume(lexer);
-    } else if (multiline) {
-      advance_line_break(lexer, false);
-    } else {
-      return;
     }
   }
-  if (lexer->lookahead == '>') {
-    consume(lexer);
-  }
+  return false;
 }
 
-// Whether `word` and what follows it on its line are access modifiers and then
-// `Get` or `Set`.
-static bool words_start_accessor(TSLexer *lexer, char word[WORD_MAX + 1]) {
+// Whether the next line of code starts a property accessor: optional
+// attribute blocks and access modifiers, then `Get` or `Set`. With
+// `in_attribute`, the lexer is at the `<` of the first block or just past it.
+static bool next_line_starts_accessor(TSLexer *lexer, bool *false_so_far, bool in_attribute) {
+  char word[WORD_MAX + 1];
+  do {
+    if (in_attribute && !pass_attribute_block(lexer)) {
+      return false;
+    }
+    skip_to_next_word(lexer, word, false_so_far);
+    in_attribute = word[0] == '\0' && lexer->lookahead == '<';
+  } while (in_attribute);
   while (word_is(word, "public") || word_is(word, "private") || word_is(word, "protected") ||
          word_is(word, "friend")) {
     skip_horizontal_space(lexer);
     read_word(lexer, word);
   }
   return word_is(word, "get") || word_is(word, "set");
-}
-
-// `words_start_accessor` for one line, which may open with attribute blocks.
-static bool line_starts_accessor(TSLexer *lexer, char word[WORD_MAX + 1]) {
-  while (word[0] == '\0' && lexer->lookahead == '<') {
-    pass_attribute_block(lexer, false);
-    skip_horizontal_space(lexer);
-    read_word(lexer, word);
-  }
-  return words_start_accessor(lexer, word);
-}
-
-// Whether the next line of code starts a property accessor: optional
-// attribute blocks and access modifiers, then `Get` or `Set`. With
-// `in_attribute`, the lexer is already past the `<` of the first block.
-static bool next_line_starts_accessor(TSLexer *lexer, Probe *probe, bool in_attribute) {
-  char word[WORD_MAX + 1];
-  if (in_attribute) {
-    pass_attribute_block(lexer, true);
-  }
-  skip_to_next_word(lexer, word, probe);
-  while (word[0] == '\0' && lexer->lookahead == '<') {
-    pass_attribute_block(lexer, true);
-    skip_to_next_word(lexer, word, probe);
-  }
-  return probe->unterminated ? probe->tested && probe->answer
-                             : words_start_accessor(lexer, word);
 }
 
 static bool consume_word(TSLexer *lexer, const char *expected);
@@ -773,6 +660,8 @@ static bool scan_lambda_end(TSLexer *lexer, Scanner *scanner, const TSLexerCheck
   return ends && finish_lambda(lexer, scanner, end);
 }
 
+// code-gauge-allow functionCognitiveComplexity -- What a line break ends is decided by one lookahead over the lines after it.
+// code-gauge-allow functionNcss -- What a line break ends is decided by one lookahead over the lines after it.
 static bool scan_line_break(TSLexer *lexer, Scanner *scanner, const bool *valid_symbols,
                             bool error_recovery, bool xml_space, const TSLexerCheckpoint *start) {
   advance_line_break(lexer, false);
@@ -781,8 +670,8 @@ static bool scan_line_break(TSLexer *lexer, Scanner *scanner, const bool *valid_
   bool needs_token = false;
   bool indented = skip_continuation_indent(lexer, &xml_space, &needs_token);
   bool adjacent = !is_line_break(lexer->lookahead) && lexer->lookahead != '#';
-  Probe probe = {.false_so_far = scanner->false_so_far};
-  xml_space = note_directive(lexer, scanner, &probe.false_so_far, accessor ? &probe : NULL) && xml_space;
+  bool false_so_far = scanner->false_so_far;
+  xml_space = note_directive(lexer, scanner, &false_so_far, accessor) && xml_space;
   // Whether the line that follows is a comment or processing instruction that
   // may belong to a document literal. A `'` comment or a `#` line before one
   // ends the literal, so neither is passed.
@@ -817,7 +706,7 @@ static bool scan_line_break(TSLexer *lexer, Scanner *scanner, const bool *valid_
   }
   if (accessor) {
     // A `<` that opened no markup opens an attribute block.
-    if (next_line_starts_accessor(lexer, &probe, markup_line)) {
+    if (next_line_starts_accessor(lexer, &false_so_far, markup_line)) {
       lexer->result_symbol = ACCESSOR_NEWLINE;
       return true;
     }
@@ -1079,39 +968,41 @@ static bool scan_xml_attribute_value(TSLexer *lexer) {
   return true;
 }
 
-static bool consume_cdata(TSLexer *lexer) {
-  unsigned closing_brackets = 0;
-  while (!lexer->eof(lexer)) {
-    int32_t c = lexer->lookahead;
-    consume(lexer);
-    if (c == '>' && closing_brackets == 2) {
-      return true;
-    }
-    closing_brackets = c == ']' ? (closing_brackets < 2 ? closing_brackets + 1 : 2) : 0;
-  }
-  return false;
-}
+static bool closes_xml_markup(TSLexer *lexer, enum TokenType symbol, int32_t closer);
 
+// The text of a comment, CDATA section, or processing instruction, up to its
+// `-->`, `]]>`, or `?>`, or to the end of the file if it has none.
 static bool scan_xml_markup_text(TSLexer *lexer, enum TokenType symbol) {
-  int32_t prefix = symbol == XML_COMMENT_TEXT ? '-' : '?';
-  int32_t close = symbol == XML_COMMENT_TEXT ? '-' : '>';
+  int32_t closer = symbol == XML_COMMENT_TEXT ? '-' : symbol == XML_CDATA_TEXT ? ']' : '?';
   bool has_content = false;
+  lexer->result_symbol = symbol;
   while (!lexer->eof(lexer)) {
-    if (lexer->lookahead == prefix) {
+    if (lexer->lookahead != closer) {
+      consume(lexer);
+    } else {
       lexer->mark_end(lexer);
       consume(lexer);
-      if (lexer->lookahead == close) {
-        lexer->result_symbol = symbol;
+      if (closes_xml_markup(lexer, symbol, closer)) {
         return has_content;
       }
-    } else {
-      consume(lexer);
     }
     has_content = true;
   }
   lexer->mark_end(lexer);
-  lexer->result_symbol = symbol;
   return has_content;
+}
+
+// After the first character of what may be a `-->`, `]]>`, or `?>`. In a
+// comment, `--` can only be that of its `-->`.
+static bool closes_xml_markup(TSLexer *lexer, enum TokenType symbol, int32_t closer) {
+  bool repeated = lexer->lookahead == closer;
+  if (symbol == XML_COMMENT_TEXT) {
+    return repeated;
+  }
+  while (symbol == XML_CDATA_TEXT && lexer->lookahead == closer) {
+    consume(lexer);
+  }
+  return lexer->lookahead == '>' && (repeated || symbol == XML_INSTRUCTION_TEXT);
 }
 
 // Consumes `expected`, returning false at the first character that differs.
@@ -1144,8 +1035,8 @@ static bool scan_xml_declaration(TSLexer *lexer) {
   return false;
 }
 
-// `<!-- -->`, `<![CDATA[ ]]>`, or `<? ?>`, after the `<`. A `<?xml ...?>`
-// where a document literal can start is its declaration.
+// `<!--`, `<![CDATA[`, or `<?`, after the `<`. A `<?xml ...?>` where a document
+// literal can start is its declaration.
 static bool scan_xml_markup(TSLexer *lexer, const bool *valid_symbols) {
   consume(lexer);
   enum TokenType symbol;
@@ -1165,8 +1056,8 @@ static bool scan_xml_markup(TSLexer *lexer, const bool *valid_symbols) {
         return false;
       }
     } else {
-      symbol = XML_CDATA;
-      if (!consume_word(lexer, "[CDATA[") || !consume_cdata(lexer)) {
+      symbol = XML_CDATA_START;
+      if (!consume_word(lexer, "[CDATA[")) {
         return false;
       }
     }
@@ -1275,8 +1166,7 @@ static bool finish_explicit_continuation(TSLexer *lexer, Scanner *scanner, const
     // Keep the break visible so the next physical line can end the query.
     lexer->mark_end_at(lexer, &before_break);
   } else {
-    bool false_so_far = scanner->false_so_far;
-    note_directive(lexer, scanner, &false_so_far, NULL);
+    note_directive(lexer, scanner, NULL, false);
   }
   scanner->literal_ended = scanner->literal_ended || is_after_root(valid_symbols);
   lexer->result_symbol = LINE_CONTINUATION;
@@ -1343,9 +1233,19 @@ static bool scan_block_end(TSLexer *lexer) {
   return false;
 }
 
-// A `#` line. When it opens a branch that is not parsed, the lines of that
-// branch are read ahead, and when they hold code and have an end the next token
-// is that branch.
+// Whether a branch that is not parsed, from its first line break, holds more
+// than whitespace before the directive that ends it.
+static bool branch_has_content(TSLexer *lexer, Branch branch) {
+  while (is_horizontal_space(lexer->lookahead) || is_line_break(lexer->lookahead)) {
+    consume(lexer);
+  }
+  char word[WORD_MAX + 1];
+  return !lexer->eof(lexer) &&
+         !(lexer->lookahead == '#' && read_branch_end(lexer, branch, word));
+}
+
+// A `#` line. When it opens a branch that is not parsed and that branch holds
+// code, the next token is that branch.
 static bool scan_directive(TSLexer *lexer, Scanner *scanner) {
   consume(lexer);
   skip_horizontal_space(lexer);
@@ -1357,15 +1257,8 @@ static bool scan_directive(TSLexer *lexer, Scanner *scanner) {
   Branch branch = read_directive_rest(lexer, word, &scanner->false_so_far);
   lexer->mark_end(lexer);
   lexer->result_symbol = PREPROCESSOR_DIRECTIVE;
-  if (branch != PARSED_BRANCH && is_line_break(lexer->lookahead)) {
-    advance_line_break(lexer, false);
-    BranchEnd end = read_inactive_branch(lexer, branch, false, NULL);
-    if (end.closed && end.content) {
-      scanner->inactive_branch_follows = branch;
-    }
-    if (end.later) {
-      scanner->false_so_far = true;
-    }
+  if (branch != PARSED_BRANCH && branch_has_content(lexer, branch)) {
+    scanner->inactive_branch_follows = branch;
   }
   return true;
 }
@@ -1379,10 +1272,8 @@ static bool scan_inactive_branch(TSLexer *lexer, Branch branch) {
   while (is_horizontal_space(lexer->lookahead) || is_line_break(lexer->lookahead)) {
     skip(lexer);
   }
-  BranchEnd end = read_inactive_branch(lexer, branch, true, NULL);
-  if (!end.closed || !end.content) {
-    return false;
-  }
+  char word[WORD_MAX + 1];
+  read_inactive_branch(lexer, branch, true, word);
   lexer->result_symbol = INACTIVE_PREPROCESSOR_BRANCH;
   return true;
 }
@@ -1476,6 +1367,9 @@ static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols)
   if (!error_recovery) {
     if (valid_symbols[XML_COMMENT_TEXT]) {
       return scan_xml_markup_text(lexer, XML_COMMENT_TEXT);
+    }
+    if (valid_symbols[XML_CDATA_TEXT]) {
+      return scan_xml_markup_text(lexer, XML_CDATA_TEXT);
     }
     if (valid_symbols[XML_INSTRUCTION_TEXT]) {
       return scan_xml_markup_text(lexer, XML_INSTRUCTION_TEXT);
