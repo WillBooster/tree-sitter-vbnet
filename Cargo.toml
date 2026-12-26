@@ -29,7 +29,7 @@ name = "tree_sitter_vbnet"
 path = "bindings/rust/lib.rs"
 
 [dependencies]
-tree-sitter = { package = "willbooster-tree-sitter", version = ">=56.0.0, <59.0.0" }
+tree-sitter = { package = "willbooster-tree-sitter", version = ">=56.0.0, <60.0.0" }
 tree-sitter-language = "0.1"
 unicode-general-category = "1"
 
@@ -38,7 +38,7 @@ cc = "1.2"
 
 [dev-dependencies]
 # Pins the version to test, which Renovate would not update within the range above.
-tree-sitter = { package = "willbooster-tree-sitter", version = "=57.0.1" }
+tree-sitter = { package = "willbooster-tree-sitter", version = "=59.0.0" }
 
 [features]
 web = ["dep:js-sys", "dep:serde", "dep:serde-wasm-bindgen", "dep:wasm-bindgen"]

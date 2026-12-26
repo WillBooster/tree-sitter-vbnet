@@ -99,6 +99,10 @@ export default grammar({
     $._query_aggregate,
   ],
 
+  // scan_block_end chooses the token from the following keyword alone.
+  // A bare End has no such keyword and stays an end_statement.
+  mergeableExternals: ($) => [$._block_end, $._member_end],
+
   // Hidden rules that only group alternatives. Inlining them keeps a hidden
   // node and a reduction per use out of every tree, and leaves the parse
   // table almost the same size.
