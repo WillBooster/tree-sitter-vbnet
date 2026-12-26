@@ -950,6 +950,10 @@ Module M
             Finally
             End Try
         End If
+        If ready Then
+            Start()
+        Else :
+        End If
     End Sub
 End Module
 
@@ -984,7 +988,15 @@ End Module
                     (invocation_expression
                       function: (identifier)
                       arguments: (argument_list))))
-                (finally_clause)))))))))
+                (finally_clause)))))
+        (if_statement
+          condition: (identifier)
+          body: (block
+            (expression_statement
+              (invocation_expression
+                function: (identifier)
+                arguments: (argument_list))))
+          (else_clause))))))
 
 ========================================================================
 Blocks in a single-line If

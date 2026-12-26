@@ -229,8 +229,9 @@ export default {
       ),
     ),
 
-  // The body can start on the line of the `Else`.
-  else_clause: ($) => seq(kw('Else'), optional($._newline), body($)),
+  // The body can start on the line of the `Else`, but a colon right after the
+  // `Else` ends that line rather than starting the body.
+  else_clause: ($) => prec(1, seq(kw('Else'), optional(choice($._newline, ':')), body($))),
 
   select_statement: ($) =>
     seq(
