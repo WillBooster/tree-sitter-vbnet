@@ -15,7 +15,7 @@ to its authors and contributors. This is not an official release of that project
 This fork builds on the grammar of upstream's version 1.0.0 and generates the parser with the
 [WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter) generator. The parser carries ABI `0x57420016`,
 which upstream's tree-sitter runtimes reject, and is compatible with the WillBooster/tree-sitter runtime,
-version 56.0.0 or later (tested with 57.0.1).
+version 56.0.0 or later (tested with 59.0.0).
 
 The grammar follows VB's line rules the way the compiler does: a line break ends a statement only where a statement
 can end, so implicit line continuation, blank lines, and comment lines anywhere in a block parse without special cases.
@@ -153,10 +153,10 @@ End Class
 ## Usage
 
 The npm package ships `tree-sitter-vbnet.wasm` for
-[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter/v/57.0.1), which runs in Node.js, Bun,
+[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter/v/59.0.0), which runs in Node.js, Bun,
 browsers, and Cloudflare Workers.
 The parser uses WillBooster ABI `0x57420016`, which upstream Tree-sitter runtimes and pre-`56.0.0` WillBooster runtimes reject.
-Require `@willbooster/web-tree-sitter` 56.0.0 or later. The package tests use 57.0.1.
+Require `@willbooster/web-tree-sitter` 56.0.0 or later. The package tests use 59.0.0.
 Install the runtime alongside the grammar when using the Wasm parser; it remains an optional peer for consumers that only use the grammar source.
 
 In Node.js and Bun, load it from the package:
@@ -204,12 +204,12 @@ When extending the source grammar, use `grammar.js`, the modules under `grammar/
 Their external tokens and serialized scanner state must match.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-vbnet) and on
-[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) in the range `>=56.0.0, <59.0.0`.
+[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) in the range `>=56.0.0, <60.0.0`.
 The configuration API exposes the runtime's `SourceView`, so your application and all its grammars must share a runtime version.
 Skip the first command when the project already depends on a version in this range.
 
 ```sh
-cargo add 'willbooster-tree-sitter@>=56.0.0, <59.0.0' --rename tree-sitter
+cargo add 'willbooster-tree-sitter@>=56.0.0, <60.0.0' --rename tree-sitter
 cargo add willbooster-tree-sitter-vbnet --rename tree-sitter-vbnet
 ```
 

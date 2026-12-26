@@ -11413,5 +11413,9 @@
     "_parameter_modifier"
   ],
   "supertypes": [],
+  "mergeable_externals": [
+    "_block_end",
+    "_member_end"
+  ],
   "reserved": {}
 }
