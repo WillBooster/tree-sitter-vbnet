@@ -1033,6 +1033,32 @@ End Module
             right: (boolean_literal)))))))
 
 ========================================================================
+Multiline interpolation with a signed alignment
+========================================================================
+
+Module M
+    Dim value = $"prefix
+        { _
+        """"c, +4:G}"
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (field_declaration
+      modifiers: (modifiers (modifier))
+      declarator: (variable_declarator
+        name: (identifier)
+        value: (interpolated_string_expression
+          (interpolated_text)
+          (interpolation
+            value: (character_literal)
+            alignment: (unary_expression operand: (integer_literal))
+            format: (interpolation_format)))))))
+
+========================================================================
 Tuples
 ========================================================================
 
