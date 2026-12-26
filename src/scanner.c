@@ -556,8 +556,6 @@ static bool next_line_starts_accessor(TSLexer *lexer, bool *false_so_far) {
   return word_is(word, "get") || word_is(word, "set");
 }
 
-static bool consume_word(TSLexer *lexer, const char *expected);
-
 static void skip_blank_lines(TSLexer *lexer) {
   while (is_horizontal_space(lexer->lookahead) || is_line_break(lexer->lookahead)) {
     consume(lexer);
