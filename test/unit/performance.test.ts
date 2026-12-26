@@ -47,6 +47,7 @@ test(
       ['Module M\n  Dim x = <!-- \n', '  text\n'],
       ['Module M\n  Sub S()\n', '    If x Then\n'],
       ['Module M\n  Sub S()\n', '    x = <![CDATA[\n'],
+      ['Module M\n  Sub S()\n', '    x = <?xml version="1.0"?><![CDATA[\n'],
       ['Module M\n', '#If False\n'],
       ['Module M\n#If A\n', '#Else\n'],
       ['Class C\n', '  Property P\n  <A\n'],

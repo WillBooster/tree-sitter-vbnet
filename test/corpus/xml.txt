@@ -1017,3 +1017,30 @@ End Module
 ------------------------------------------------------------------------
 
 (source_file)
+
+========================================================================
+Brackets inside and at the end of a CDATA section
+========================================================================
+
+Module M
+    Dim a = <![CDATA[ x(i) ] ]] > ' ]]]]>
+    Dim b = <![CDATA[]]>
+End Module
+
+------------------------------------------------------------------------
+
+(source_file
+  (module_block
+    name: (identifier)
+    (field_declaration
+      modifiers: (modifiers
+        (modifier))
+      declarator: (variable_declarator
+        name: (identifier)
+        value: (xml_cdata)))
+    (field_declaration
+      modifiers: (modifiers
+        (modifier))
+      declarator: (variable_declarator
+        name: (identifier)
+        value: (xml_cdata)))))

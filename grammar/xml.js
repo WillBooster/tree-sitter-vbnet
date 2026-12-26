@@ -28,6 +28,8 @@ export default {
 
   xml_comment: ($) => seq($._xml_comment_start, optional($._xml_comment_text), token.immediate('-->')),
 
+  xml_cdata: ($) => seq($._xml_cdata_start, repeat($._xml_cdata_line), $._xml_cdata_end),
+
   xml_processing_instruction: ($) =>
     seq($._xml_processing_instruction_start, optional($._xml_instruction_text), token.immediate('?>')),
 

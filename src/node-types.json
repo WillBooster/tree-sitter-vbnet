@@ -17688,6 +17688,11 @@
     }
   },
   {
+    "type": "xml_cdata",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "xml_comment",
     "named": true,
     "fields": {}
@@ -18875,10 +18880,6 @@
   },
   {
     "type": "xml_attribute_value",
-    "named": true
-  },
-  {
-    "type": "xml_cdata",
     "named": true
   },
   {

@@ -11181,6 +11181,26 @@
         }
       ]
     },
+    "xml_cdata": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_xml_cdata_start"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_xml_cdata_line"
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_xml_cdata_end"
+        }
+      ]
+    },
     "xml_processing_instruction": {
       "type": "SEQ",
       "members": [
@@ -12202,7 +12222,7 @@
     },
     {
       "type": "SYMBOL",
-      "name": "xml_cdata"
+      "name": "_xml_cdata_start"
     },
     {
       "type": "SYMBOL",
@@ -12231,6 +12251,14 @@
     {
       "type": "SYMBOL",
       "name": "_xml_comment_text"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_xml_cdata_line"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_xml_cdata_end"
     },
     {
       "type": "SYMBOL",

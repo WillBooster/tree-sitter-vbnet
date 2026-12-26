@@ -42,7 +42,7 @@ enum TokenType {
   XML_TEXT,
   XML_ATTRIBUTE_VALUE,
   XML_COMMENT_START,
-  XML_CDATA,
+  XML_CDATA_START,
   XML_PROCESSING_INSTRUCTION_START,
   XML_DECLARATION,
   XML_MISC_FOLLOWS,
@@ -50,6 +50,8 @@ enum TokenType {
   ERROR_SENTINEL,
   ZERO_WIDTH_SPACE,
   XML_COMMENT_TEXT,
+  XML_CDATA_LINE,
+  XML_CDATA_END,
   XML_INSTRUCTION_TEXT,
   LAMBDA_START,
   LAMBDA_NEWLINE,
@@ -359,6 +361,16 @@ static bool read_branch_end(TSLexer *lexer, Branch branch, char word[WORD_MAX + 
   return branch == FALSE_BRANCH && opens_later_branch(word);
 }
 
+static void read_inactive_line(TSLexer *lexer, bool mark) {
+  while (!lexer->eof(lexer) && !is_line_break(lexer->lookahead)) {
+    bool space = is_horizontal_space(lexer->lookahead);
+    consume(lexer);
+    if (mark && !space) {
+      lexer->mark_end(lexer);
+    }
+  }
+}
+
 // Reads the lines of a branch that is not parsed, from the start of a line to
 // the directive that ends it or the end of the file. With `mark`, the end of the
 // token is marked after each character that is not whitespace. `#If` blocks
@@ -386,13 +398,7 @@ static void read_inactive_branch(TSLexer *lexer, Branch branch, bool mark,
         lexer->mark_end(lexer);
       }
     }
-    while (!lexer->eof(lexer) && !is_line_break(lexer->lookahead)) {
-      bool space = is_horizontal_space(lexer->lookahead);
-      consume(lexer);
-      if (mark && !space) {
-        lexer->mark_end(lexer);
-      }
-    }
+    read_inactive_line(lexer, mark);
     if (lexer->eof(lexer)) {
       word[0] = '\0';
       return;
@@ -654,6 +660,7 @@ static bool scan_lambda_end(TSLexer *lexer, Scanner *scanner, const TSLexerCheck
   return ends && finish_lambda(lexer, scanner, end);
 }
 
+// code-gauge-allow functionCognitiveComplexity, functionNcss -- What a line break ends is decided by one lookahead over the following lines.
 static bool scan_line_break(TSLexer *lexer, Scanner *scanner, const bool *valid_symbols,
                             bool error_recovery, bool xml_space, const TSLexerCheckpoint *start) {
   advance_line_break(lexer, false);
@@ -960,18 +967,24 @@ static bool scan_xml_attribute_value(TSLexer *lexer) {
   return true;
 }
 
-// Reads through the `]]>`, or to the end of the file: declining there would
-// read that far again at each `<![CDATA[` of a run of them.
-static void consume_cdata(TSLexer *lexer) {
+// A line of a CDATA section, or its last one.
+static bool scan_xml_cdata(TSLexer *lexer) {
   unsigned closing_brackets = 0;
+  lexer->result_symbol = XML_CDATA_END;
   while (!lexer->eof(lexer)) {
     int32_t c = lexer->lookahead;
     consume(lexer);
-    if (c == '>' && closing_brackets == 2) {
-      return;
+    if (c == '>' && closing_brackets >= 2) {
+      break;
     }
-    closing_brackets = c == ']' ? (closing_brackets < 2 ? closing_brackets + 1 : 2) : 0;
+    if (is_line_break(c)) {
+      lexer->result_symbol = XML_CDATA_LINE;
+      break;
+    }
+    closing_brackets = c == ']' ? closing_brackets + 1 : 0;
   }
+  lexer->mark_end(lexer);
+  return true;
 }
 
 static bool scan_xml_markup_text(TSLexer *lexer, enum TokenType symbol) {
@@ -1026,8 +1039,8 @@ static bool scan_xml_declaration(TSLexer *lexer) {
   return false;
 }
 
-// `<!-- -->`, `<![CDATA[ ]]>`, or `<? ?>`, after the `<`. A `<?xml ...?>`
-// where a document literal can start is its declaration.
+// `<!--`, `<![CDATA[`, or `<?`, after the `<`. A `<?xml ...?>` where a document
+// literal can start is its declaration.
 static bool scan_xml_markup(TSLexer *lexer, const bool *valid_symbols) {
   consume(lexer);
   enum TokenType symbol;
@@ -1047,11 +1060,10 @@ static bool scan_xml_markup(TSLexer *lexer, const bool *valid_symbols) {
         return false;
       }
     } else {
-      symbol = XML_CDATA;
+      symbol = XML_CDATA_START;
       if (!consume_word(lexer, "[CDATA[")) {
         return false;
       }
-      consume_cdata(lexer);
     }
     lexer->mark_end(lexer);
   } else {
@@ -1359,6 +1371,9 @@ static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols)
   if (!error_recovery) {
     if (valid_symbols[XML_COMMENT_TEXT]) {
       return scan_xml_markup_text(lexer, XML_COMMENT_TEXT);
+    }
+    if (valid_symbols[XML_CDATA_END]) {
+      return scan_xml_cdata(lexer);
     }
     if (valid_symbols[XML_INSTRUCTION_TEXT]) {
       return scan_xml_markup_text(lexer, XML_INSTRUCTION_TEXT);
