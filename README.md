@@ -15,7 +15,7 @@ to its authors and contributors. This is not an official release of that project
 This fork builds on the grammar of upstream's version 1.0.0 and generates the parser with the
 [WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter) generator. The parser carries ABI `0x57420015`,
 which upstream's tree-sitter runtimes reject, and is compatible with the WillBooster/tree-sitter runtime,
-versions 34.1.0 through 34.x, 36.0.3 through 36.x, 38.x, 52.0.2 through 52.x, 53.x, or 54.x (tested with 54.0.0).
+versions 34.1.0 through 34.x, 36.0.3 through 36.x, 38.x, 52.0.2 through 52.x, or 53.0.0 and later (tested with 54.0.0).
 
 The grammar follows VB's line rules the way the compiler does: a line break ends a statement only where a statement
 can end, so implicit line continuation, blank lines, and comment lines anywhere in a block parse without special cases.
@@ -155,7 +155,7 @@ The npm package ships `tree-sitter-vbnet.wasm` for
 [@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter/v/54.0.0), which runs in Node.js, Bun,
 browsers, and Cloudflare Workers.
 The parser uses WillBooster ABI `0x57420015`, which upstream Tree-sitter runtimes and pre-`33.4.0` WillBooster runtimes reject.
-Require `@willbooster/web-tree-sitter` 34.1.0 through 34.x, 36.0.3 through 36.x, 38.x, 52.0.2 through 52.x, 53.x, or 54.x. The package tests use 54.0.0.
+Require `@willbooster/web-tree-sitter` 34.1.0 through 34.x, 36.0.3 through 36.x, 38.x, 52.0.2 through 52.x, or 53.0.0 and later. The package tests use 54.0.0.
 Install the runtime alongside the grammar when using the Wasm parser; it remains an optional peer for consumers that only use the grammar source.
 
 In Node.js and Bun, load it from the package:
@@ -206,7 +206,8 @@ In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-
 [willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter/54.0.0), the full-parse runtime this package is tested and
 fuzzed with.
 ABI `0x57420015` rejects upstream's `tree-sitter` crate and pre-`33.4.0` WillBooster runtimes.
-The configuration API exposes `SourceView` from `willbooster-tree-sitter` 54.x. Use the same version in your application.
+The configuration API exposes `SourceView` from `willbooster-tree-sitter` 54.x, 55.x, or 56.x. Use the same version in your application.
+If your project already depends on one of these versions, keep it and skip the first command:
 
 ```sh
 cargo add willbooster-tree-sitter@54.0.0 --rename tree-sitter

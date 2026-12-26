@@ -12,7 +12,8 @@
     {
       // Cargo's publish-age gate admits willbooster-tree-sitter only seven days after its release, so the npm runtime
       // released from the same commit, which the preset otherwise exempts, waits as long to keep the grouped update in
-      // step. For an approved early release, set the exact `=<version>` in Cargo.toml, run
+      // step. For an approved early release, set the exact `=<version>` in `[dev-dependencies]` of Cargo.toml, raise
+      // the upper bound of the range in `[dependencies]` when the version is outside it, run
       // `bunx @willbooster/wbfy cargo-update-approved willbooster-tree-sitter <version>`, and pin the web runtime to it.
       "matchDatasources": ["npm"],
       "matchPackageNames": ["@willbooster/web-tree-sitter"],
