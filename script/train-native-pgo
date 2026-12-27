@@ -46,7 +46,8 @@ def train(args, clang, profdata, directory):
     ])
     raw = directory / "grammar.profraw"
     run(
-        [trainer, grammar, f"tree_sitter_{args.language}", *args.inputs],
+        [trainer, grammar, f"tree_sitter_{args.language}"],
+        input=b"".join(os.fsencode(path) + b"\n" for path in args.inputs),
         env={**os.environ, "LLVM_PROFILE_FILE": str(raw)},
     )
     text = directory / "grammar.proftext"
