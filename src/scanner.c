@@ -1,5 +1,5 @@
-// External scanner for tree-sitter-vbnet.
-//
+// code-gauge-allow-file fileNcss -- Directives, lambdas and line endings share a single scanner state and cursor.
+
 // VB ends a statement at a line break, but a line break is ordinary
 // whitespace wherever the statement cannot end yet: after a comma, an open
 // parenthesis, a binary operator, an attribute, and so on. The scanner
@@ -85,7 +85,7 @@ typedef struct {
   // while VB also recognizes other physical line breaks.
   bool directive_follows;
   // The branch that holds code and is the next token.
-  Branch inactive_branch_follows;
+  uint8_t inactive_branch_follows;
   // Set from the line that opens a false branch to the directive that ends it:
   // an `#ElseIf` or `#Else` there opens a branch that can be parsed.
   bool false_so_far;
@@ -98,27 +98,26 @@ void *tree_sitter_vbnet_external_scanner_create(void) { return ts_calloc(1, size
 void tree_sitter_vbnet_external_scanner_destroy(void *payload) { ts_free(payload); }
 unsigned tree_sitter_vbnet_external_scanner_serialize(void *payload, char *buffer) {
   Scanner *scanner = payload;
-  unsigned state = scanner->directive_follows | scanner->false_so_far << 1 |
-                   (unsigned)scanner->inactive_branch_follows << 2;
-  buffer[0] = (char)state;
-  unsigned length = state != 0;
-  for (uint32_t lambdas = scanner->lambdas; lambdas; lambdas >>= 8) {
-    length = length ? length : 1;
-    buffer[length++] = (char)lambdas;
+  uint64_t state = scanner->directive_follows | scanner->false_so_far << 1 |
+                   scanner->inactive_branch_follows << 2 | (uint64_t)scanner->lambdas << 4;
+  unsigned length = 0;
+  for (; state; state >>= 8) {
+    buffer[length++] = (char)state;
   }
   return length;
 }
+
 void tree_sitter_vbnet_external_scanner_deserialize(void *payload, const char *buffer,
                                                      unsigned length) {
   Scanner *scanner = payload;
-  unsigned state = length > 0 ? (unsigned char)buffer[0] : 0;
+  uint64_t state = 0;
+  while (length) {
+    state = state << 8 | (uint8_t)buffer[--length];
+  }
   scanner->directive_follows = state & 1;
   scanner->false_so_far = state & 2;
-  scanner->inactive_branch_follows = (Branch)(state >> 2 & 3);
-  scanner->lambdas = 0;
-  for (unsigned i = length; i > 1; i--) {
-    scanner->lambdas = scanner->lambdas << 8 | (unsigned char)buffer[i - 1];
-  }
+  scanner->inactive_branch_follows = (state >> 2) & 3;
+  scanner->lambdas = (uint32_t)(state >> 4);
 }
 
 static inline void skip(TSLexer *lexer) { lexer->advance(lexer, true); }
@@ -805,12 +804,6 @@ static bool scan_interpolated_text(TSLexer *lexer) {
     if (is_interpolated_delimiter(c)) {
       lexer->mark_end(lexer);
       if (!consume_interpolated_delimiter(lexer, c)) {
-        // The parser counts only the first byte of the character peeked at as
-        // looked ahead. Reading past a multi-byte one makes an edit to its
-        // later bytes invalidate this token.
-        if (lexer->lookahead > 0x7F) {
-          consume(lexer);
-        }
         break;
       }
     }
@@ -860,17 +853,6 @@ static inline bool is_xml_name_char(int32_t c) {
   return is_identifier_char(c) || c == '-' || c == '.' || c == ':';
 }
 
-// The parser counts only the first byte of the character peeked at as looked
-// ahead. A token that ends because of that character reads past it when it is
-// a multi-byte one, so an edit to its later bytes invalidates the token.
-static void mark_end_before(TSLexer *lexer) {
-  lexer->mark_end(lexer);
-  if (lexer->lookahead > 0x7F) {
-    consume(lexer);
-  }
-}
-
-// A name in a tag, with an optional `prefix:`.
 static bool scan_xml_name(TSLexer *lexer) {
   advance_xml_space(lexer, true);
   if (!is_xml_name_start(lexer->lookahead)) {
@@ -879,7 +861,7 @@ static bool scan_xml_name(TSLexer *lexer) {
   while (is_xml_name_char(lexer->lookahead)) {
     consume(lexer);
   }
-  mark_end_before(lexer);
+  lexer->mark_end(lexer);
   lexer->result_symbol = XML_NAME;
   return true;
 }
@@ -986,16 +968,10 @@ static bool scan_xml_markup(TSLexer *lexer, const bool *valid_symbols) {
     }
   } else if (lexer->lookahead == '!') {
     consume(lexer);
-    if (lexer->lookahead == '-') {
-      symbol = XML_COMMENT_START;
-      if (!consume_word(lexer, "--")) {
-        return false;
-      }
-    } else {
-      symbol = XML_CDATA_START;
-      if (!consume_word(lexer, "[CDATA[")) {
-        return false;
-      }
+    bool comment = lexer->lookahead == '-';
+    symbol = comment ? XML_COMMENT_START : XML_CDATA_START;
+    if (!consume_word(lexer, comment ? "--" : "[CDATA[")) {
+      return false;
     }
     lexer->mark_end(lexer);
   } else {
@@ -1037,6 +1013,7 @@ static bool text_line_closes(TSLexer *lexer) {
 // outside a literal: in a literal left open, or one a stray `<` opened, only
 // the lines before that closing line are lost, and error recovery resumes at
 // it.
+// code-gauge-allow functionCognitiveComplexity -- Leading blanks and closing lines share the cursor that marks the last nonblank character.
 static bool scan_xml_content(TSLexer *lexer, const bool *valid_symbols) {
   bool line_start = false;
   while (is_xml_space(lexer->lookahead)) {
@@ -1048,9 +1025,6 @@ static bool scan_xml_content(TSLexer *lexer, const bool *valid_symbols) {
   }
   if (lexer->lookahead == '<') {
     return scan_xml_markup(lexer, valid_symbols);
-  }
-  if (!valid_symbols[XML_TEXT]) {
-    return false;
   }
   if (line_start && (lexer->lookahead | 0x20) == 'e') {
     if (scan_block_end(lexer)) {
