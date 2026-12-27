@@ -204,12 +204,12 @@ When extending the source grammar, use `grammar.js`, the modules under `grammar/
 Their external tokens and serialized scanner state must match.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-vbnet) and on
-[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) in the range `>=56.0.0, <60.0.0`.
+[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) in the range `>=56.0.0, <61.0.0`.
 The configuration API exposes the runtime's `SourceView`, so your application and all its grammars must share a runtime version.
 Skip the first command when the project already depends on a version in this range.
 
 ```sh
-cargo add 'willbooster-tree-sitter@>=56.0.0, <60.0.0' --rename tree-sitter
+cargo add 'willbooster-tree-sitter@>=56.0.0, <61.0.0' --rename tree-sitter
 cargo add willbooster-tree-sitter-vbnet --rename tree-sitter-vbnet
 ```
 
