@@ -1,6 +1,6 @@
 //! This crate provides Visual Basic .NET language support for the [tree-sitter] parsing library.
 //!
-//! Use [`willbooster-tree-sitter`] in the range `>=56.0.0, <60.0.0` for the parser and the
+//! Use [`willbooster-tree-sitter`] in the range `>=56.0.0, <61.0.0` for the parser and the
 //! configuration API's `SourceView`. Upstream Tree-sitter runtimes reject ABI `0x57420016`.
 //!
 //! Typically, you will use the [`LANGUAGE`] constant to add this language to a
