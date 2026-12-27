@@ -103,9 +103,6 @@ export default grammar({
   // A bare End has no such keyword and stays an end_statement.
   mergeableExternals: ($) => [$._block_end, $._member_end],
 
-  // Hidden rules that only group alternatives. Inlining them keeps a hidden
-  // node and a reduction per use out of every tree, and leaves the parse
-  // table almost the same size.
   inline: ($) => [
     $._statement,
     $._simple_statement,
@@ -120,6 +117,14 @@ export default grammar({
     $._xml_attribute,
     $._declaration_modifier,
     $._parameter_modifier,
+    $._file_item,
+    $._class_member,
+    $._namespace_member,
+    $._terminator,
+    $._loop_condition,
+    $._query_clause,
+    $._value_name,
+    $._ordering_direction,
   ],
 
   conflicts: ($) => [

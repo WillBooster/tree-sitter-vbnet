@@ -21,39 +21,18 @@ export default {
       $.interpolated_string_expression,
     ),
 
-  integer_literal: (_) =>
-    token(
-      seq(
-        choice(
-          /&[hH][0-9a-fA-F_]*[0-9a-fA-F]/,
-          /&[oO][0-7_]*[0-7]/,
-          /&[bB][01_]*[01]/,
-          /[0-9](?:[0-9_]*[0-9])?/,
-        ),
-        optional(choice(/[uU]?[sSiIlL]/, '%', '&')),
-      ),
-    ),
+  integer_literal: () => /(?:&[hHoObB][0-9a-fA-F_]+|[0-9][0-9_]*)(?:[uU]?[sSiIlL]|[%&])?/,
 
-  floating_literal: (_) =>
-    token(
-      choice(
-        seq(
-          /[0-9][0-9_]*/,
-          optional(seq('.', /[0-9][0-9_]*/)),
-          optional(/[eE][+-]?[0-9]+/),
-          /[fFrRdD@!#]/,
-        ),
-        seq(
-          /[0-9][0-9_]*/,
-          '.',
-          /[0-9][0-9_]*/,
-          optional(/[eE][+-]?[0-9]+/),
-          optional(/[fFrRdD@!#]/),
-        ),
-        seq('.', /[0-9][0-9_]*/, optional(/[eE][+-]?[0-9]+/), optional(/[fFrRdD@!#]/)),
-        seq(/[0-9][0-9_]*/, /[eE][+-]?[0-9]+/, optional(/[fFrRdD@!#]/)),
-      ),
-    ),
+  floating_literal: () => {
+    const digits = /[0-9][0-9_]*/;
+    const exponent = /[eE][+-]?[0-9]+/;
+    const suffix = /[fFrRdD@!#]/;
+    return token(choice(
+      seq(optional(digits), '.', digits, optional(exponent), optional(suffix)),
+      seq(digits, exponent, optional(suffix)),
+      seq(digits, suffix),
+    ));
+  },
 
   string_literal: (_) => token(new RegExp(STRING)),
 
