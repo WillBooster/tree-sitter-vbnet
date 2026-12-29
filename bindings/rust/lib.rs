@@ -1,7 +1,7 @@
 //! This crate provides Visual Basic .NET language support for the [tree-sitter] parsing library.
 //!
-//! Use [`willbooster-tree-sitter`] in the range `>=56.0.0, <61.0.0` for the parser and the
-//! configuration API's `SourceView`. Upstream Tree-sitter runtimes reject ABI `0x57420016`.
+//! Use [`willbooster-tree-sitter`] in the range `>=60.0.3, <63.0.0` for the parser and the
+//! configuration API's `SourceView`. Upstream Tree-sitter runtimes reject ABI `0x57420017`.
 //!
 //! Typically, you will use the [`LANGUAGE`] constant to add this language to a
 //! tree-sitter [`Parser`], and then use the parser to parse some code:
@@ -17,7 +17,7 @@
 //! assert!(!tree.root_node().has_error());
 //! ```
 //!
-//! [`Parser`]: https://docs.rs/willbooster-tree-sitter/59.0.0/tree_sitter/struct.Parser.html
+//! [`Parser`]: https://docs.rs/willbooster-tree-sitter/62.0.0/tree_sitter/struct.Parser.html
 //! [tree-sitter]: https://tree-sitter.github.io/
 //! [`willbooster-tree-sitter`]: https://crates.io/crates/willbooster-tree-sitter
 
@@ -43,7 +43,7 @@ mod tests {
     fn generated_abi_matches_the_documented_version() {
         assert_eq!(
             tree_sitter::Language::from(super::LANGUAGE).abi_version(),
-            0x5742_0016,
+            0x5742_0017,
             "Check the minimum Rust and npm runtime versions against the generated ABI"
         );
     }
