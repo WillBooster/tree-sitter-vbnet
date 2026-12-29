@@ -372,7 +372,7 @@ End Module
     (preprocessor_directive)))
 
 ========================================================================
-Later #If branches are not parsed
+Later #If branches have separate directives and opaque bodies
 ========================================================================
 
 Class C
@@ -382,7 +382,10 @@ Class C
     Public Sub Emit(x As Integer)
 #If NESTED Then
         Partial(
+#Else
+        Partial(
 #End If
+#ElseIf OTHER Then
 #Else
     Public Sub Emit()
 #End If
@@ -416,6 +419,9 @@ End Class
             name: (identifier)
             type_arguments: (type_argument_list
               (primitive_type)))))
+      (preprocessor_directive)
+      (inactive_preprocessor_branch)
+      (preprocessor_directive)
       (preprocessor_directive)
       (inactive_preprocessor_branch)
       (preprocessor_directive)
@@ -971,6 +977,8 @@ Imports A
   (imports_statement
     (imports_clause
       name: (identifier)))
+  (preprocessor_directive)
+  (inactive_preprocessor_branch)
   (preprocessor_directive)
   (inactive_preprocessor_branch)
   (preprocessor_directive))
