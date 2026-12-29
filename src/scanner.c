@@ -58,16 +58,6 @@ enum TokenType {
 
 #define WORD_MAX 16
 
-// The branch of an `#If` that a `#` line opens and the parser does not see.
-typedef enum {
-  PARSED_BRANCH,
-  // Under a condition that is literally false: up to the next `#ElseIf`,
-  // `#Else`, or `#End If`.
-  FALSE_BRANCH,
-  // After the parsed branch: from an `#ElseIf` or `#Else` to the `#End If`.
-  LATER_BRANCH,
-} Branch;
-
 // A lambda whose body is open.
 typedef enum {
   NO_LAMBDA,
@@ -84,8 +74,7 @@ typedef struct {
   // Preserve directive eligibility across trivia. get_column counts only LF,
   // while VB also recognizes other physical line breaks.
   bool directive_follows;
-  // The branch that holds code and is the next token.
-  uint8_t inactive_branch_follows;
+  bool inactive_branch_follows;
   // Set from the line that opens a false branch to the directive that ends it:
   // an `#ElseIf` or `#Else` there opens a branch that can be parsed.
   bool false_so_far;
@@ -99,7 +88,7 @@ void tree_sitter_vbnet_external_scanner_destroy(void *payload) { ts_free(payload
 unsigned tree_sitter_vbnet_external_scanner_serialize(void *payload, char *buffer) {
   Scanner *scanner = payload;
   uint64_t state = scanner->directive_follows | scanner->false_so_far << 1 |
-                   scanner->inactive_branch_follows << 2 | (uint64_t)scanner->lambdas << 4;
+                   scanner->inactive_branch_follows << 2 | (uint64_t)scanner->lambdas << 3;
   unsigned length = 0;
   for (; state; state >>= 8) {
     buffer[length++] = (char)state;
@@ -116,8 +105,8 @@ void tree_sitter_vbnet_external_scanner_deserialize(void *payload, const char *b
   }
   scanner->directive_follows = state & 1;
   scanner->false_so_far = state & 2;
-  scanner->inactive_branch_follows = (state >> 2) & 3;
-  scanner->lambdas = (uint32_t)(state >> 4);
+  scanner->inactive_branch_follows = state & 4;
+  scanner->lambdas = (uint32_t)(state >> 3);
 }
 
 static inline void skip(TSLexer *lexer) { lexer->advance(lexer, true); }
@@ -307,37 +296,24 @@ static bool read_false_condition(TSLexer *lexer) {
   return at_line_end_or_comment(lexer);
 }
 
-// Reads the rest of a `#` line whose keyword is `word` and returns the branch
-// it opens. `false_so_far` says whether every branch before an `#ElseIf` or
-// `#Else` was false, and is brought up to date.
-static Branch read_directive_rest(TSLexer *lexer, const char *word, bool *false_so_far) {
-  Branch branch = PARSED_BRANCH;
+static bool read_directive_rest(TSLexer *lexer, const char *word, bool *false_so_far) {
+  bool later = opens_later_branch(word);
+  bool already_selected = later && !*false_so_far;
   bool conditional = word_is(word, "if");
-  if (opens_later_branch(word)) {
-    if (!*false_so_far) {
-      branch = LATER_BRANCH;
-    } else {
-      conditional = word_is(word, "elseif");
-      if (!conditional) {
-        // `#Else If` is `#ElseIf`.
-        char next[WORD_MAX + 1];
-        skip_horizontal_space(lexer);
-        conditional = read_directive_word(lexer, next) && word_is(next, "if");
-      }
+  if (later && *false_so_far) {
+    conditional = word_is(word, "elseif");
+    if (!conditional) {
+      char next[WORD_MAX + 1];
+      skip_horizontal_space(lexer);
+      conditional = read_directive_word(lexer, next) && word_is(next, "if");
     }
   }
-  if (conditional && read_false_condition(lexer)) {
-    branch = FALSE_BRANCH;
-  }
-  *false_so_far = branch == FALSE_BRANCH;
+  *false_so_far = conditional && read_false_condition(lexer);
   advance_to_line_end(lexer, false);
-  return branch;
+  return already_selected || *false_so_far;
 }
 
-// Reads a `#` line's keyword into `word`, from the `#`. Returns whether the
-// line ends `branch`, which is not parsed: `#End If`, or for a false branch also
-// an `#ElseIf` or `#Else`. `word` is left empty after an `#End If`.
-static bool read_branch_end(TSLexer *lexer, Branch branch, char word[WORD_MAX + 1]) {
+static bool read_branch_end(TSLexer *lexer, bool allow_sibling, char word[WORD_MAX + 1]) {
   consume(lexer);
   skip_horizontal_space(lexer);
   read_directive_word(lexer, word);
@@ -347,7 +323,7 @@ static bool read_branch_end(TSLexer *lexer, Branch branch, char word[WORD_MAX + 
     word[0] = '\0';
     return closes;
   }
-  return branch == FALSE_BRANCH && opens_later_branch(word);
+  return allow_sibling && opens_later_branch(word);
 }
 
 static void read_inactive_line(TSLexer *lexer, bool mark) {
@@ -370,13 +346,12 @@ static void read_inactive_line(TSLexer *lexer, bool mark) {
 // A branch with no end runs to the end of the file. Parsing its lines instead
 // would mean reading that far at each directive of a run of them.
 // code-gauge-allow functionCognitiveComplexity -- The nesting depth decides what each kind of line does to the branch.
-static void read_inactive_branch(TSLexer *lexer, Branch branch, bool mark,
-                                 char word[WORD_MAX + 1]) {
+static void read_inactive_branch(TSLexer *lexer, bool mark, char word[WORD_MAX + 1]) {
   unsigned depth = 0;
   for (;;) {
     skip_horizontal_space(lexer);
     if (lexer->lookahead == '#') {
-      if (read_branch_end(lexer, depth == 0 ? branch : LATER_BRANCH, word)) {
+      if (read_branch_end(lexer, depth == 0, word)) {
         if (depth == 0) {
           return;
         }
@@ -403,9 +378,8 @@ static void read_inactive_branch(TSLexer *lexer, Branch branch, bool mark,
 static void pass_directive(TSLexer *lexer, bool *false_so_far) {
   char word[WORD_MAX + 1];
   read_directive_word(lexer, word);
-  Branch branch;
-  while ((branch = read_directive_rest(lexer, word, false_so_far)) != PARSED_BRANCH) {
-    read_inactive_branch(lexer, branch, false, word);
+  while (read_directive_rest(lexer, word, false_so_far)) {
+    read_inactive_branch(lexer, false, word);
   }
 }
 
@@ -1137,19 +1111,15 @@ static bool scan_block_end(TSLexer *lexer) {
   return false;
 }
 
-// Whether a branch that is not parsed, from its first line break, holds more
-// than whitespace before the directive that ends it.
-static bool branch_has_content(TSLexer *lexer, Branch branch) {
+static bool branch_has_content(TSLexer *lexer) {
   while (is_horizontal_space(lexer->lookahead) || is_line_break(lexer->lookahead)) {
     consume(lexer);
   }
   char word[WORD_MAX + 1];
   return !lexer->eof(lexer) &&
-         !(lexer->lookahead == '#' && read_branch_end(lexer, branch, word));
+         !(lexer->lookahead == '#' && read_branch_end(lexer, true, word));
 }
 
-// A `#` line. When it opens a branch that is not parsed and that branch holds
-// code, the next token is that branch.
 static bool scan_directive(TSLexer *lexer, Scanner *scanner) {
   consume(lexer);
   skip_horizontal_space(lexer);
@@ -1158,26 +1128,19 @@ static bool scan_directive(TSLexer *lexer, Scanner *scanner) {
   }
   char word[WORD_MAX + 1];
   read_directive_word(lexer, word);
-  Branch branch = read_directive_rest(lexer, word, &scanner->false_so_far);
+  bool inactive = read_directive_rest(lexer, word, &scanner->false_so_far);
   lexer->mark_end(lexer);
   lexer->result_symbol = PREPROCESSOR_DIRECTIVE;
-  if (branch != PARSED_BRANCH && branch_has_content(lexer, branch)) {
-    scanner->inactive_branch_follows = branch;
-  }
+  scanner->inactive_branch_follows = inactive && branch_has_content(lexer);
   return true;
 }
 
-// A branch that is not parsed, from the first line of it that holds more than
-// whitespace to the last one before the directive that ends it. A condition is
-// not evaluated unless it is literally false, so otherwise the first branch of
-// an `#If` is parsed and the later ones are not, and code that repeats a
-// declaration's opening line in each branch parses as one declaration.
-static bool scan_inactive_branch(TSLexer *lexer, Branch branch) {
+static bool scan_inactive_branch(TSLexer *lexer) {
   while (is_horizontal_space(lexer->lookahead) || is_line_break(lexer->lookahead)) {
     skip(lexer);
   }
   char word[WORD_MAX + 1];
-  read_inactive_branch(lexer, branch, true, word);
+  read_inactive_branch(lexer, true, word);
   lexer->result_symbol = INACTIVE_PREPROCESSOR_BRANCH;
   return true;
 }
@@ -1232,11 +1195,11 @@ static bool scan_token(void *payload, TSLexer *lexer, const bool *valid_symbols)
   // Applies to this token only; the state is saved only when one is found.
   bool directive_follows = scanner->directive_follows;
   scanner->directive_follows = false;
-  Branch inactive_branch_follows = scanner->inactive_branch_follows;
-  scanner->inactive_branch_follows = PARSED_BRANCH;
+  bool inactive_branch_follows = scanner->inactive_branch_follows;
+  scanner->inactive_branch_follows = false;
 
-  if (inactive_branch_follows != PARSED_BRANCH && valid_symbols[INACTIVE_PREPROCESSOR_BRANCH]) {
-    return scan_inactive_branch(lexer, inactive_branch_follows);
+  if (inactive_branch_follows && valid_symbols[INACTIVE_PREPROCESSOR_BRANCH]) {
+    return scan_inactive_branch(lexer);
   }
 
   // Inside `$"..."` every character is text, so nothing is skipped first.
