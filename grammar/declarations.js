@@ -204,14 +204,15 @@ export default {
   // Hidden rules hold the parts of a declaration that follow optional ones. A
   // rule that lists them all itself has separate parse states for each
   // combination of the parts present before.
-  _method_header: ($) =>
+  _method_header: ($) => seq($._procedure_signature, optional($._method_clauses)),
+
+  _procedure_signature: ($) =>
     seq(
       kws('Sub', 'Function'),
       field('name', $.identifier),
       optional(field('type_parameters', $.type_parameter_list)),
       optional(field('parameters', $.parameter_list)),
       optional($._return_type),
-      optional($._method_clauses),
     ),
 
   _method_clauses: ($) =>
@@ -362,11 +363,7 @@ export default {
     seq(
       optional($._declaration_prefix),
       kw('Delegate'),
-      kws('Sub', 'Function'),
-      field('name', $.identifier),
-      optional(field('type_parameters', $.type_parameter_list)),
-      optional(field('parameters', $.parameter_list)),
-      optional($._return_type),
+      $._procedure_signature,
     ),
 
   declare_declaration: ($) =>
