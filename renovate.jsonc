@@ -3,13 +3,6 @@
   "extends": ["github>WillBooster/willbooster-configs:renovate.jsonc"],
   "packageRules": [
     {
-      // The Wasm tests run on @willbooster/web-tree-sitter, and the Rust tests, the fuzz job, and script/tree-sitter,
-      // which generates, builds, and tests the parser, on the version of willbooster-tree-sitter that Cargo.lock locks.
-      // Both are the same runtime, so they are updated together.
-      "matchPackageNames": ["@willbooster/web-tree-sitter", "willbooster-tree-sitter"],
-      "groupName": "tree-sitter",
-    },
-    {
       // Cargo's publish-age gate admits willbooster-tree-sitter only seven days after its release, so the npm runtime
       // released from the same commit, which the preset otherwise exempts, waits as long to keep the grouped update in
       // step. For an approved early release, set the exact `=<version>` in `[dev-dependencies]` of Cargo.toml, raise
@@ -18,42 +11,6 @@
       "matchDatasources": ["npm"],
       "matchPackageNames": ["@willbooster/web-tree-sitter"],
       "minimumReleaseAge": "7 days",
-    },
-    // 1.14.0: restorations are proven only in bun.lock and package-lock.json layouts.
-    {
-      "enabled": false,
-      "matchDepNames": ["cc"],
-      "matchJsonata": [
-        "$matchRegexOrGlob(newVersion, '/^v?(1[.]14[.]0)$/')",
-        "newValue != currentValue and $matchRegexOrGlob(newValue, '/^[~^=<>]*v?(1[.]14[.]0)$/')",
-      ],
-    },
-    // 0.3.107: restorations are proven only in bun.lock and package-lock.json layouts.
-    {
-      "enabled": false,
-      "matchDepNames": ["js-sys"],
-      "matchJsonata": [
-        "$matchRegexOrGlob(newVersion, '/^v?(0[.]3[.]107)$/')",
-        "newValue != currentValue and $matchRegexOrGlob(newValue, '/^[~^=<>]*v?(0[.]3[.]107)$/')",
-      ],
-    },
-    // 1.0.230: restorations are proven only in bun.lock and package-lock.json layouts.
-    {
-      "enabled": false,
-      "matchDepNames": ["serde"],
-      "matchJsonata": [
-        "$matchRegexOrGlob(newVersion, '/^v?(1[.]0[.]230)$/')",
-        "newValue != currentValue and $matchRegexOrGlob(newValue, '/^[~^=<>]*v?(1[.]0[.]230)$/')",
-      ],
-    },
-    // 0.2.130: every update of this PR was reverted.
-    {
-      "enabled": false,
-      "matchDepNames": ["wasm-bindgen"],
-      "matchJsonata": [
-        "$matchRegexOrGlob(newVersion, '/^v?(0[.]2[.]130)$/')",
-        "newValue != currentValue and $matchRegexOrGlob(newValue, '/^[~^=<>]*v?(0[.]2[.]130)$/')",
-      ],
     },
   ],
 }
