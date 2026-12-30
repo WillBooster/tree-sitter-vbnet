@@ -1,21 +1,41 @@
 #!/usr/bin/env bash
 
-# Parses real-world VB.NET files cloned into examples/ and rewrites script/known-failures.txt, the list of
-# files that fail to parse. With --check, fails instead when that list would change.
-
 set -euo pipefail
 
 check=false
+parallel=false
 if [[ ${1-} == --check ]]; then
   check=true
+  # testCommand can stop the whole process group on interruption or timeout.
+  if [[ ${2-} == --private-process-group ]]; then
+    parallel=true
+  fi
 fi
 
-# Each example repository is pinned to a commit so that the list of failures changes only with the grammar.
-# Moving a pin requires running this script without --check to update the list. The checkouts under
-# examples/ belong to this script: local changes there are discarded so that the pinned files are parsed.
-# The hosts occasionally answer with a server error, so each fetch is retried in place.
-# Only the VB.NET files are checked out (the patterns after the commit), and their blobs are fetched on checkout.
+pids=()
 clone() {
+  if [[ $parallel == false ]]; then
+    prepareCheckout "$@"
+    return
+  fi
+  prepareCheckout "$@" &
+  pids+=("$!")
+  if ((${#pids[@]} == 6)); then
+    waitForCheckouts
+  fi
+}
+
+waitForCheckouts() {
+  local pid status=0
+  for pid in "${pids[@]}"; do
+    wait "$pid" || status=1
+  done
+  pids=()
+  return "$status"
+}
+
+# The checkouts under examples/ belong to this script. Local changes there are discarded.
+prepareCheckout() {
   local dir=examples/$1
   # A checkout whose initialization was interrupted can hold a .git directory that Git does not recognize, in which case
   # Git would act on the enclosing repository instead; such a checkout is recreated.
@@ -127,6 +147,10 @@ clone scibasic https://github.com/xieguigang/sciBASIC 4485801b2f7ae55c9bee335e96
   '/Microsoft.VisualBasic.Core/src/ComponentModel/Ranges/RangeModel/DoubleRange.vb' \
   '/mime/application%rtf/Omml/XML.vb' \
   '/Data/BinaryData/DataStorage/Tabular/FrameReader.vb'
+
+if ((${#pids[@]})); then
+  waitForCheckouts
+fi
 
 files=$(mktemp)
 output=$(mktemp)
